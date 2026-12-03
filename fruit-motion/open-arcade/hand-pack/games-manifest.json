@@ -1,0 +1,52 @@
+{
+  "games": [
+    {
+      "id": "gesture-snake",
+      "title": "手势贪吃蛇",
+      "emoji": "🐍",
+      "action": "伸1、2、3根手指或握拳，控制小蛇转弯",
+      "desc": "用手指做方向指令，让小蛇吃到食物长大。",
+      "entry": "snake/index.html",
+      "upstream": "https://github.com/andreaisabelmontana/hand-gesture-snake",
+      "notes": "零 CDN、纯本机视觉；最好将手伸近摄像头，光线充足、背景干净。可用触屏方向键练习。",
+      "license": "MIT",
+      "network": "仅本站静态文件"
+    },
+    {
+      "id": "traceabc",
+      "title": "空中写字",
+      "emoji": "✏️",
+      "action": "伸出食指和中指，沿着大字母在空中描写",
+      "desc": "描绘 A–Z 和 0–9，完成后得到星星。",
+      "entry": "traceabc/index.html",
+      "upstream": "https://github.com/theFinex/traceabc",
+      "notes": "首次摄像头模式需联网下载手部模型；可立即触屏描字。语音仅用设备本地声音（若系统支持）。",
+      "license": "MIT",
+      "network": "模型首次需联网"
+    },
+    {
+      "id": "animal-match",
+      "title": "动物翻翻乐",
+      "emoji": "🐶",
+      "action": "用食指指向卡片并停留，找出一样的动物",
+      "desc": "翻开16张卡片，记忆并配对8组动物。",
+      "entry": "animal-match/index.html",
+      "upstream": "https://github.com/Cuong908/Webcam-Gesture-Controlled-Games",
+      "notes": "首次摄像头模式需联网下载手部模型；也可触屏翻牌，适合亲子一起玩。",
+      "license": "MIT",
+      "network": "模型首次需联网"
+    },
+    {
+      "id": "air-piano",
+      "title": "空中小钢琴",
+      "emoji": "🎹",
+      "action": "左右移动双手，指尖向下划过横线弹音符",
+      "desc": "用手指弹8个发光琴键，也可切换滑音模式。",
+      "entry": "air-piano/apps/air-piano/index.html",
+      "upstream": "https://github.com/umar-code32/Hand_Tracking_Games",
+      "notes": "首次摄像头模式需联网下载手部模型；触屏试玩可直接弹琴。",
+      "license": "MIT",
+      "network": "模型首次需联网"
+    }
+  ]
+}

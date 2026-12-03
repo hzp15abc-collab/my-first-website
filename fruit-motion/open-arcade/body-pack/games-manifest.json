@@ -1,0 +1,93 @@
+[
+  {
+    "id": "balloon-bop",
+    "title": "空中托气球",
+    "emoji": "🎈",
+    "action": "双手轻轻向上托，让气球不落地",
+    "desc": "配合手臂动作保持气球飞在空中，可和家长一起玩。",
+    "notes": "本地帧差识别、无需模型下载；无真实气球，轻挥手即可。",
+    "entry": "index.html?game=balloon-bop",
+    "upstream": "https://github.com/a541ana-droid/camera-games",
+    "commit": "ca7fafc0c0c86c45c0a8ffc9d2a232d87b7707c5",
+    "duration": "约30秒",
+    "backup": false
+  },
+  {
+    "id": "bubble-mirror",
+    "title": "魔法拍泡泡",
+    "emoji": "🫧",
+    "action": "看到泡泡，朝它的位置挥手",
+    "desc": "在镜头前轻挥手，把彩色泡泡一个个拍破。",
+    "notes": "本地帧差识别；支持一起玩或分区玩，建议选一起玩。",
+    "entry": "index.html?game=bubble-mirror",
+    "upstream": "https://github.com/a541ana-droid/camera-games",
+    "commit": "ca7fafc0c0c86c45c0a8ffc9d2a232d87b7707c5",
+    "duration": "约30秒",
+    "backup": false
+  },
+  {
+    "id": "mole-air",
+    "title": "打星星",
+    "emoji": "⭐",
+    "action": "星星亮在哪一格，就向那一格伸手",
+    "desc": "九宫格轮流亮起星星，伸手感应得分。",
+    "notes": "本地帧差识别；不要撞向屏幕，只需在原地伸手。",
+    "entry": "index.html?game=mole-air",
+    "upstream": "https://github.com/a541ana-droid/camera-games",
+    "commit": "ca7fafc0c0c86c45c0a8ffc9d2a232d87b7707c5",
+    "duration": "约18秒",
+    "backup": false
+  },
+  {
+    "id": "goalie",
+    "title": "超级守门员",
+    "emoji": "⚽",
+    "action": "移动手臂，拦住飞向球门的足球",
+    "desc": "小小守门员，用身体或手臂在对应区域活动，阻止足球入网。",
+    "notes": "本地帧差识别；原版建议5岁以上，幼儿由家长陪同尝试简单难度。",
+    "entry": "index.html?game=goalie",
+    "upstream": "https://github.com/a541ana-droid/camera-games",
+    "commit": "ca7fafc0c0c86c45c0a8ffc9d2a232d87b7707c5",
+    "duration": "约30秒",
+    "backup": false
+  },
+  {
+    "id": "hopscotch",
+    "title": "闪亮金格子",
+    "emoji": "🟨",
+    "action": "朝金色格子伸手，按顺序记住亮起的格子",
+    "desc": "躲开灰色石头，观察亮格顺序，练习方向和记忆。",
+    "notes": "不需要跳跃，只需原地移动手臂；本地帧差识别。",
+    "entry": "index.html?game=hopscotch",
+    "upstream": "https://github.com/a541ana-droid/camera-games",
+    "commit": "ca7fafc0c0c86c45c0a8ffc9d2a232d87b7707c5",
+    "duration": "约36秒",
+    "backup": false
+  },
+  {
+    "id": "freeze",
+    "title": "音乐木头人",
+    "emoji": "🎵",
+    "action": "音乐响就动，听到停止提示就保持不动",
+    "desc": "孩子和家长轮流跳轻柔的动作舞，音乐一停就变木头人。",
+    "notes": "两人轮换；保持相机固定，轮到谁就由谁活动。无麦克风权限。",
+    "entry": "index.html?game=freeze",
+    "upstream": "https://github.com/a541ana-droid/camera-games",
+    "commit": "ca7fafc0c0c86c45c0a8ffc9d2a232d87b7707c5",
+    "duration": "约25秒",
+    "backup": false
+  },
+  {
+    "id": "color-hunt",
+    "title": "颜色寻宝",
+    "emoji": "🎨",
+    "action": "找一种屏幕指定颜色的安全物品，在镜头前展示",
+    "desc": "识别不同颜色，家长可准备色卡或不同颜色的软玩具。",
+    "notes": "备用游戏：本地颜色识别；可连续找色，随时退出；避免让孩子奔跑找物。",
+    "entry": "index.html?game=color-hunt",
+    "upstream": "https://github.com/a541ana-droid/camera-games",
+    "commit": "ca7fafc0c0c86c45c0a8ffc9d2a232d87b7707c5",
+    "duration": "每色约12秒",
+    "backup": true
+  }
+]

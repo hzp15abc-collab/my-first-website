@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://cdn.jsdelivr.net https://storage.googleapis.com; media-src 'self' blob:; img-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>🐶 动物翻翻乐</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+  <div class="game-nav"><a href="../../">← 游戏大厅</a><button id="pauseCam" type="button" hidden>停止／重来</button></div>
+  <div id="AnimalMatchGame">
+    <div class="gameInfo"><div class="gameTitle">🐶 动物翻翻乐</div><div class="gameInstruction">伸出食指，指向卡片停留片刻，找出一样的动物。</div></div>
+    <div class="canvasWrapper" style="visibility: visible">
+      <video id="webcam-animalM" autoplay playsinline muted hidden></video>
+      <canvas id="gameCanvas-animalM" width="768" height="512"></canvas>
+      <div id="overlay-animalM" class="overlay">
+        <h2 id="overlayMessage-animalM">找一找<br>一样的动物！</h2>
+        <button id="startButton-animalM">▶ 摄像头开始</button>
+        <button id="touchStart" class="secondary-start">触屏试玩</button>
+        <p>摄像头模式首次需下载手部模型；无网络可触屏玩。</p>
+      </div>
+    </div>
+    <div class="scoreDisplay">翻牌 <span id="move">0</span> 次　|　配对 <span id="pairs">0/8</span></div>
+  </div>
+</div>
+<div id="loadingOverlay" class="loading-overlay hidden">
+  <div class="loading-content"><div class="loader"></div><h2>正在准备手势识别</h2><p id="loadingStatus">载入模型…</p></div>
+</div>
+<script type="module" src="./games/animalMatch.js"></script>
+</body>
+</html>
