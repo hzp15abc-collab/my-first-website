@@ -1,74 +1,60 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f6f4e9">
-<meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-<title>果果星球 · 开源体感游戏乐园</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f1f5e9"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>果果星球 · 真人镜像运动馆</title>
 <style>
-:root{color-scheme:light;--ink:#213c38;--muted:#56726a;--green:#237454;--surface:#fffdf8;--line:#dbe7dc;--bg:#edf4eb}
-*{box-sizing:border-box}html{min-height:100%}body{margin:0;background:radial-gradient(ellipse at 90% 0,#fdf4c4 0,transparent 40%),linear-gradient(#edf5ed,#f6f6eb);color:var(--ink);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;min-height:100vh}
-main{max-width:1280px;margin:auto;padding:clamp(18px,4vw,52px);padding-top:max(22px,env(safe-area-inset-top));padding-bottom:max(32px,env(safe-area-inset-bottom))}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.back{color:var(--ink);text-decoration:none;font-size:14px;font-weight:800;border:1px solid #c9d8cb;border-radius:99px;padding:9px 15px;background:#ffffffb8}.back:hover{background:white}.version{font-size:12px;font-weight:800;color:#1f6f4c;border-radius:99px;padding:7px 12px;background:#d9edd5}
-.hero{position:relative;padding:28px 0 15px}.eyebrow{font-size:13px;letter-spacing:.1em;font-weight:800;color:#527b5f;margin:0}h1{font-size:clamp(38px,6vw,70px);line-height:1.05;letter-spacing:-.04em;margin:10px 0}h1 span{color:var(--green)}.subtitle{font-size:clamp(14px,2vw,19px);color:var(--muted);margin:0 0 22px;max-width:740px}
-.guide{display:flex;gap:10px;flex-wrap:wrap;background:rgba(255,255,255,.78);border:1px solid #d7e4d5;padding:14px;border-radius:18px;align-items:center}.step{display:flex;align-items:center;gap:7px;font-weight:650;font-size:13px;color:#315d4c}.num{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:#d8ead9;color:#205d42;font-weight:900}.hint{color:var(--muted);font-size:12px;margin:9px 0 0}
-section{margin-top:29px}.headrow{display:flex;align-items:end;justify-content:space-between;gap:8px}h2{font-size:clamp(21px,3vw,29px);margin:0;line-height:1.2}.count{font-size:12px;font-weight:700;border-radius:99px;padding:5px 10px;background:#dcebdd;color:#4e7258}.section-sub{font-size:13px;color:var(--muted);margin:6px 0 14px}.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:14px}.game{display:flex;flex-direction:column;text-decoration:none;color:inherit;overflow:hidden;border-radius:22px;background:var(--surface);border:1px solid rgba(65,102,77,.11);box-shadow:0 4px 18px #294e3520;outline-offset:4px;transition:transform .16s,box-shadow .16s}.game:hover,.game:focus-visible{transform:translateY(-2px);box-shadow:0 10px 24px #294e3530}.art{height:clamp(108px,14.5vw,175px);position:relative;display:grid;place-items:center;background:linear-gradient(125deg,var(--tile),#fff9);overflow:hidden}.art:before,.art:after{content:"";position:absolute;border:1.5px solid #fff8;border-radius:50%;width:140px;height:140px}.art:before{transform:translate(66%,-60%)}.art:after{transform:translate(-75%,67%)}.art-emoji{position:relative;z-index:1;font-size:clamp(51px,7vw,87px);line-height:1;filter:drop-shadow(0 4px 1px #0000000d)}.kind{position:absolute;top:10px;left:10px;font-size:10px;font-weight:800;color:#35594b;background:#fffde9d9;padding:3px 8px;border-radius:100px}.info{padding:16px;display:flex;flex-direction:column;flex:1}h3{font-size:clamp(19px,2.05vw,24px);line-height:1.2;letter-spacing:-.02em;margin:0 0 7px}.action{font-size:13px;color:#1e7752;font-weight:800;margin:0 0 4px;line-height:1.4}.desc{font-size:13px;color:var(--muted);margin:3px 0 15px;flex:1}.play{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--green);color:white;padding:9px 12px;border-radius:11px;font-weight:800;font-size:14px}.play span{font-size:18px;line-height:1}
-footer{margin-top:36px;border-top:1px solid #d0dfd2;padding-top:17px;color:#547165;font-size:12px}footer p{margin:8px 0}details{margin-top:12px}summary{font-weight:800;cursor:pointer;font-size:13px}details li{margin:5px 0}footer a{color:#236b4e}.footer-title{color:var(--ink);font-weight:800}
-@media(max-width:570px){main{padding:17px}.games{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.art{height:112px}.info{padding:12px}h3{font-size:19px}.art-emoji{font-size:57px}.desc{font-size:12px}.action{font-size:12px}.hero{padding:22px 0 8px}.guide{display:grid;grid-template-columns:1fr;gap:7px}.subtitle{margin-bottom:15px}}
-@media(min-width:850px) and (max-width:1140px){.games{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(min-width:1141px){.games{grid-template-columns:repeat(4,minmax(0,1fr))}}
+:root{color-scheme:light;--ink:#203b35;--muted:#57716a;--green:#247654;--surface:#fffdf7;--line:#d3e3d5;--bg:#edf4e9}
+*{box-sizing:border-box}html{min-height:100%}body{margin:0;background:radial-gradient(ellipse at top right,#fef3c0 0,transparent 43%),linear-gradient(#eaf5ed,#f6f6eb);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;min-height:100vh}
+main{max-width:1280px;margin:auto;padding:clamp(18px,4vw,52px);padding-top:max(22px,env(safe-area-inset-top));padding-bottom:max(30px,env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.back{font-weight:800;font-size:14px;border:1px solid #ccdacf;border-radius:100px;padding:9px 15px;background:#fff9;color:var(--ink);text-decoration:none}.version{padding:7px 12px;border-radius:100px;background:#d6ebd8;color:#1d6748;font-size:12px;font-weight:800}
+.hero{padding:30px 0 8px}.eyebrow{font-size:12px;letter-spacing:.12em;font-weight:800;color:#578369;margin:0}h1{font-size:clamp(37px,6vw,66px);line-height:1.05;letter-spacing:-.04em;margin:10px 0}h1 span{color:var(--green)}.lead{font-size:clamp(15px,2vw,21px);color:var(--muted);margin:8px 0 18px;max-width:780px}
+.fact{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#ffffffc4;border:1px solid var(--line);padding:13px;border-radius:18px}.fact b{font-size:13px;display:flex;align-items:center;gap:6px;padding:4px 6px;color:#236946}.fact span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#dbeedb;font-size:12px;color:#22563f}.hint{margin:8px 0;color:var(--muted);font-size:12px}
+section{margin-top:24px}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:8px}h2{font-size:clamp(21px,3vw,29px);margin:0}.section-sub{font-size:13px;color:var(--muted);margin:4px 0 13px}.count{background:#dcebdc;color:#4b7356;font-size:12px;font-weight:800;padding:5px 11px;border-radius:999px}.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.game{display:flex;flex-direction:column;text-decoration:none;color:inherit;overflow:hidden;border-radius:22px;background:var(--surface);border:1px solid #3769471b;box-shadow:0 5px 18px #23482d18;outline-offset:4px;transition:transform .16s,box-shadow .16s}.game:hover,.game:focus-visible{transform:translateY(-2px);box-shadow:0 10px 26px #294e3530}.art{height:clamp(110px,14vw,170px);display:grid;place-items:center;position:relative;background:linear-gradient(135deg,var(--art),#fff9);overflow:hidden}.art:before,.art:after{content:"";position:absolute;border:2px solid #fff9;width:138px;height:138px;border-radius:50%}.art:before{transform:translate(78%,-62%)}.art:after{transform:translate(-75%,65%)}.art-emoji{position:relative;font-size:clamp(54px,7vw,83px);line-height:1;z-index:1;filter:drop-shadow(0 3px 1px #0000000b)}.tag,.new{position:absolute;top:10px;border-radius:100px;font-size:10px;font-weight:800;padding:4px 7px;z-index:2}.tag{left:9px;background:#fffdebdc;color:#3b6353}.new{right:9px;background:#216d51;color:white}
+.info{padding:15px;display:flex;flex-direction:column;flex:1}h3{font-size:clamp(19px,2.1vw,24px);line-height:1.2;margin:0 0 6px;letter-spacing:-.015em}.action{font-size:13px;line-height:1.45;font-weight:800;color:#217553;margin:2px 0}.desc{font-size:12px;line-height:1.5;color:var(--muted);margin:3px 0 14px;flex:1}.play{display:flex;justify-content:space-between;align-items:center;background:var(--green);color:white;border-radius:11px;padding:10px 12px;font-size:14px;font-weight:800}
+footer{border-top:1px solid #d4e1d4;margin-top:32px;padding-top:18px;font-size:12px;line-height:1.6;color:var(--muted)}footer p{margin:6px 0}details{margin-top:12px}summary{font-size:13px;font-weight:800;cursor:pointer}footer a{color:#236b4e}details li{margin:5px 0}
+@media(max-width:570px){main{padding:17px}.games{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.art{height:110px}.art-emoji{font-size:57px}.info{padding:11px}h3{font-size:18px}.action,.desc{font-size:12px}.hero{padding:22px 0 8px}.fact{display:grid;gap:3px}}
+@media(min-width:850px) and (max-width:1150px){.games{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1151px){.games{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.game{transition:none}}
-</style>
-</head>
-<body>
-<main>
-<header><a class="back" href="../">‹ 返回果果星球</a><span class="version">开源试玩 · 10 款 + 1 备用</span></header>
-<div class="hero"><p class="eyebrow">OPEN SOURCE MOTION ARCADE</p><h1>动动手，<span>动动身体！</span></h1><p class="subtitle">精选已有开源体感游戏，游戏只在打开时使用自己的摄像头。选一个，站到镜头前，就可以玩。</p>
-<div class="guide" aria-label="三步开始"><span class="step"><span class="num">1</span>iPad 用 Safari 横屏打开</span><span class="step"><span class="num">2</span>投屏到电视，固定 iPad</span><span class="step"><span class="num">3</span>打开游戏，允许前置摄像头</span></div>
-<p class="hint">先由家长试一局，清出活动空间；让孩子以轻松的挥手、伸展、小步移动来玩。不需要跑得很快或跳得很高。</p></div>
-<section><div class="headrow"><h2>🌈 全身运动</h2><span class="count">6 款 · 优先体验</span></div><p class="section-sub">用摄像头检测挥手和身体动作，不需要额外手柄。</p>
-<div class="games"><a class="game" href="body-pack/index.html?game=balloon-bop" style="--tile:#d4e9ff" aria-label="空中托气球，双手轻轻向上托，让气球不落地">
-  <div class="art"><span class="art-emoji" aria-hidden="true">🎈</span><span class="kind">本机运动</span></div>
-  <div class="info"><h3>空中托气球</h3><p class="action">双手轻轻向上托，让气球不落地</p><p class="desc">配合手臂动作保持气球飞在空中，可和家长一起玩。</p><span class="play">开始玩 <span aria-hidden="true">→</span></span></div>
-</a><a class="game" href="body-pack/index.html?game=bubble-mirror" style="--tile:#f8dfc9" aria-label="魔法拍泡泡，看到泡泡，朝它的位置挥手">
-  <div class="art"><span class="art-emoji" aria-hidden="true">🫧</span><span class="kind">本机运动</span></div>
-  <div class="info"><h3>魔法拍泡泡</h3><p class="action">看到泡泡，朝它的位置挥手</p><p class="desc">在镜头前轻挥手，把彩色泡泡一个个拍破。</p><span class="play">开始玩 <span aria-hidden="true">→</span></span></div>
-</a><a class="game" href="body-pack/index.html?game=mole-air" style="--tile:#f9ecc1" aria-label="打星星，星星亮在哪一格，就向那一格伸手">
-  <div class="art"><span class="art-emoji" aria-hidden="true">⭐</span><span class="kind">本机运动</span></div>
-  <div class="info"><h3>打星星</h3><p class="action">星星亮在哪一格，就向那一格伸手</p><p class="desc">九宫格轮流亮起星星，伸手感应得分。</p><span class="play">开始玩 <span aria-hidden="true">→</span></span></div>
-</a><a class="game" href="body-pack/index.html?game=goalie" style="--tile:#ccebdc" aria-label="超级守门员，移动手臂，拦住飞向球门的足球">
-  <div class="art"><span class="art-emoji" aria-hidden="true">⚽</span><span class="kind">本机运动</span></div>
-  <div class="info"><h3>超级守门员</h3><p class="action">移动手臂，拦住飞向球门的足球</p><p class="desc">小小守门员，用身体或手臂在对应区域活动，阻止足球入网。</p><span class="play">开始玩 <span aria-hidden="true">→</span></span></div>
-</a><a class="game" href="body-pack/index.html?game=hopscotch" style="--tile:#dfdefc" aria-label="闪亮金格子，朝金色格子伸手，按顺序记住亮起的格子">
-  <div class="art"><span class="art-emoji" aria-hidden="true">🟨</span><span class="kind">本机运动</span></div>
-  <div class="info"><h3>闪亮金格子</h3><p class="action">朝金色格子伸手，按顺序记住亮起的格子</p><p class="desc">躲开灰色石头，观察亮格顺序，练习方向和记忆。</p><span class="play">开始玩 <span aria-hidden="true">→</span></span></div>
-</a><a class="game" href="body-pack/index.html?game=freeze" style="--tile:#f8dde8" aria-label="音乐木头人，音乐响就动，听到停止提示就保持不动">
-  <div class="art"><span class="art-emoji" aria-hidden="true">🎵</span><span class="kind">本机运动</span></div>
-  <div class="info"><h3>音乐木头人</h3><p class="action">音乐响就动，听到停止提示就保持不动</p><p class="desc">孩子和家长轮流跳轻柔的动作舞，音乐一停就变木头人。</p><span class="play">开始玩 <span aria-hidden="true">→</span></span></div>
+</style></head><body><main>
+<header><a class="back" href="../">‹ 返回果果星球</a><span class="version">真人镜像 · 12 款运动</span></header>
+<div class="hero"><p class="eyebrow">LIVE CAMERA MOTION PARK</p><h1>看见自己，<span>一起动起来！</span></h1><p class="lead">每一款都在游戏过程中显示自己的实时镜像。不是只看角色，也不是学字或益智游戏。</p><div class="fact"><b><span>1</span>iPad 用 Safari 横屏打开</b><b><span>2</span>投屏电视，固定 iPad</b><b><span>3</span>允许前置相机，用身体玩</b></div><p class="hint">家长先试一局，清出活动空间，按画面站在镜头内；轻挥手、伸展或小步移动即可。相机画面只在设备上显示和识别，退出即关闭。</p></div>
+<section><div class="sectionhead"><h2>👋 挥手、碰、接、挡</h2><span class="count">6 款</span></div><p class="section-sub">用你的手臂和身体直接与画面里的物体互动。</p><div class="games"><a class="game" href="body-pack/index.html?game=bubble-mirror" style="--art:#d1e8f5" aria-label="真人拍泡泡，伸手拍破真人画面中的泡泡">
+  <div class="art"><span class="art-emoji" aria-hidden="true">🫧</span><span class="tag">📷 真人画面</span>
+  </div><div class="info"><h3>真人拍泡泡</h3><p class="action">伸手拍破真人画面中的泡泡</p><p class="desc">真人镜像背后始终可见，轻挥手碰到彩色泡泡。</p><span class="play">开始运动 <span aria-hidden="true">→</span></span></div>
+</a><a class="game" href="body-pack/index.html?game=mole-air" style="--art:#f9eab7" aria-label="真人打星星，伸手碰到亮起的星星">
+  <div class="art"><span class="art-emoji" aria-hidden="true">⭐</span><span class="tag">📷 真人画面</span>
+  </div><div class="info"><h3>真人打星星</h3><p class="action">伸手碰到亮起的星星</p><p class="desc">在真人画面上出现九宫格目标，轻伸手得分。</p><span class="play">开始运动 <span aria-hidden="true">→</span></span></div>
+</a><a class="game" href="pose-pack/star-chase/index.html" style="--art:#d8ddf6" aria-label="追逐闪亮星，伸出双手追碰来回移动的星星">
+  <div class="art"><span class="art-emoji" aria-hidden="true">⭐</span><span class="tag">📷 真人画面</span><span class="new">NEW</span>
+  </div><div class="info"><h3>追逐闪亮星</h3><p class="action">伸出双手追碰来回移动的星星</p><p class="desc">真人镜像上有一颗会弹跳的星星，触碰它就进入下一关，共五关。</p><span class="play">开始运动 <span aria-hidden="true">→</span></span></div>
+</a><a class="game" href="action-pack/air-juggler/index.html" style="--art:#e6e0f8" aria-label="双手托球，把双手移动到落下的小球下面，轻挥手向上托起">
+  <div class="art"><span class="art-emoji" aria-hidden="true">🤹</span><span class="tag">📷 真人画面</span><span class="new">NEW</span>
+  </div><div class="info"><h3>双手托球</h3><p class="action">把双手移动到落下的小球下面，轻挥手向上托起</p><p class="desc">两只手都有接球感应圈，球落地就结束。</p><span class="play">开始运动 <span aria-hidden="true">→</span></span></div>
+</a><a class="game" href="action-pack/fruit-catch/index.html" style="--art:#d7ebfc" aria-label="空中接水果，移动双手接住从上方掉下来的水果">
+  <div class="art"><span class="art-emoji" aria-hidden="true">🍓</span><span class="tag">📷 真人画面</span><span class="new">NEW</span>
+  </div><div class="info"><h3>空中接水果</h3><p class="action">移动双手接住从上方掉下来的水果</p><p class="desc">30 秒内接得越多，分数越高。不用握拳或触屏。</p><span class="play">开始运动 <span aria-hidden="true">→</span></span></div>
+</a><a class="game" href="action-pack/body-pong/index.html" style="--art:#f9e8c0" aria-label="挥手乒乓球，移动手臂控制镜像里的绿色球拍，碰到飞来的球">
+  <div class="art"><span class="art-emoji" aria-hidden="true">🏓</span><span class="tag">📷 真人画面</span><span class="new">NEW</span>
+  </div><div class="info"><h3>挥手乒乓球</h3><p class="action">移动手臂控制镜像里的绿色球拍，碰到飞来的球</p><p class="desc">和红色电脑球拍来回对打。球拍跟随自己的手移动。</p><span class="play">开始运动 <span aria-hidden="true">→</span></span></div>
+</a></div></section><section><div class="sectionhead"><h2>🏃 身体移动与动作挑战</h2><span class="count">6 款</span></div><p class="section-sub">轻轻左右移步、伸展双手、模仿动作。</p><div class="games"><a class="game" href="body-pack/index.html?game=lane-dodger" style="--art:#f5dfd9" aria-label="镜像躲陨石，左右小步移动，躲开落下的陨石">
+  <div class="art"><span class="art-emoji" aria-hidden="true">☄️</span><span class="tag">📷 真人画面</span><span class="new">NEW</span>
+  </div><div class="info"><h3>镜像躲陨石</h3><p class="action">左右小步移动，躲开落下的陨石</p><p class="desc">真实镜像叠加虚拟障碍，在原地轻移身体或手臂躲避。</p><span class="play">开始运动 <span aria-hidden="true">→</span></span></div>
+</a><a class="game" href="body-pack/index.html?game=multi-lane" style="--art:#cfebd9" aria-label="镜像挥手赛，轻轻挥手，让标志向终点前进">
+  <div class="art"><span class="art-emoji" aria-hidden="true">🏁</span><span class="tag">📷 真人画面</span><span class="new">NEW</span>
+  </div><div class="info"><h3>镜像挥手赛</h3><p class="action">轻轻挥手，让标志向终点前进</p><p class="desc">真人镜像中挥手推动标志，可单人玩或与家长同玩。</p><span class="play">开始运动 <span aria-hidden="true">→</span></span></div>
+</a><a class="game" href="pose-pack/pose-wall/index.html" style="--art:#f6decc" aria-label="穿越动作墙，舒适地伸展双臂，模仿逐渐靠近的动作轮廓">
+  <div class="art"><span class="art-emoji" aria-hidden="true">🧍</span><span class="tag">📷 真人画面</span><span class="new">NEW</span>
+  </div><div class="info"><h3>穿越动作墙</h3><p class="action">舒适地伸展双臂，模仿逐渐靠近的动作轮廓</p><p class="desc">自己的镜像叠黄色动作墙。做出相同姿势获得星星。</p><span class="play">开始运动 <span aria-hidden="true">→</span></span></div>
+</a><a class="game" href="pose-pack/animal-move/index.html" style="--art:#d5efdf" aria-label="动物运动派对，原地踏步、举起双手、伸展双臂">
+  <div class="art"><span class="art-emoji" aria-hidden="true">🐧</span><span class="tag">📷 真人画面</span><span class="new">NEW</span>
+  </div><div class="info"><h3>动物运动派对</h3><p class="action">原地踏步、举起双手、伸展双臂</p><p class="desc">跟着企鹅、小猴子、小鸟做不同动作，动作成功获得星星。</p><span class="play">开始运动 <span aria-hidden="true">→</span></span></div>
+</a><a class="game" href="more-pack/flight-pack/flight-game.html" style="--art:#d7f0d8" aria-label="小飞机穿圈，双臂张开、身体左右轻倾">
+  <div class="art"><span class="art-emoji" aria-hidden="true">✈️</span><span class="tag">📷 真人画面</span><span class="new">NEW</span>
+  </div><div class="info"><h3>小飞机穿圈</h3><p class="action">双臂张开、身体左右轻倾</p><p class="desc">做小飞机一样张开双臂，在自己的真人镜像上控制飞机穿过空中的彩环。每局45秒。</p><span class="play">开始运动 <span aria-hidden="true">→</span></span></div>
+</a><a class="game" href="more-pack/face-ball/index.html" style="--art:#f2dcea" aria-label="软球顶顶乐，身体轻轻左右移动托住虚拟软球">
+  <div class="art"><span class="art-emoji" aria-hidden="true">🎈</span><span class="tag">📷 真人画面</span><span class="new">NEW</span>
+  </div><div class="info"><h3>软球顶顶乐</h3><p class="action">身体轻轻左右移动托住虚拟软球</p><p class="desc">看着自己的真人镜像，用身体轻移，让虚拟软球落到头顶并弹起来，连续托球计分。没有真实球，不甩头、不跳。</p><span class="play">开始运动 <span aria-hidden="true">→</span></span></div>
 </a></div></section>
-<section><div class="headrow"><h2>🖐️ 手势与动脑</h2><span class="count">4 款 · 手眼协调</span></div><p class="section-sub">可以近一点对着镜头。其中 3 款首次使用需联网加载约 7.8 MB 手部识别模型，下载失败可用触屏体验；其余为纯本机识别。</p>
-<div class="games"><a class="game" href="hand-pack/snake/index.html" style="--tile:#d6e9ff" aria-label="手势贪吃蛇，伸1、2、3根手指或握拳，控制小蛇转弯">
-  <div class="art"><span class="art-emoji" aria-hidden="true">🐍</span><span class="kind">本机手势</span></div>
-  <div class="info"><h3>手势贪吃蛇</h3><p class="action">伸1、2、3根手指或握拳，控制小蛇转弯</p><p class="desc">用手指做方向指令，让小蛇吃到食物长大。</p><span class="play">开始玩 <span aria-hidden="true">→</span></span></div>
-</a><a class="game" href="hand-pack/traceabc/index.html" style="--tile:#e0edc3" aria-label="空中写字，伸出食指和中指，沿着大字母在空中描写">
-  <div class="art"><span class="art-emoji" aria-hidden="true">✏️</span><span class="kind">首次联网模型</span></div>
-  <div class="info"><h3>空中写字</h3><p class="action">伸出食指和中指，沿着大字母在空中描写</p><p class="desc">描绘 A–Z 和 0–9，完成后得到星星。</p><span class="play">开始玩 <span aria-hidden="true">→</span></span></div>
-</a><a class="game" href="hand-pack/animal-match/index.html" style="--tile:#ffe0ba" aria-label="动物翻翻乐，用食指指向卡片并停留，找出一样的动物">
-  <div class="art"><span class="art-emoji" aria-hidden="true">🐶</span><span class="kind">首次联网模型</span></div>
-  <div class="info"><h3>动物翻翻乐</h3><p class="action">用食指指向卡片并停留，找出一样的动物</p><p class="desc">翻开16张卡片，记忆并配对8组动物。</p><span class="play">开始玩 <span aria-hidden="true">→</span></span></div>
-</a><a class="game" href="hand-pack/air-piano/apps/air-piano/index.html" style="--tile:#e1ddfa" aria-label="空中小钢琴，左右移动双手，指尖向下划过横线弹音符">
-  <div class="art"><span class="art-emoji" aria-hidden="true">🎹</span><span class="kind">首次联网模型</span></div>
-  <div class="info"><h3>空中小钢琴</h3><p class="action">左右移动双手，指尖向下划过横线弹音符</p><p class="desc">用手指弹8个发光琴键，也可切换滑音模式。</p><span class="play">开始玩 <span aria-hidden="true">→</span></span></div>
-</a></div></section>
-<section><div class="headrow"><h2>🟢 离线备用</h2><span class="count">网络不好时也能玩</span></div><p class="section-sub">随时换一款轻松小游戏。</p><div class="games"><a class="game" href="body-pack/index.html?game=color-hunt" style="--tile:#d4e9ff" aria-label="颜色寻宝，找一种屏幕指定颜色的安全物品，在镜头前展示">
-  <div class="art"><span class="art-emoji" aria-hidden="true">🎨</span><span class="kind">本机运动</span></div>
-  <div class="info"><h3>颜色寻宝</h3><p class="action">找一种屏幕指定颜色的安全物品，在镜头前展示</p><p class="desc">识别不同颜色，家长可准备色卡或不同颜色的软玩具。</p><span class="play">开始玩 <span aria-hidden="true">→</span></span></div>
-</a></div></section>
-<footer><p class="footer-title">这是一个现成开源作品试玩区，不是重新开发的正式稳定版。</p><p>保留各项目的源代码授权与署名。不同作品的控制方式和模型加载时间有所不同；真实 iPad 摄像头、电视投屏效果需以现场为准。游戏内返回入口或用 Safari 返回键结束该游戏。</p>
-<details><summary>开源来源与体验备注</summary><ul><li><strong>空中托气球</strong> · <a href="https://github.com/a541ana-droid/camera-games" rel="noopener noreferrer">原项目</a> · 本地帧差识别、无需模型下载；无真实气球，轻挥手即可。</li><li><strong>魔法拍泡泡</strong> · <a href="https://github.com/a541ana-droid/camera-games" rel="noopener noreferrer">原项目</a> · 本地帧差识别；支持一起玩或分区玩，建议选一起玩。</li><li><strong>打星星</strong> · <a href="https://github.com/a541ana-droid/camera-games" rel="noopener noreferrer">原项目</a> · 本地帧差识别；不要撞向屏幕，只需在原地伸手。</li><li><strong>超级守门员</strong> · <a href="https://github.com/a541ana-droid/camera-games" rel="noopener noreferrer">原项目</a> · 本地帧差识别；原版建议5岁以上，幼儿由家长陪同尝试简单难度。</li><li><strong>闪亮金格子</strong> · <a href="https://github.com/a541ana-droid/camera-games" rel="noopener noreferrer">原项目</a> · 不需要跳跃，只需原地移动手臂；本地帧差识别。</li><li><strong>音乐木头人</strong> · <a href="https://github.com/a541ana-droid/camera-games" rel="noopener noreferrer">原项目</a> · 两人轮换；保持相机固定，轮到谁就由谁活动。无麦克风权限。</li><li><strong>颜色寻宝</strong> · <a href="https://github.com/a541ana-droid/camera-games" rel="noopener noreferrer">原项目</a> · 备用游戏：本地颜色识别；可连续找色，随时退出；避免让孩子奔跑找物。</li><li><strong>手势贪吃蛇</strong> · <a href="https://github.com/andreaisabelmontana/hand-gesture-snake" rel="noopener noreferrer">原项目</a> · 零 CDN、纯本机视觉；最好将手伸近摄像头，光线充足、背景干净。可用触屏方向键练习。</li><li><strong>空中写字</strong> · <a href="https://github.com/theFinex/traceabc" rel="noopener noreferrer">原项目</a> · 首次摄像头模式需联网下载手部模型；可立即触屏描字。语音仅用设备本地声音（若系统支持）。</li><li><strong>动物翻翻乐</strong> · <a href="https://github.com/Cuong908/Webcam-Gesture-Controlled-Games" rel="noopener noreferrer">原项目</a> · 首次摄像头模式需联网下载手部模型；也可触屏翻牌，适合亲子一起玩。</li><li><strong>空中小钢琴</strong> · <a href="https://github.com/umar-code32/Hand_Tracking_Games" rel="noopener noreferrer">原项目</a> · 首次摄像头模式需联网下载手部模型；触屏试玩可直接弹琴。</li></ul><p>各运行目录附上原 LICENSE；<a href="games.json">游戏清单</a>。</p></details>
-</footer>
-</main>
-</body>
-</html>
+<footer><p><strong>真人镜像运动试玩 V2</strong> · 已删除学字、翻牌、贪吃蛇及不显示自己的旧玩法。</p><p>部分作品使用本站已有姿态模型，第一次载入需要等待同源资源；无须外部 AI 服务。真实 iPad 摄像头及电视投屏表现仍待现场体验，不冒称真机验收通过。</p><details><summary>开源来源与适配说明</summary><ul><li><strong>真人拍泡泡</strong> · <a href="https://github.com/a541ana-droid/camera-games" rel="noopener noreferrer">原始项目</a> · 同源帧差识别，无额外模型下载。</li><li><strong>真人打星星</strong> · <a href="https://github.com/a541ana-droid/camera-games" rel="noopener noreferrer">原始项目</a> · 同源帧差识别，无额外模型下载。</li><li><strong>镜像躲陨石</strong> · <a href="https://github.com/a541ana-droid/camera-games" rel="noopener noreferrer">原始项目</a> · 来自上游 lane-dodger，保留原运动检测玩法，添加清晰镜像背景、减弱闪动。</li><li><strong>镜像挥手赛</strong> · <a href="https://github.com/a541ana-droid/camera-games" rel="noopener noreferrer">原始项目</a> · 来自上游 multi-lane，移除颜色模式，轻松挥手单人/双人。</li><li><strong>追逐闪亮星</strong> · <a href="https://github.com/Neelayaswanth/camera-touch-game" rel="noopener noreferrer">原始项目</a> · 本站同源身体模型；显示实时镜像，关卡使用实际双手触碰。无需跑跳。</li><li><strong>穿越动作墙</strong> · <a href="https://github.com/davidchoo12/hole-in-the-wall-game" rel="noopener noreferrer">原始项目</a> · 沿用上游真实姿态模板；仅做温和的上半身动作，不要求蹲跳。</li><li><strong>动物运动派对</strong> · <a href="https://github.com/ikhsank6/animal-move-game" rel="noopener noreferrer">原始项目</a> · 实际复用原项目识别函数与三种动物动作；不加入蛙跳。</li><li><strong>双手托球</strong> · <a href="https://github.com/Cuong908/Webcam-Gesture-Controlled-Games" rel="noopener noreferrer">原始项目</a> · 真人镜像覆盖整个游戏区；复用本站已有姿态识别模型，不需额外手部模型或外部CDN。</li><li><strong>空中接水果</strong> · <a href="https://github.com/LEVIYAAZH/fruit-catch-game" rel="noopener noreferrer">原始项目</a> · 真人镜像覆盖整个游戏区；复用本站已有姿态识别模型，不需额外手部模型或外部CDN。</li><li><strong>挥手乒乓球</strong> · <a href="https://github.com/alyhxn/hand-tracking-pong" rel="noopener noreferrer">原始项目</a> · 真人镜像覆盖整个游戏区；复用本站已有姿态识别模型，不需额外手部模型或外部CDN。</li><li><strong>小飞机穿圈</strong> · <a href="https://github.com/berad217/pose_detection" rel="noopener noreferrer">原始项目</a> · Wings 原版身体倾斜、穿环与计分机制；实时自拍占据整个游戏画布，无需跳跃，同源轻量姿态模型，幼儿慢动作参数。</li><li><strong>软球顶顶乐</strong> · <a href="https://github.com/maiermic/face-ball" rel="noopener noreferrer">原始项目</a> · 原版 Face Ball 的滚球物理、圆形碰撞和反弹向量；替换已失效的旧版面部检测 CDN，用同源人体姿态的鼻子和耳朵位置映射镜像坐标，降低球速。</li></ul><p>各目录保留原许可证；<a href="games.json">游戏清单</a>。</p></details></footer>
+</main></body></html>

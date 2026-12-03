@@ -1,19 +1,18 @@
 "use strict";
 (() => {
-const games = [{"id": "balloon-bop", "title": "空中托气球", "emoji": "🎈", "action": "双手轻轻向上托，让气球不落地", "desc": "配合手臂动作保持气球飞在空中，可和家长一起玩。", "color": "#F58CA2", "duration": "约30秒", "notes": "本地帧差识别、无需模型下载；无真实气球，轻挥手即可。", "how": "双手轻轻向上托，让气球一直在空中"}, {"id": "bubble-mirror", "title": "魔法拍泡泡", "emoji": "🫧", "action": "看到泡泡，朝它的位置挥手", "desc": "在镜头前轻挥手，把彩色泡泡一个个拍破。", "color": "#4dc3ff", "duration": "约30秒", "notes": "本地帧差识别；支持一起玩或分区玩，建议选一起玩。", "how": "朝泡泡的位置轻轻挥手"}, {"id": "mole-air", "title": "打星星", "emoji": "⭐", "action": "星星亮在哪一格，就向那一格伸手", "desc": "九宫格轮流亮起星星，伸手感应得分。", "color": "#ffac64", "duration": "约18秒", "notes": "本地帧差识别；不要撞向屏幕，只需在原地伸手。", "how": "朝亮起的星星轻轻伸手"}, {"id": "goalie", "title": "超级守门员", "emoji": "⚽", "action": "移动手臂，拦住飞向球门的足球", "desc": "小小守门员，用身体或手臂在对应区域活动，阻止足球入网。", "color": "#3ddc97", "duration": "约30秒", "notes": "本地帧差识别；原版建议5岁以上，幼儿由家长陪同尝试简单难度。", "how": "轻轻移动手臂，拦住足球"}, {"id": "hopscotch", "title": "闪亮金格子", "emoji": "🟨", "action": "朝金色格子伸手，按顺序记住亮起的格子", "desc": "躲开灰色石头，观察亮格顺序，练习方向和记忆。", "color": "#ffb020", "duration": "约36秒", "notes": "不需要跳跃，只需原地移动手臂；本地帧差识别。", "how": "伸手进入金色格子，不触石头"}, {"id": "freeze", "title": "音乐木头人", "emoji": "🎵", "action": "音乐响就动，听到停止提示就保持不动", "desc": "孩子和家长轮流跳轻柔的动作舞，音乐一停就变木头人。", "color": "#9abfff", "duration": "约25秒", "notes": "两人轮换；保持相机固定，轮到谁就由谁活动。无麦克风权限。", "how": "音乐响起轻轻动，音乐一停就不动"}, {"id": "color-hunt", "title": "颜色寻宝", "emoji": "🎨", "action": "找一种屏幕指定颜色的安全物品，在镜头前展示", "desc": "识别不同颜色，家长可准备色卡或不同颜色的软玩具。", "color": "#ffc145", "duration": "每色约12秒", "notes": "备用游戏：本地颜色识别；可连续找色，随时退出；避免让孩子奔跑找物。", "how": "拿起指定颜色的物品，在镜头前保持片刻", "backup": true}];
+const games = [{"id": "bubble-mirror", "title": "真人拍泡泡", "emoji": "🫧", "action": "伸手拍破真人画面中的泡泡", "desc": "真人镜像背后始终可见，轻挥手碰到彩色泡泡。", "notes": "同源帧差识别，无额外模型下载。", "duration": "约30秒", "new": false, "entry": "index.html?game=bubble-mirror", "upstream": "https://github.com/a541ana-droid/camera-games", "commit": "ca7fafc0c0c86c45c0a8ffc9d2a232d87b7707c5", "license": "MIT", "cameraView": "full", "network": "same-origin only"}, {"id": "mole-air", "title": "真人打星星", "emoji": "⭐", "action": "伸手碰到亮起的星星", "desc": "在真人画面上出现九宫格目标，轻伸手得分。", "notes": "同源帧差识别，无额外模型下载。", "duration": "约18秒", "new": false, "entry": "index.html?game=mole-air", "upstream": "https://github.com/a541ana-droid/camera-games", "commit": "ca7fafc0c0c86c45c0a8ffc9d2a232d87b7707c5", "license": "MIT", "cameraView": "full", "network": "same-origin only"}, {"id": "lane-dodger", "title": "镜像躲陨石", "emoji": "☄️", "action": "左右小步移动，躲开落下的陨石", "desc": "真实镜像叠加虚拟障碍，在原地轻移身体或手臂躲避。", "notes": "来自上游 lane-dodger，保留原运动检测玩法，添加清晰镜像背景、减弱闪动。", "duration": "约36秒", "new": true, "entry": "index.html?game=lane-dodger", "upstream": "https://github.com/a541ana-droid/camera-games", "commit": "ca7fafc0c0c86c45c0a8ffc9d2a232d87b7707c5", "license": "MIT", "cameraView": "full", "network": "same-origin only"}, {"id": "multi-lane", "title": "镜像挥手赛", "emoji": "🏁", "action": "轻轻挥手，让标志向终点前进", "desc": "真人镜像中挥手推动标志，可单人玩或与家长同玩。", "notes": "来自上游 multi-lane，移除颜色模式，轻松挥手单人/双人。", "duration": "至多25秒", "new": true, "entry": "index.html?game=multi-lane", "upstream": "https://github.com/a541ana-droid/camera-games", "commit": "ca7fafc0c0c86c45c0a8ffc9d2a232d87b7707c5", "license": "MIT", "cameraView": "full", "network": "same-origin only"}];
 const $ = id => document.getElementById(id);
 const chosen = new URLSearchParams(location.search).get('game');
-const playable = games.filter(g => !g.backup || g.id===chosen);
-const ordered = chosen ? [...playable].sort((a,b) => (b.id===chosen)-(a.id===chosen)) : playable;
-for (const g of ordered) {
-  const card=document.createElement('article'); card.className='game-card';
-  const spot=document.createElement('div'); spot.className='spot'; spot.style.setProperty('--accent',g.color); spot.textContent=g.emoji;
-  const h=document.createElement('h2'); h.textContent=g.title;
-  const p=document.createElement('p'); p.textContent=g.action;
-  const caption=document.createElement('small'); caption.textContent=g.duration+' / 简单难度';
-  const button=document.createElement('button'); button.type='button'; button.className='launch'; button.dataset.game=g.id; button.textContent='允许相机并进入';
-  button.addEventListener('click',()=>window.__engine.startGame('games/'+g.id+'.js'));
-  card.append(spot,h,p,caption,button); $('games').append(card);
+const playable = chosen && games.some(g=>g.id===chosen) ? games.filter(g=>g.id===chosen) : games;
+for(const g of playable){
+ const card=document.createElement('article'); card.className='game-card';
+ const spot=document.createElement('div');spot.className='spot';spot.style.setProperty('--accent','#78cfa0');spot.textContent=g.emoji;
+ const h=document.createElement('h2');h.textContent=g.title;
+ const p=document.createElement('p');p.textContent=g.action;
+ const cap=document.createElement('small');cap.textContent=g.duration+' · 全程真人镜像';
+ const button=document.createElement('button');button.type='button';button.className='launch';button.dataset.game=g.id;button.textContent='开启前置相机，开始游戏';
+ button.onclick=()=>window.__engine.startGame('games/'+g.id+'.js');
+ card.append(spot,h,p,cap,button);$('games').append(card);
 }
-if (chosen) { const g=games.find(x=>x.id===chosen); if (g) { $('heading').textContent=g.title; $('sub').textContent=g.action+'。选择下方按钮进入游戏。'; }}
+if(chosen){let g=games.find(x=>x.id===chosen);if(g){$('heading').textContent=g.title;$('sub').textContent=g.action+'。开始后会一直看到自己的实时画面。';}}
 })();

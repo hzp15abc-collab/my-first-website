@@ -439,7 +439,7 @@
       },
       text(c, s, x, y, px, color, bold, align) { c.save(); c.direction = 'ltr'; txt(c, s, x, y, px, color || TH.fg, bold, align); c.restore(); },
       title(c, text, sub, hint) {
-        c.save(); c.direction = 'ltr'; c.globalAlpha = 0.9; c.fillStyle = TH.bg; c.fillRect(0, 0, W, H); c.globalAlpha = 1;
+        c.save(); c.direction = 'ltr'; c.globalAlpha = 0.16; c.fillStyle = TH.bg; c.fillRect(0, 0, W, H); c.globalAlpha = 1;
         const u = un(), cx = W / 2, ty = H * 0.34, px = fit(c, text, bigPx(), true, W * 0.88); txt(c, text, cx, ty, px, TH.fg, true);
         const bw = Math.min(W * 0.2, 110), bh = Math.max(4, u), by = ty + px * 0.8; rr(c, cx - bw / 2, by, bw, bh, bh / 2); c.fillStyle = TH.accent; c.fill();
         if (sub) { const sp = clamp(Math.min(H * 0.03, W * 0.045), 14, 24), ls = lines(c, sub, sp, false, W * 0.84); let y = by + bh + u * 5; for (let i = 0; i < ls.length && i < 5; i++, y += sp * 1.6) txt(c, ls[i], cx, y, sp, TH.mut, false); }

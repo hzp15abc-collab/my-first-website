@@ -97,7 +97,7 @@ defineGame({
   render(ctx, w, h) {
     const th = ui.theme; W = w; H = h;
     if (state === 'intro') {
-      ui.background(ctx, 0.6); ui.bigText(ctx, '魔法拍泡泡', { y: h * 0.17 }); ui.text(ctx, '朝泡泡轻轻挥手', w / 2, h * 0.26, Math.min(20, w * 0.055), th.fg);
+      ui.background(ctx, 0.18); ui.bigText(ctx, '魔法拍泡泡', { y: h * 0.17 }); ui.text(ctx, '朝泡泡轻轻挥手', w / 2, h * 0.26, Math.min(20, w * 0.055), th.fg);
       ui.text(ctx, '镜头画面仅显示在本机，绝不上传', w / 2, h * 0.31, 14, th.mut);
       ui.button(ctx, modeR[0], '一起玩', { on: mode === 'shared' }); ui.button(ctx, modeR[1], '分区玩', { on: mode === 'split' }); ui.button(ctx, modeR[2], '挑战', { on: mode === 'challenge' });
       if (mode === 'split') for (let i = 0; i < 3; i++) ui.button(ctx, cntR[i], ui.num(i + 2) + ' 人', { on: count === i + 2 });
@@ -105,7 +105,7 @@ defineGame({
       for (let i = 0; i < 5; i++) { const x = w * (0.12 + i * 0.19), y = h * 0.88 - (i % 2) * h * 0.04; ctx.globalAlpha = 0.5; ctx.strokeStyle = PASTEL[i]; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, w * 0.05 + (i % 3) * 5, 0, TAU); ctx.stroke(); ctx.globalAlpha = 0.12; ctx.fillStyle = PASTEL[i]; ctx.fill(); }
       ctx.globalAlpha = 1; ui.draw(ctx); return;
     }
-    ui.background(ctx, 0.5); // الكاميرا تبقى خافتة خلف الفقاعات
+    ui.background(ctx, 0.10); // الكاميرا تبقى خافتة خلف الفقاعات
     const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(120,200,255,0.20)'); g.addColorStop(1, 'rgba(255,150,210,0.22)'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     if (mode === 'split') for (let i = 0; i < count; i++) {
       const lw = w / count; ctx.globalAlpha = 0.09; ctx.fillStyle = th.players[i].color; ctx.fillRect(i * lw, 0, lw, h); ctx.globalAlpha = 1;

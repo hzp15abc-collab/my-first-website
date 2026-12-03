@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#183b30"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; style-src 'self'; media-src 'self' blob: mediastream:; connect-src 'self'; img-src 'self' data:; worker-src 'self' blob:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<title>穿越动作墙 · 果果星球</title><link rel="stylesheet" href="../common/style.css"></head>
+<body><main id="stage"><video id="camera" autoplay muted playsinline aria-label="自己的实时镜像相机画面"></video><canvas id="screen" width="960" height="540" aria-label="相机动作游戏叠加层"></canvas>
+<div id="hud"><a class="back" id="back" href="../../">‹ 游戏大厅</a><span class="chip">🧍 穿越动作墙</span><span class="chip score">⭐ <span id="score">0</span></span><span class="spacer"></span><button class="stop" id="stop" hidden>Ⅱ 暂停</button></div><div id="hint" hidden></div>
+<div id="loading" hidden><b>正在开启前置相机…</b></div>
+<section id="intro"><div class="card"><div class="icon">🧍</div><h1>穿越动作墙</h1><p>看到逐渐靠近的姿势轮廓，伸展双臂模仿它的位置。</p><p class="sub">舒适站立，只模仿简单上半身姿势。<br>固定 iPad，留出活动空间，让家长先试玩一次。</p><button class="start" id="start">开始 · 开启相机</button><p id="status" class="status" role="status"></p><p class="disclaimer">游戏画面是自己的实时镜像；姿态识别仅在设备内处理，不录制、不上传。<br><a class="back" href="../../">返回游戏选择</a> · <a class="back" href="LICENSE.txt">开源许可</a></p></div></section>
+</main><script type="module" src="game.js"></script></body></html>

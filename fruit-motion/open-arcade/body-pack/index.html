@@ -5,17 +5,17 @@
 <meta name="theme-color" content="#10251f">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'sha256-kWk1SupbNVOkZQkpxg0qyy1daQSU6A19cie5HQ2d1zY='; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' mediastream: blob:; connect-src 'self'; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>果果星球 · 轻松动起来</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=ar2-20261203">
 </head><body>
 <main id="menu">
   <div class="menu-wrap">
-    <header><a class="back" href="../">← 返回开源游戏馆</a><span class="badge">本地相机 · 零模型下载</span></header>
+    <header><a class="back" href="../">← 返回开源游戏馆</a><span class="badge">全程真人镜像 · 本地检测</span></header>
     <h1 id="heading">轻松动起来</h1>
-    <p id="sub">挥挥手、扭扭身，跟着画面一起玩！</p>
+    <p id="sub">在自己的实时镜像画面上直接互动。</p>
     <div class="tips"><span>1. iPad 横放固定，开启投屏</span><span>2. 清理周围障碍，离屏幕约1–2米</span><span>3. 允许前置相机，轻轻动即可</span></div>
     <p id="recovery" hidden>上次游戏意外结束。本次请重新选择游戏。</p>
     <div id="games" class="game-grid"></div>
-    <p class="small-print">采用 a541ana-droid/camera-games MIT 开源作品，游戏难度设为轻松、回合缩短、减少闪动。相机画面仅本地处理；背景退出即关闭相机。<a href="LICENSE">许可证</a>。</p>
+    <p class="small-print">采用 MIT Camera Games 开源动作游戏；只保留真人镜像运动模式。相机画面仅本地显示和处理，退出即关闭。<a href="LICENSE">许可证</a>。</p>
   </div>
 </main>
 <div id="stage" hidden>
@@ -28,8 +28,8 @@
   <div id="ov" hidden><div class="panel"><div id="ovI" aria-hidden="true"></div><div id="ovK"></div><div id="ovT" role="status"></div><div class="row"><button class="pri" id="ovA" type="button">再玩一次</button><button id="ovB" type="button">返回游戏列表</button></div></div></div>
 </div>
 <div id="priv"><div id="camind" hidden aria-live="polite"></div></div>
-<script src="tracker.js"></script>
-<script src="draw.js"></script>
-<script src="engine.js"></script>
-<script src="menu.js"></script>
+<script src="tracker.js?v=ar2-20261203"></script>
+<script src="draw.js?v=ar2-20261203"></script>
+<script src="engine.js?v=ar2-20261203"></script>
+<script src="menu.js?v=ar2-20261203"></script>
 </body></html>

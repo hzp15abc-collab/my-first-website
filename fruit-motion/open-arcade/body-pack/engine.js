@@ -3,7 +3,7 @@
 (() => {
   const VERSION = '0.7.1', MAJOR = 0, BUDGET_MS = 8, HB_TIMEOUT = 2000, BOOT_TIMEOUT = 4000, ALIVE_TIMEOUT = 2500, MAX_GAME_BYTES = 200000;
   const KNOWN = ['camera.view', 'camera.color', 'camera.motion', 'camera.lanes', 'audio', 'haptic', 'hud', 'players.local'];
-  const FILES = new Set(["games/balloon-bop.js", "games/bubble-mirror.js", "games/mole-air.js", "games/goalie.js", "games/hopscotch.js", "games/freeze.js", "games/color-hunt.js"]);
+  const FILES = new Set(["games/bubble-mirror.js","games/mole-air.js","games/lane-dodger.js","games/multi-lane.js"]);
   const PLANNED = ['qr', 'players.network', 'hand', 'pose'];
   const MAX_MSG_PER_S = 400, MAX_BYTES = 2048, MAX_TRACKS = 4, MEM_LIMIT = 192e6;
   const memDetail = v => 'طلبت نحو ' + Math.round(n(v, 0, 1e12, 0) / 1e6) + ' ميغابايت.';
@@ -11,7 +11,7 @@
   const $ = id => document.getElementById(id);
   // بريد التواصل (0.7.0): المكان الوحيد له. فارغ ⇒ لا يظهر سطر البريد في «تواصل معنا» (الإعدادات ← حول)، ويبقى رابط GitHub Issues وحده.
   
-  const vq = u => u + (u.includes('?') ? '&' : '?') + 'v=' + VERSION.replace(/\./g, ''); // ملفات يجلبها المحرك بنفسه تحمل رقم نسخته (كما في index.html) فلا يخدمها مخزن HTTP من نسخة أخرى؛ عامل الخدمة يتجاهل الاستعلام
+  const vq = u => u + (u.includes('?') ? '&' : '?') + 'v=ar2-20261203'; // ملفات يجلبها المحرك بنفسه تحمل رقم نسخته (كما في index.html) فلا يخدمها مخزن HTTP من نسخة أخرى؛ عامل الخدمة يتجاهل الاستعلام
   const qs = new URLSearchParams(), DEBUG = false, ENDMAX = 300; // نص نهاية اللعبة: 300 حرفًا (4000 في ?debug=1 كي تحمل الاختبارات نتائجها)
   
   const stage = $('stage'), menu = $('menu'), cam = $('cam'), cvs = $('cv'), MODE = 'auto'; // auto | iframe | host
@@ -122,7 +122,7 @@
   let synthOn = false; const mirrored = () => facing === 'user' && !synthOn;
   // عرض صورة الكاميرا: تفضيل عام للمستخدم (افتراضيه تشغيل)، وطلب اللعبة showCamera(true) يُتجاهل حين يُطفأ. الصورة مخفية دائمًا ما لم تُعرض بالفعل.
   const PREF_KEY = 'fruit-motion:open-body:engine-camview';
-  const camPref = () => { try { return localStorage.getItem(PREF_KEY) !== '0'; } catch (e) { return true; } };
+  const camPref = () => true; // AR-only collection: gameplay always shows the mirrored camera.
   const setCamPref = on => { try { localStorage.setItem(PREF_KEY, on ? '1' : '0'); } catch (e) { /* */ } };
   // «شرح قصير قبل كل لعبة» (0.5.1، ENGINE.md §3.3): تفضيل للمستخدم، افتراضيه تشغيل. اللعبة لا تراه؛ المحرك وحده يقرّر هل يمرّر @howto إلى الـWorker.
   const HOW_KEY = 'fruit-motion:open-body:engine-howto';
@@ -364,7 +364,7 @@
       const pk = null; if (!S || S.id !== id) return;
       applyPrefs(); const spec = { pack: pk, prefs: gamePrefs(), accent: head.accent ? accentOf(head).c : '', howto: howPref() && head.howto ? { text: head.howto.slice(0, 60), act: String(head['howto-act'] || '').slice(0, 20) } : null, memmax: MEM_LIMIT, players: null, teams: teamSpec(head), pads: null, endmax: ENDMAX, nogate: DEBUG && qs.get('nogate') === '1', version: VERSION, maxe: Draw.MAXE, cmds: Draw.spec(), defaults: Draw.DEFAULTS, mt: Draw.measureTables() };
       S.wsrc = 'self.__SPEC=' + JSON.stringify(spec) + ';\n' + rt; S.gsrc = ';(function(){\n' + text + '\n})();';
-      showCam(false); $('ov').hidden = true;
+      showCam(true); $('ov').hidden = true;
       S.sw = stage.clientWidth; S.sh = stage.clientHeight; Draw.resize(S.sw, S.sh, window.devicePixelRatio);
       S.wd = setInterval(() => {
         if (!S) return; const t = performance.now(), late = t - S.wdLast - 250; S.wdLast = t;

@@ -1,0 +1,46 @@
+{
+  "games": [
+    {
+      "id": "star-chase",
+      "title": "追逐闪亮星",
+      "emoji": "⭐",
+      "action": "伸出双手追碰来回移动的星星",
+      "desc": "真人镜像上有一颗会弹跳的星星，触碰它就进入下一关，共五关。",
+      "entry": "star-chase/index.html",
+      "cameraView": "full",
+      "upstream": "https://github.com/Neelayaswanth/camera-touch-game",
+      "commit": "1b99ee3e3974a5d9eea210a1539108a82615a08e",
+      "license": "MIT (explicit upstream README declaration)",
+      "network": "local",
+      "notes": "本站同源身体模型；显示实时镜像，关卡使用实际双手触碰。无需跑跳。"
+    },
+    {
+      "id": "pose-wall",
+      "title": "穿越动作墙",
+      "emoji": "🧍",
+      "action": "舒适地伸展双臂，模仿逐渐靠近的动作轮廓",
+      "desc": "自己的镜像叠黄色动作墙。做出相同姿势获得星星。",
+      "entry": "pose-wall/index.html",
+      "cameraView": "full",
+      "upstream": "https://github.com/davidchoo12/hole-in-the-wall-game",
+      "commit": "88c6a0c363d219d3f804457761347ba5723801b9",
+      "license": "MIT",
+      "network": "local",
+      "notes": "沿用上游真实姿态模板；仅做温和的上半身动作，不要求蹲跳。"
+    },
+    {
+      "id": "animal-move",
+      "title": "动物运动派对",
+      "emoji": "🐧",
+      "action": "原地踏步、举起双手、伸展双臂",
+      "desc": "跟着企鹅、小猴子、小鸟做不同动作，动作成功获得星星。",
+      "entry": "animal-move/index.html",
+      "cameraView": "full",
+      "upstream": "https://github.com/ikhsank6/animal-move-game",
+      "commit": "2c05575fd03e1e0d5ef0b74bea3a539671eb2349",
+      "license": "MIT",
+      "network": "local",
+      "notes": "实际复用原项目识别函数与三种动物动作；不加入蛙跳。"
+    }
+  ]
+}

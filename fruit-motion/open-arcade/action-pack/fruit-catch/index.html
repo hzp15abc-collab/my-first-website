@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#061923">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'; media-src 'self' blob: mediastream:; img-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>空中接水果 · 真人镜像体感</title><link rel="stylesheet" href="../shared/style.css">
+</head><body>
+<main id="stage">
+<video id="camera" autoplay playsinline muted aria-label="真人前置摄像头镜像"></video>
+<canvas id="gameCanvas" width="640" height="480" aria-label="空中接水果游戏图层"></canvas>
+<div class="top"><div class="stat" id="hud">🍓 空中接水果</div>
+<div class="right"><button id="pause" class="control" type="button" hidden aria-label="暂停并关闭相机">Ⅱ 暂停</button><a id="exit" class="control" href="../../" aria-label="退出到游戏馆并关闭相机">× 退出</a></div></div>
+<div class="hint" id="trackingHint">相机未开启</div>
+<div id="overlay" class="overlay"><section class="panel">
+<h1 id="overlayTitle">🍓 空中接水果</h1>
+<p class="description" id="overlayText">移动双手接住从上方掉下来的水果。30 秒内接得越多，分数越高。不用握拳或触屏。</p>
+<button id="start" type="button">📷 开启相机并开始</button>
+<p class="tips">横放并固定 iPad，在安全距离内轻轻挥手或移动手臂，不用跳跃。画面只在本机显示和识别。</p>
+<a class="back-link" href="../../">返回游戏馆</a><a class="back-link" href="LICENSE">许可证</a>
+</section></div>
+</main><script type="module" src="game.js"></script>
+</body></html>

@@ -36,7 +36,7 @@ defineGame({
   },
   render(ctx, w, h) {
     W = w; H = h; const th = ui.theme;
-    ui.background(ctx, 0.4); // شفافة جزئيًا: الكاميرا (إن أظهرها المستخدم) تبقى مرئية خلفها
+    ui.background(ctx, 0.10); // شفافة جزئيًا: الكاميرا (إن أظهرها المستخدم) تبقى مرئية خلفها
     if (state === 'intro') { ui.title(ctx, '打星星', '看到亮起的星星，轻轻伸手碰它。 平板请固定放好。'); ui.draw(ctx); return; }
     if (state === 'play') {
       const cw = w / COLS, ch = h / ROWS;
