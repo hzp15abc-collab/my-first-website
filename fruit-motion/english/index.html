@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>单词星球 · 英语体感游戏｜公开试玩 W11</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="app" id="app">
+<header class="topbar"><div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><div><strong>单词星球</strong><span>WORD PLANET</span></div></div><span class="trial">W11 · 公开试玩</span><button id="mute" class="small ghost" type="button" aria-pressed="false">静音</button><button id="about-open" class="small ghost" type="button">试玩说明</button></header>
+<main>
+ <section id="home" class="home panel">
+  <div class="hero"><div class="eyebrow"><i></i> 英语启蒙 · 体感街机</div><h1>挥挥小手<br><span>探索英语宇宙。</span></h1><p>每次碰到一个熟悉的物品，认识它的英文。轻松玩，不怕答错。</p><div class="facts"><div><b id="total">—</b><small>生活词汇</small></div><div><b>75<span>s</span></b><small>短局探索</small></div><div><b>2</b><small>学习玩法</small></div></div><div class="orbit-art" aria-hidden="true"><span>★</span><span>✦</span><span>●</span></div></div>
+  <div class="setup"><div class="section-title"><span>01 /</span> 选择玩法</div><div class="modes" role="group" aria-label="选择玩法">
+   <button type="button" id="explore" class="mode selected" aria-pressed="true"><span class="mode-symbol">✦</span><strong>自由探索</strong><small>碰到物品，认识英文</small><span class="check">✓</span></button>
+   <button type="button" id="find" class="mode" aria-pressed="false" disabled><span class="mode-symbol">◉</span><strong>听音寻物</strong><small id="find-note">需本地英语声音</small><span class="check">✓</span></button>
+  </div>
+  <div class="section-title"><span>02 /</span> 词汇与声音</div>
+  <div class="settings-grid">
+   <label>生活主题<select id="topic" disabled><option value="all">全部词汇 · 加载中</option></select></label>
+   <label>选择本机英语读音<select id="voice"><option value="">无可用本地英语语音</option></select></label>
+   <label>背景音乐<select id="music"><option value="">安静模式（默认）</option></select></label>
+   <label>动效偏好<span class="toggle"><input type="checkbox" id="reduced"> 少动效</span></label>
+  </div>
+  <div class="volume-controls"><label>音乐音量<input id="music-volume" type="range" min="0" max="100" value="13"></label><label>音效音量<input id="sfx-volume" type="range" min="0" max="100" value="16"></label><label>英语音量<input id="voice-volume" type="range" min="0" max="100" value="85"></label></div><div class="inline-actions"><button id="voice-preview" class="tiny" type="button" disabled>试听英语</button><button id="music-preview" class="tiny" type="button" disabled>试听音乐</button><span id="voice-state" class="note" role="status">检测本机语音…</span></div>
+  <p id="catalog-status" class="note" role="status">正在读取生活词库…</p>
+  <div class="section-title"><span>03 /</span> 开始游戏</div>
+  <div class="start-actions"><button id="start-camera" class="primary" type="button" disabled>开启体感 <span>→</span></button><button id="start-touch" class="secondary" type="button" disabled>触屏练习 <span>→</span></button></div>
+  <small class="privacy">首次点击开启摄像头；之后举双手可开始和再玩。仅本机识别，不录像、不上传、不启用麦克风，暂停或离开即关闭。</small>
+  </div>
+ </section>
+ <section id="game" class="game" hidden>
+   <div class="game-main">
+    <div class="hud"><div class="hud-part"><span>学习星星</span><strong id="score">0</strong></div><div class="hud-time"><span id="time-label">游戏时间</span><strong id="time">1:15</strong><div class="time-track"><span id="time-fill"></span></div></div><div class="hud-part hud-right"><span id="mode-label">自由探索</span><button type="button" id="pause" class="pause">Ⅱ <span>暂停</span></button></div></div>
+      <div id="prompt" class="prompt" hidden><strong id="prompt-title">听一听，再找一找</strong><span id="prompt-status" aria-live="polite">准备读音…</span><button id="replay-prompt" type="button">◉ 再听一次</button></div>
+    <div class="stage" id="stage-shell">
+      <div class="stage-orbit" aria-hidden="true"></div>
+      <video id="camera" autoplay muted playsinline hidden></video>
+      <canvas id="stage" aria-label="互动游戏区"></canvas>
+      <div class="stage-status"><span class="status-dot"></span><span id="tracking">触屏练习 · 非真实体感</span></div>
+      <div class="stage-tip" id="stage-tip">点击物品，或轻轻划过</div>
+      <div id="overlay" class="overlay" hidden>
+       <div class="overlay-card" id="loading" hidden><div class="loader"></div><h2 id="loading-title">准备游戏</h2><p id="loading-msg" role="status">加载真实物品图…</p><button type="button" class="secondary" id="cancel-loading">返回首页</button></div>
+       <div class="overlay-card" id="paused" hidden><div class="big-symbol">Ⅱ</div><h2>休息一下</h2><p id="pause-msg">已暂停；摄像头已关闭。</p><button type="button" id="resume" class="primary">继续游戏</button><button type="button" id="paused-touch" class="secondary" hidden>改用触屏练习</button><button type="button" id="exit" class="ghost">结束这局</button></div>
+       <div id="gesture" class="gesture-stage" hidden><div id="gesture-countdown" class="gesture-countdown" hidden>3</div><div class="gesture-banner"><div class="gesture-stage-cue"><span aria-hidden="true">✦</span><strong id="gesture-stage-message">举起双手</strong></div><div class="gesture-track" aria-hidden="true"><span id="gesture-progress"></span></div></div></div>
+       <div class="overlay-card" id="error" hidden><div class="big-symbol">○</div><h2 id="error-title">暂时无法开启</h2><p id="error-text" role="alert"></p><button type="button" class="primary" id="error-touch">改用触屏练习</button><button type="button" id="retry-camera" class="secondary">重试摄像头</button><button type="button" class="ghost" id="error-home">返回首页</button></div>
+      </div>
+    </div>
+    <div class="game-foot"><span>轻轻挥动就可以，不用跑跳。</span><span id="input-label">触屏练习</span></div>
+   </div>
+   <aside class="learn" id="learn-panel">
+    <div id="gesture-panel" class="gesture-panel" hidden>
+      <div class="eyebrow" id="gesture-eyebrow">准备好啦 · READY</div>
+      <div id="gesture-mini-result" class="gesture-mini-result" hidden><div><strong id="gesture-mini-score">0</strong><small>颗星星</small></div><div><strong id="gesture-mini-words">0</strong><small>个单词</small></div></div>
+      <svg class="gesture-figure" viewBox="0 0 160 100" role="img" aria-label="小朋友双手举过肩的示意图"><circle cx="80" cy="30" r="15" fill="#b6f1e4"/><path d="M62 73V58q0-12 18-12t18 12v15" fill="#49bfc6" stroke="#a6eada" stroke-width="3" stroke-linejoin="round"/><path id="gesture-arm-l" d="M64 54 40 43 32 16" fill="none" stroke="#e8fc9c" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path id="gesture-arm-r" d="m96 54 24-11 8-27" fill="none" stroke="#e8fc9c" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="m75 31 5 4 5-4" stroke="#172e45" fill="none" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <h2 id="gesture-title" aria-live="polite">举起双手</h2><p id="gesture-message">让摄像头看到头、肩和双手，保持片刻。</p>
+      <div id="gesture-learned-strip" class="learn-strip" aria-label="刚学会的词"></div>
+      <div class="gesture-actions"><button type="button" class="primary" id="gesture-start-now">点击开始</button><button type="button" class="secondary" id="gesture-quit">关闭摄像头</button></div>
+      <button type="button" class="ghost" id="gesture-touch">改用触屏练习</button><small class="gesture-privacy">画面只在本机。等待超时会自动关闭。</small>
+    </div>
+    <div class="section-title"><span>✦</span> 本次学习 <span class="learn-count" id="learn-count">0 个词</span></div>
+    <div id="card" class="word-card" hidden><div class="word-visual"><img id="word-image" alt=""></div><div class="word-copy"><div class="eyebrow">刚刚认识了</div><strong id="word-en"></strong><span id="word-zh"></span><button id="repeat" type="button" class="tiny">◉ 再听一次</button><small id="word-voice" role="status"></small></div></div>
+    <div id="card-empty" class="word-empty"><div class="empty-star">✦</div><strong>准备好了吗？</strong><p>碰到物品后，图案和英文会留在这里。</p></div>
+    <div class="learn-strip" id="learned-strip" aria-label="本局已认识的词"></div>
+    <div class="learn-note"><span>✓</span> 答错没关系，再试一次。<br>图词完整呈现，少动效优先。</div>
+    <button id="quit" class="ghost quit" type="button">结束本局</button>
+   </aside>
+ </section>
+ <section id="result" class="result panel" hidden><div class="big-symbol">✦</div><div class="eyebrow">MISSION COMPLETE</div><h1>今天又认识了一些新朋友！</h1><p>每个认识过的词，都是一颗小星星。</p><div class="result-count"><strong id="final-score">0</strong><span>学习星星</span><strong id="final-words">0</strong><span>不同词汇</span></div><div id="learned" class="result-words"></div><p id="result-note" class="note">本次为公开试玩，欢迎体验和反馈。</p><button id="again" class="primary" type="button">再玩一局 →</button><button id="result-home" class="secondary" type="button">返回首页</button></section>
+</main>
+<footer><span>单词星球 · A1 深蓝街机</span><span>本地运行 · 不收集数据 · 真人体感效果因设备而异</span></footer>
+</div>
+<dialog id="about"><h2>关于这次试玩</h2><p>这是 W11 双手自助公开试玩版。不同设备的体感与发音效果可能有差异，欢迎体验和反馈。</p><p>全部配图按词库绑定。仅获准的苹果、西瓜使用原果切面，其余物品保持完整。少动效模式可关闭果切与粒子。</p><p>听音寻物仅在检测到具体本机英语语音时开放。首次开启体感仍需点击及浏览器授权；模型就绪后双手举过肩开始，本局正常结束后先放下双手、再举起即可继续。结算等待期间摄像头画面保持可见；手动退出、暂停、切后台、失败或等待超时会停止媒体轨道。</p><h3>已记录音乐授权</h3><div id="music-credits"></div><p>原录音为有许可证的固定剪辑；详见随包 THIRD_PARTY-v17.md。试玩不等同耳听验收。</p><button id="about-close" class="primary" type="button">关闭</button></dialog>
+<script type="module" src="./ui.mjs"></script>
+</body>
+</html>
