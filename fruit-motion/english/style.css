@@ -101,3 +101,143 @@
  #gesture-panel:has(#gesture-mini-result:not([hidden])) .gesture-mini-result>div{padding:3px}
  #gesture-panel:has(#gesture-mini-result:not([hidden])) #gesture-learned-strip{max-height:28px}
 }
+
+/* W12 — edge-to-edge gameplay. Keep the existing setup / result pages, but
+   never use a two-column game layout. All controls are safe-area overlays;
+   camera and canvas share the same visible CSS-pixel coordinate system. */
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;clip:rect(0,0,0,0);overflow:hidden;white-space:nowrap;border:0}
+body.game-view{margin:0;overflow:hidden;overscroll-behavior:none;min-width:0;min-height:0;background:#061423;--edge:clamp(6px,1.1vw,14px);--safe-t:max(var(--edge),env(safe-area-inset-top,0px));--safe-b:max(var(--edge),env(safe-area-inset-bottom,0px));--safe-l:max(var(--edge),env(safe-area-inset-left,0px));--safe-r:max(var(--edge),env(safe-area-inset-right,0px))}
+body.game-view .app{position:fixed;inset:0;width:100%;max-width:none;height:100vh;height:100dvh;min-height:0;margin:0;padding:0;gap:0;display:block;overflow:hidden}
+body.game-view .app>header,body.game-view .app>footer{display:none!important}
+body.game-view .app>main{position:absolute;inset:0;min-width:0;min-height:0;margin:0;padding:0;overflow:hidden}
+body.game-view #game{position:absolute;inset:0;display:block;width:100%;height:100%;margin:0;min-width:0;min-height:0;overflow:hidden}
+body.game-view .game-main{position:absolute;inset:0;display:block;min-width:0;min-height:0}
+body.game-view #game .stage,body.game-view #game[data-mode=find] .stage,body.game-view #game:has(#gesture-mini-result:not([hidden])) .stage{position:absolute;inset:0;width:100%;height:100%;min-height:0;max-height:none;border:0;border-radius:0;margin:0;padding:0;overflow:hidden}
+body.game-view .stage video{display:block;background:#071321}
+body.game-view .stage-canvas,body.game-view .stage canvas{inset:0;width:100%;height:100%;touch-action:none}
+body.game-view .game-foot,body.game-view .stage-tip{display:none!important}
+/* Camera status is only shown when guidance is needed; it disappears as
+   soon as the local tracker has a hand in the visible frame. */
+body.game-view .stage-status{top:auto;bottom:var(--safe-b);left:var(--safe-l);right:auto;min-height:0;padding:7px 9px;max-width:min(52%,320px);font-size:.75rem;white-space:normal;background:#061222d9;border:1px solid #89bfd455;border-radius:12px;box-shadow:0 2px 10px #0010204d}
+body.game-view .stage.tracking-ok .stage-status,body.game-view[data-input=touch] .stage-status,body.game-view:not([data-screen=playing]) .stage-status{display:none!important}
+/* Minimal three-piece HUD. No full-width dark header or fixed side rail. */
+body.game-view .hud{position:absolute;inset:var(--safe-t) var(--safe-r) auto var(--safe-l);z-index:12;display:flex;align-items:flex-start;justify-content:space-between;gap:6px;width:auto;padding:0;margin:0;background:none;border:0;border-radius:0;pointer-events:none}
+body.game-view .hud-part,body.game-view .hud-time{min-height:44px;padding:7px 12px;border-radius:14px;background:#071527d9;border:1px solid #8bc7d84d;box-shadow:0 4px 20px #00132740;display:flex;gap:5px;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+body.game-view .hud-score{flex-direction:row;min-width:56px}
+body.game-view .hud-score span{font-size:1.25rem;color:#fbdb74;line-height:1}
+body.game-view .hud strong{font-size:clamp(1.13rem,2.5vw,1.65rem);line-height:1}
+body.game-view .hud-time{position:absolute;left:50%;transform:translateX(-50%);min-width:68px;gap:3px;padding:7px 11px;align-items:center;justify-content:center}
+body.game-view .hud-time #time-label,body.game-view .hud-mode{display:none}
+body.game-view .hud-time .time-track{height:3px;width:48px;max-width:70px}
+body.game-view .hud-right{padding:0;min-height:44px;border:0;background:none;box-shadow:none;flex-direction:row;flex-wrap:nowrap;gap:4px;justify-content:flex-end;margin-left:auto;pointer-events:none}
+body.game-view .hud button{min-width:44px;min-height:44px;padding:7px 10px;background:#071527e6;color:#e5f5ff;border:1px solid #89c6da66;border-radius:13px;font-size:.88rem;line-height:1.1;white-space:nowrap;box-shadow:0 4px 18px #00132740;pointer-events:auto}
+body.game-view .hud button[aria-pressed=true]{background:#184854e8;border-color:#9be8d8;color:#ddfff1}
+body.game-view .hud button:focus-visible,body.game-view .gesture-actions button:focus-visible,body.game-view .word-card button:focus-visible{outline:3px solid #e4ff94;outline-offset:2px}
+body.game-view .hud .pause span{font-size:inherit;color:inherit;margin-left:5px}
+body.game-view .hud #fullscreen-toggle{font-size:1.25rem}
+body.game-view .hud #last-word{font-weight:850;color:#e5ffac}
+body.game-view:not([data-screen=playing]):not([data-screen=ready]):not([data-screen=replay]):not([data-screen=countdown]) .hud{display:none!important}
+body.game-view:not([data-screen=playing]) #pause{display:none!important}
+body.game-view #prompt{position:absolute;left:50%;top:calc(var(--safe-t) + 54px);transform:translateX(-50%);z-index:10;width:max-content;min-width:0;max-width:calc(100% - var(--safe-l) - var(--safe-r));padding:5px 8px;display:flex;flex-direction:row;gap:8px;align-items:center;justify-content:center;background:#07182be8;border-radius:14px;box-shadow:0 4px 20px #00132740;text-align:center}
+body.game-view #prompt strong{font-size:clamp(.78rem,2vw,1rem);white-space:nowrap}
+body.game-view #prompt span{font-size:.76rem;line-height:1.25;min-width:0}
+body.game-view #prompt button{min-width:44px;min-height:44px;white-space:nowrap;flex:none;padding:6px 8px}
+/* The former side rail is a transparent overlay host only. The small word
+   card appears at a hit; dismiss after feedback, reopen from the tiny “词”
+   button. Only the replay-sound control intercepts pointer input. */
+body.game-view #learn-panel,body.game-view #game:has(#gesture-mini-result:not([hidden])) #learn-panel{position:absolute;inset:0;z-index:9;display:block;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;pointer-events:none}
+body.game-view #learn-panel>:not(#card):not(#gesture-panel){display:none!important}
+body.game-view #card{position:absolute;bottom:var(--safe-b);right:var(--safe-r);left:auto;width:min(43%,340px);max-width:calc(100% - var(--safe-l) - var(--safe-r));min-width:0;padding:8px 10px;display:grid;grid-template-columns:clamp(58px,7.7vw,92px) minmax(0,1fr);align-items:center;gap:8px;background:#0a1e34ee;border:1px solid #a7ddd87d;border-radius:17px;box-shadow:0 5px 24px #0010205e;pointer-events:none}
+body.game-view #card:not(.word-peek),body.game-view #card[hidden],body.game-view:not([data-screen=playing]) #card{display:none!important}
+body.game-view #card .word-visual{position:relative;width:100%;height:auto;max-height:none;aspect-ratio:1;min-height:0;border-radius:12px;overflow:hidden;display:grid;place-items:center}
+body.game-view #card .word-visual img{position:static;inset:auto;width:86%;height:86%;max-width:100%;max-height:100%;object-fit:contain}
+body.game-view #card .word-copy{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 6px;min-width:0}
+body.game-view #card .word-copy .eyebrow{display:none}
+body.game-view #card .word-copy strong{font-size:clamp(1.35rem,3.1vw,2.15rem);line-height:1.08;grid-column:1/-1;overflow-wrap:anywhere;color:#f1ffac}
+body.game-view #card .word-copy>span{font-size:.88rem;line-height:1.2;min-width:0;color:#e5f7ff}
+body.game-view #card .word-copy small{grid-column:1/-1;min-height:0;font-size:.68rem;color:#c0d9e8;line-height:1.15}
+body.game-view #card #repeat{pointer-events:auto;min-height:44px;min-width:44px;padding:5px 7px;font-size:.78rem;white-space:nowrap;line-height:1.15}
+body.game-view #card #repeat:disabled{pointer-events:none}
+/* The entire camera is still visible in wait/replay/countdown; use only a
+   small bottom sheet for readable instructions and 44px discrete controls. */
+body.game-view #gesture-panel,body.game-view #gesture-panel:has(#gesture-mini-result:not([hidden])){position:absolute;bottom:var(--safe-b);left:50%;transform:translateX(-50%);width:min(94%,460px);max-width:calc(100% - var(--safe-l) - var(--safe-r));display:grid;grid-template-columns:64px minmax(0,1fr);grid-auto-rows:auto;align-items:center;gap:4px 9px;padding:10px 12px;background:#081a2dec;border:1px solid #96e3dc88;border-radius:17px;text-align:left;box-shadow:0 6px 20px #00102077}
+body.game-view #gesture-panel[hidden]{display:none!important}
+body.game-view #gesture-panel .eyebrow,body.game-view #gesture-learned-strip,body.game-view .gesture-privacy{display:none!important}
+body.game-view #gesture-panel .gesture-figure{grid-column:1;grid-row:auto/span 2;width:100%;max-width:64px;max-height:64px;margin:0}
+body.game-view #gesture-panel h2{grid-column:2;font-size:clamp(1.24rem,3.3vw,1.85rem);color:#f2ffac;line-height:1.1}
+body.game-view #gesture-panel p{grid-column:2;color:#e0f4ff;font-size:.83rem;line-height:1.25}
+body.game-view #gesture-panel .gesture-track{grid-column:1/-1;height:5px;margin-top:3px}
+body.game-view #gesture-panel .gesture-mini-result{grid-column:1/-1;display:flex;justify-content:center;gap:14px;align-items:center;flex-wrap:wrap}
+body.game-view #gesture-panel .gesture-mini-result>div{display:flex;flex-direction:row;align-items:center;gap:5px;padding:2px 6px;background:none;border:0}
+body.game-view #gesture-panel .gesture-mini-result strong{font-size:1.12rem;color:#ffee9e}
+body.game-view #gesture-panel .gesture-mini-result small{font-size:.74rem}
+body.game-view #gesture-panel .gesture-actions{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+body.game-view #gesture-panel .gesture-actions button{width:100%;min-width:0;min-height:44px;padding:5px 6px;font-size:.83rem;line-height:1.2;pointer-events:auto}
+body.game-view[data-screen=countdown] #gesture-panel .gesture-figure,body.game-view[data-screen=countdown] #gesture-panel p,body.game-view[data-screen=countdown] #gesture-panel .gesture-mini-result,body.game-view[data-screen=countdown] #gesture-panel .gesture-track{display:none!important}
+body.game-view[data-screen=countdown] #gesture-panel h2{grid-column:1/-1;text-align:center}
+body.game-view[data-screen=countdown] .gesture-countdown{top:42%;font-size:clamp(5rem,16vw,12rem)}
+body.game-view .overlay:not(.gesture-overlay){padding:max(12px,var(--safe-t)) max(12px,var(--safe-r)) max(12px,var(--safe-b)) max(12px,var(--safe-l));overflow:auto}
+body.game-view .overlay-card{max-height:100%;overflow:auto;gap:9px}
+body.game-view .overlay-card button{min-height:44px}
+@media(max-width:650px){
+ body.game-view .hud{justify-content:flex-start}
+ body.game-view .hud-score{min-width:43px;padding:7px;gap:4px}
+ body.game-view .hud-score span{font-size:.96rem}
+ body.game-view .hud-time{position:static;transform:none;min-width:48px;padding:6px 7px}
+ body.game-view .hud-time strong{font-size:1.1rem}
+ body.game-view .hud-time .time-track{width:34px}
+ body.game-view .hud .pause span{display:none}
+ body.game-view .hud button{padding:5px 6px;font-size:.74rem}
+ body.game-view .hud #camera-fit{font-size:.7rem;padding:5px}
+ body.game-view #card{width:min(88%,300px);grid-template-columns:58px minmax(0,1fr);padding:7px}
+ body.game-view #card .word-copy strong{font-size:clamp(1.4rem,5.3vw,1.85rem)}
+ body.game-view #card .word-copy>span{font-size:.8rem}
+ body.game-view #card #repeat{padding:5px 6px}
+ body.game-view .stage-status{bottom:auto;top:calc(var(--safe-t) + 56px);max-width:calc(100% - var(--safe-l) - var(--safe-r));font-size:.72rem}
+ body.game-view #game[data-mode=find] .stage-status{top:calc(var(--safe-t) + 110px)}
+}
+@media(max-height:500px) and (orientation:landscape){
+ body.game-view #gesture-panel{width:min(94%,430px);gap:3px 8px;padding:7px 9px;grid-template-columns:47px minmax(0,1fr)}
+ body.game-view #gesture-panel .gesture-figure{max-width:47px;max-height:47px}
+ body.game-view #gesture-panel h2{font-size:1.25rem}
+ body.game-view #gesture-panel p{font-size:.75rem}
+ body.game-view #gesture-panel .gesture-mini-result{gap:8px}
+ body.game-view #gesture-panel .gesture-mini-result>div{padding:0}
+ body.game-view #gesture-panel .gesture-actions button{font-size:.75rem}
+ body.game-view #card{width:min(39%,320px);padding:7px 8px;grid-template-columns:62px minmax(0,1fr)}
+ body.game-view #card .word-copy strong{font-size:clamp(1.25rem,3.0vw,1.7rem)}
+ body.game-view #card .word-copy small{font-size:.66rem}
+ body.game-view .overlay-card{gap:6px}
+ body.game-view .overlay-card h2{font-size:1.25rem}
+ body.game-view .overlay-card .big-symbol{display:none}
+}
+@media(max-width:360px){
+ body.game-view .hud{gap:4px}
+ body.game-view .hud-right{gap:3px}
+ body.game-view .hud button{padding:4px 5px}
+ body.game-view #fullscreen-toggle{display:none!important}
+}
+/* On shorter/narrower displays group score and timer on the left, so the
+   optional camera/fullscreen/replay controls cannot overlay the clock. */
+@media(max-width:900px){
+ body.game-view .hud{justify-content:flex-start}
+ body.game-view .hud-time{position:static;transform:none}
+}
+body.game-view #game-sound[data-needs-gesture=true]{background:#735019ee;border-color:#ffe19a;color:#fff0c5;outline:2px solid #f5ce73;outline-offset:1px}
+@media(max-height:310px) and (orientation:landscape){
+ body.game-view #gesture-panel{grid-template-columns:40px minmax(0,1fr);padding:5px 8px;gap:2px 6px}
+ body.game-view #gesture-panel .gesture-figure{max-width:40px;max-height:40px}
+ body.game-view #gesture-panel h2{font-size:1.1rem}
+ body.game-view #gesture-panel p{font-size:.71rem}
+ body.game-view #gesture-panel .gesture-track{height:4px;margin-top:1px}
+ body.game-view .overlay-card{gap:4px}
+ body.game-view .overlay-card h2{font-size:1.15rem}
+ body.game-view .overlay-card p{font-size:.78rem}
+}
+
+/* W12 independent short-landscape QA: keep the listen-and-find prompt away
+   from the two central target choices. The replay control stays 44px. */
+@media (max-height:340px) and (orientation:landscape){
+ body.game-view #prompt{top:auto;bottom:calc(var(--safe-b) + 8px);left:50%;transform:translateX(-50%);padding:3px 8px;gap:6px}
+ body.game-view #prompt button{min-height:44px}
+}

@@ -1,0 +1,1698 @@
+{
+  "version": "W12-piper-ljspeech-v1",
+  "engine": "Piper LJSpeech US-English female medium",
+  "sampleRate": 16000,
+  "files": [
+    {
+      "src": "assets/pronunciation/sprite-00.mp3",
+      "sha256": "28d04cf795a7e8f01229ae32777ebd2a4f4366ff74c0efd4eb6b48c6630b1831",
+      "duration": 11.818,
+      "bytes": 71756
+    },
+    {
+      "src": "assets/pronunciation/sprite-01.mp3",
+      "sha256": "72a3931b549f9afb796843a2d292ddd63c015ec297c4f5714c22a8eb9a95cb9c",
+      "duration": 11.4813125,
+      "bytes": 69596
+    },
+    {
+      "src": "assets/pronunciation/sprite-02.mp3",
+      "sha256": "9fb05dd4deeca43e9305591e1ade36f9273a3e97e9c4b0daade729328814ae60",
+      "duration": 12.0989375,
+      "bytes": 73484
+    },
+    {
+      "src": "assets/pronunciation/sprite-03.mp3",
+      "sha256": "d504a1e62b8fd9d316c92a4def2732e861af01e73322d6e04c3a7b6ff5317c15",
+      "duration": 12.63075,
+      "bytes": 76508
+    },
+    {
+      "src": "assets/pronunciation/sprite-04.mp3",
+      "sha256": "a5b9ee45eb875ec258bd935c5ece605434d77b91cbd243a5ff7ad8443be84366",
+      "duration": 14.31425,
+      "bytes": 86660
+    },
+    {
+      "src": "assets/pronunciation/sprite-05.mp3",
+      "sha256": "0bddc5d073ef6efa9e0383dec73bafb3d8aa9f325c74dc9d6d281c77f24d7328",
+      "duration": 16.253,
+      "bytes": 98324
+    },
+    {
+      "src": "assets/pronunciation/sprite-06.mp3",
+      "sha256": "71eac73e42893f920078607a55337a6f1f504fd847f5c9b5fcda0f1bd0f30926",
+      "duration": 14.1869375,
+      "bytes": 86012
+    },
+    {
+      "src": "assets/pronunciation/sprite-07.mp3",
+      "sha256": "f38e08aecef604095bab2c5cebab73a5cf3390d9749a94556b823835b62db0d0",
+      "duration": 12.282375,
+      "bytes": 74564
+    },
+    {
+      "src": "assets/pronunciation/sprite-08.mp3",
+      "sha256": "6bec0b9183ee6291f9279670cf4a6609d7befd0cb534cb91f48a973fe5695f6d",
+      "duration": 11.4581875,
+      "bytes": 69596
+    },
+    {
+      "src": "assets/pronunciation/sprite-09.mp3",
+      "sha256": "00bdb500f770e9c8aad8526da0174ffada868c23f54f8cacdb75d08442fe619f",
+      "duration": 11.1795,
+      "bytes": 67868
+    },
+    {
+      "src": "assets/pronunciation/sprite-10.mp3",
+      "sha256": "66ba51fadb73aeabfc23f1b20b64d860eab3cee83bb002c5db45013edd98b60d",
+      "duration": 11.42325,
+      "bytes": 69380
+    },
+    {
+      "src": "assets/pronunciation/sprite-11.mp3",
+      "sha256": "4dec1af2887904207c03b82d1c8000d22da0474f7ceeafd445fd27a4e4cb7a63",
+      "duration": 13.664125,
+      "bytes": 82772
+    },
+    {
+      "src": "assets/pronunciation/sprite-12.mp3",
+      "sha256": "dd812feea4e41da8dd83481fff5be368c5eeac706c89f40473e5bdb1505eb0cb",
+      "duration": 11.8759375,
+      "bytes": 71972
+    },
+    {
+      "src": "assets/pronunciation/sprite-13.mp3",
+      "sha256": "67c1c2b5f579c37db175b1babae99b4d886ac3b17008749315a70f0acdf0406e",
+      "duration": 10.5873125,
+      "bytes": 64412
+    },
+    {
+      "src": "assets/pronunciation/sprite-14.mp3",
+      "sha256": "ef537459740c70934bc4f654279c3087455e7d9ce142d740b47dfb630d4ba9e9",
+      "duration": 12.189375,
+      "bytes": 73916
+    },
+    {
+      "src": "assets/pronunciation/sprite-15.mp3",
+      "sha256": "83d72bfccc2cc05e3f2bfbdd867c97b6ba07fe06dee27eff2c1b1e576064fae1",
+      "duration": 14.0934375,
+      "bytes": 85364
+    },
+    {
+      "src": "assets/pronunciation/sprite-16.mp3",
+      "sha256": "1390c9aba1aa7e4c611553dd3a9914a74ab6c815820b7f6dc5538c548cece62e",
+      "duration": 12.920875,
+      "bytes": 78236
+    },
+    {
+      "src": "assets/pronunciation/sprite-17.mp3",
+      "sha256": "2882b19628003abc8b12071455d5a214da77977668240c38bc914aa9fa3b3e63",
+      "duration": 11.655375,
+      "bytes": 70676
+    },
+    {
+      "src": "assets/pronunciation/sprite-18.mp3",
+      "sha256": "838e7a101ed40b13dd16754f45fd74257dcf0e6d2109fa50d3139c038d5d5c61",
+      "duration": 13.1995625,
+      "bytes": 79964
+    },
+    {
+      "src": "assets/pronunciation/sprite-19.mp3",
+      "sha256": "ce4aca525e435f117e3f895678a0dfb381d480f6d63b718e321853ebeca06f8f",
+      "duration": 11.8759375,
+      "bytes": 71972
+    },
+    {
+      "src": "assets/pronunciation/sprite-20.mp3",
+      "sha256": "40153aed550d46a25354f8f125c12da99c90f65a8a156cd94cf78172abf740c5",
+      "duration": 12.1894375,
+      "bytes": 73916
+    },
+    {
+      "src": "assets/pronunciation/sprite-21.mp3",
+      "sha256": "d745769ae4c918cb64f1117af9b8f061b1d0fb61809e108a640c73e47263e816",
+      "duration": 11.1559375,
+      "bytes": 67652
+    },
+    {
+      "src": "assets/pronunciation/sprite-22.mp3",
+      "sha256": "d7da8e8888bf6b01903d13969a0187705bf5aa7033a1d587051f4e0f1b457bb1",
+      "duration": 10.51775,
+      "bytes": 63980
+    },
+    {
+      "src": "assets/pronunciation/sprite-23.mp3",
+      "sha256": "3cc1a573a87ad9d8fe810a4cadfa45e3b1c3bea68bdd74fc2030cb743c7853ab",
+      "duration": 10.854375,
+      "bytes": 65924
+    },
+    {
+      "src": "assets/pronunciation/sprite-24.mp3",
+      "sha256": "ca75eb7d5c24c00078a5e794f04df9ec65bb0207b615e3982a2a105c3d35c9b6",
+      "duration": 13.1298125,
+      "bytes": 79532
+    }
+  ],
+  "words": {
+    "watermelon": {
+      "src": "assets/pronunciation/sprite-00.mp3",
+      "start": 0.0,
+      "duration": 1.33275,
+      "en": "Watermelon"
+    },
+    "orange": {
+      "src": "assets/pronunciation/sprite-00.mp3",
+      "start": 1.33275,
+      "duration": 1.2514375,
+      "en": "Orange"
+    },
+    "apple": {
+      "src": "assets/pronunciation/sprite-00.mp3",
+      "start": 2.5841875,
+      "duration": 1.0773125,
+      "en": "Apple"
+    },
+    "kiwi": {
+      "src": "assets/pronunciation/sprite-00.mp3",
+      "start": 3.6615,
+      "duration": 1.1005,
+      "en": "Kiwi"
+    },
+    "strawberry": {
+      "src": "assets/pronunciation/sprite-00.mp3",
+      "start": 4.762,
+      "duration": 1.3675625,
+      "en": "Strawberry"
+    },
+    "banana": {
+      "src": "assets/pronunciation/sprite-00.mp3",
+      "start": 6.1295625,
+      "duration": 1.147,
+      "en": "Banana"
+    },
+    "grape": {
+      "src": "assets/pronunciation/sprite-00.mp3",
+      "start": 7.2765625,
+      "duration": 1.1818125,
+      "en": "Grapes"
+    },
+    "pineapple": {
+      "src": "assets/pronunciation/sprite-00.mp3",
+      "start": 8.458375,
+      "duration": 1.216625,
+      "en": "Pineapple"
+    },
+    "pear": {
+      "src": "assets/pronunciation/sprite-00.mp3",
+      "start": 9.675,
+      "duration": 1.0425,
+      "en": "Pear"
+    },
+    "peach": {
+      "src": "assets/pronunciation/sprite-00.mp3",
+      "start": 10.7175,
+      "duration": 1.1005,
+      "en": "Peach"
+    },
+    "lemon": {
+      "src": "assets/pronunciation/sprite-01.mp3",
+      "start": 0.0,
+      "duration": 1.112125,
+      "en": "Lemon"
+    },
+    "mango": {
+      "src": "assets/pronunciation/sprite-01.mp3",
+      "start": 1.112125,
+      "duration": 1.1934375,
+      "en": "Mango"
+    },
+    "cherry": {
+      "src": "assets/pronunciation/sprite-01.mp3",
+      "start": 2.3055625,
+      "duration": 1.1005,
+      "en": "Cherry"
+    },
+    "blueberry": {
+      "src": "assets/pronunciation/sprite-01.mp3",
+      "start": 3.4060625,
+      "duration": 1.3791875,
+      "en": "Blueberry"
+    },
+    "coconut": {
+      "src": "assets/pronunciation/sprite-01.mp3",
+      "start": 4.78525,
+      "duration": 1.2630625,
+      "en": "Coconut"
+    },
+    "bread": {
+      "src": "assets/pronunciation/sprite-01.mp3",
+      "start": 6.0483125,
+      "duration": 1.030875,
+      "en": "Bread"
+    },
+    "milk": {
+      "src": "assets/pronunciation/sprite-01.mp3",
+      "start": 7.0791875,
+      "duration": 1.0425,
+      "en": "Milk"
+    },
+    "egg": {
+      "src": "assets/pronunciation/sprite-01.mp3",
+      "start": 8.1216875,
+      "duration": 0.8683125,
+      "en": "Egg"
+    },
+    "rice": {
+      "src": "assets/pronunciation/sprite-01.mp3",
+      "start": 8.99,
+      "duration": 1.1818125,
+      "en": "Rice"
+    },
+    "noodles": {
+      "src": "assets/pronunciation/sprite-01.mp3",
+      "start": 10.1718125,
+      "duration": 1.3095,
+      "en": "Noodles"
+    },
+    "sandwich": {
+      "src": "assets/pronunciation/sprite-02.mp3",
+      "start": 0.0,
+      "duration": 1.4720625,
+      "en": "Sandwich"
+    },
+    "cookie": {
+      "src": "assets/pronunciation/sprite-02.mp3",
+      "start": 1.4720625,
+      "duration": 1.0889375,
+      "en": "Cookie"
+    },
+    "cheese": {
+      "src": "assets/pronunciation/sprite-02.mp3",
+      "start": 2.561,
+      "duration": 1.216625,
+      "en": "Cheese"
+    },
+    "pizza": {
+      "src": "assets/pronunciation/sprite-02.mp3",
+      "start": 3.777625,
+      "duration": 1.216625,
+      "en": "Pizza"
+    },
+    "soup": {
+      "src": "assets/pronunciation/sprite-02.mp3",
+      "start": 4.99425,
+      "duration": 1.147,
+      "en": "Soup"
+    },
+    "water": {
+      "src": "assets/pronunciation/sprite-02.mp3",
+      "start": 6.14125,
+      "duration": 1.01925,
+      "en": "Water"
+    },
+    "yogurt": {
+      "src": "assets/pronunciation/sprite-02.mp3",
+      "start": 7.1605,
+      "duration": 1.216625,
+      "en": "Yogurt"
+    },
+    "cake": {
+      "src": "assets/pronunciation/sprite-02.mp3",
+      "start": 8.377125,
+      "duration": 1.030875,
+      "en": "Cake"
+    },
+    "ice-cream": {
+      "src": "assets/pronunciation/sprite-02.mp3",
+      "start": 9.408,
+      "duration": 1.506875,
+      "en": "Ice cream"
+    },
+    "carrot": {
+      "src": "assets/pronunciation/sprite-02.mp3",
+      "start": 10.914875,
+      "duration": 1.1818125,
+      "en": "Carrot"
+    },
+    "beef": {
+      "src": "assets/pronunciation/sprite-03.mp3",
+      "start": 0.0,
+      "duration": 0.9960625,
+      "en": "Beef"
+    },
+    "pork": {
+      "src": "assets/pronunciation/sprite-03.mp3",
+      "start": 0.9960625,
+      "duration": 0.9728125,
+      "en": "Pork"
+    },
+    "chicken-meat": {
+      "src": "assets/pronunciation/sprite-03.mp3",
+      "start": 1.968875,
+      "duration": 1.3675625,
+      "en": "Chicken meat"
+    },
+    "duck-meat": {
+      "src": "assets/pronunciation/sprite-03.mp3",
+      "start": 3.3364375,
+      "duration": 1.33275,
+      "en": "Duck meat"
+    },
+    "goose-meat": {
+      "src": "assets/pronunciation/sprite-03.mp3",
+      "start": 4.6691875,
+      "duration": 1.3095,
+      "en": "Goose meat"
+    },
+    "shrimp": {
+      "src": "assets/pronunciation/sprite-03.mp3",
+      "start": 5.9786875,
+      "duration": 1.1005,
+      "en": "Shrimp"
+    },
+    "crab": {
+      "src": "assets/pronunciation/sprite-03.mp3",
+      "start": 7.0791875,
+      "duration": 1.0889375,
+      "en": "Crab"
+    },
+    "fish-fillet": {
+      "src": "assets/pronunciation/sprite-03.mp3",
+      "start": 8.168125,
+      "duration": 1.425625,
+      "en": "Fish fillet"
+    },
+    "beef-brisket": {
+      "src": "assets/pronunciation/sprite-03.mp3",
+      "start": 9.59375,
+      "duration": 1.5533125,
+      "en": "Beef brisket"
+    },
+    "pork-ribs": {
+      "src": "assets/pronunciation/sprite-03.mp3",
+      "start": 11.1470625,
+      "duration": 1.4836875,
+      "en": "Pork ribs"
+    },
+    "white-radish": {
+      "src": "assets/pronunciation/sprite-04.mp3",
+      "start": 0.0,
+      "duration": 1.4836875,
+      "en": "White radish"
+    },
+    "leafy-greens": {
+      "src": "assets/pronunciation/sprite-04.mp3",
+      "start": 1.4836875,
+      "duration": 1.7506875,
+      "en": "Leafy greens"
+    },
+    "bok-choy": {
+      "src": "assets/pronunciation/sprite-04.mp3",
+      "start": 3.234375,
+      "duration": 1.425625,
+      "en": "Bok choy"
+    },
+    "choy-sum": {
+      "src": "assets/pronunciation/sprite-04.mp3",
+      "start": 4.66,
+      "duration": 1.402375,
+      "en": "Choy sum"
+    },
+    "chinese-broccoli": {
+      "src": "assets/pronunciation/sprite-04.mp3",
+      "start": 6.062375,
+      "duration": 1.820375,
+      "en": "Chinese broccoli"
+    },
+    "cabbage": {
+      "src": "assets/pronunciation/sprite-04.mp3",
+      "start": 7.88275,
+      "duration": 1.3791875,
+      "en": "Cabbage"
+    },
+    "lettuce": {
+      "src": "assets/pronunciation/sprite-04.mp3",
+      "start": 9.2619375,
+      "duration": 1.1818125,
+      "en": "Lettuce"
+    },
+    "tomato": {
+      "src": "assets/pronunciation/sprite-04.mp3",
+      "start": 10.44375,
+      "duration": 1.39075,
+      "en": "Tomato"
+    },
+    "corn": {
+      "src": "assets/pronunciation/sprite-04.mp3",
+      "start": 11.8345,
+      "duration": 1.147,
+      "en": "Corn"
+    },
+    "potato": {
+      "src": "assets/pronunciation/sprite-04.mp3",
+      "start": 12.9815,
+      "duration": 1.33275,
+      "en": "Potato"
+    },
+    "sweet-potato": {
+      "src": "assets/pronunciation/sprite-05.mp3",
+      "start": 0.0,
+      "duration": 1.6694375,
+      "en": "Sweet potato"
+    },
+    "cucumber": {
+      "src": "assets/pronunciation/sprite-05.mp3",
+      "start": 1.6694375,
+      "duration": 1.2746875,
+      "en": "Cucumber"
+    },
+    "congee": {
+      "src": "assets/pronunciation/sprite-05.mp3",
+      "start": 2.944125,
+      "duration": 1.216625,
+      "en": "Congee"
+    },
+    "rice-noodle-rolls": {
+      "src": "assets/pronunciation/sprite-05.mp3",
+      "start": 4.16075,
+      "duration": 1.9828125,
+      "en": "Rice noodle rolls"
+    },
+    "wonton-noodles": {
+      "src": "assets/pronunciation/sprite-05.mp3",
+      "start": 6.1435625,
+      "duration": 1.820375,
+      "en": "Wonton noodles"
+    },
+    "dumplings": {
+      "src": "assets/pronunciation/sprite-05.mp3",
+      "start": 7.9639375,
+      "duration": 1.3791875,
+      "en": "Dumplings"
+    },
+    "shrimp-dumplings": {
+      "src": "assets/pronunciation/sprite-05.mp3",
+      "start": 9.343125,
+      "duration": 1.80875,
+      "en": "Shrimp dumplings"
+    },
+    "siu-mai": {
+      "src": "assets/pronunciation/sprite-05.mp3",
+      "start": 11.151875,
+      "duration": 1.402375,
+      "en": "Siu mai"
+    },
+    "steamed-buns": {
+      "src": "assets/pronunciation/sprite-05.mp3",
+      "start": 12.55425,
+      "duration": 1.7855,
+      "en": "Steamed buns"
+    },
+    "char-siu-buns": {
+      "src": "assets/pronunciation/sprite-05.mp3",
+      "start": 14.33975,
+      "duration": 1.91325,
+      "en": "Char siu buns"
+    },
+    "char-siu": {
+      "src": "assets/pronunciation/sprite-06.mp3",
+      "start": 0.0,
+      "duration": 1.43725,
+      "en": "Char siu"
+    },
+    "roast-goose": {
+      "src": "assets/pronunciation/sprite-06.mp3",
+      "start": 1.43725,
+      "duration": 1.5185,
+      "en": "Roast goose"
+    },
+    "roast-duck": {
+      "src": "assets/pronunciation/sprite-06.mp3",
+      "start": 2.95575,
+      "duration": 1.3095,
+      "en": "Roast duck"
+    },
+    "poached-chicken": {
+      "src": "assets/pronunciation/sprite-06.mp3",
+      "start": 4.26525,
+      "duration": 1.506875,
+      "en": "Poached chicken"
+    },
+    "steamed-fish": {
+      "src": "assets/pronunciation/sprite-06.mp3",
+      "start": 5.772125,
+      "duration": 1.6345625,
+      "en": "Steamed fish"
+    },
+    "steamed-ribs": {
+      "src": "assets/pronunciation/sprite-06.mp3",
+      "start": 7.4066875,
+      "duration": 1.6578125,
+      "en": "Steamed ribs"
+    },
+    "fried-rice": {
+      "src": "assets/pronunciation/sprite-06.mp3",
+      "start": 9.0645,
+      "duration": 1.506875,
+      "en": "Fried rice"
+    },
+    "candy": {
+      "src": "assets/pronunciation/sprite-06.mp3",
+      "start": 10.571375,
+      "duration": 1.2514375,
+      "en": "Candy"
+    },
+    "chocolate": {
+      "src": "assets/pronunciation/sprite-06.mp3",
+      "start": 11.8228125,
+      "duration": 1.2863125,
+      "en": "Chocolate"
+    },
+    "jelly": {
+      "src": "assets/pronunciation/sprite-06.mp3",
+      "start": 13.109125,
+      "duration": 1.0773125,
+      "en": "Jelly"
+    },
+    "juice": {
+      "src": "assets/pronunciation/sprite-07.mp3",
+      "start": 0.0,
+      "duration": 1.1818125,
+      "en": "Juice"
+    },
+    "soy-milk": {
+      "src": "assets/pronunciation/sprite-07.mp3",
+      "start": 1.1818125,
+      "duration": 1.4488125,
+      "en": "Soy milk"
+    },
+    "egg-tart": {
+      "src": "assets/pronunciation/sprite-07.mp3",
+      "start": 2.630625,
+      "duration": 1.321125,
+      "en": "Egg tart"
+    },
+    "sesame-ball": {
+      "src": "assets/pronunciation/sprite-07.mp3",
+      "start": 3.95175,
+      "duration": 1.588125,
+      "en": "Sesame ball"
+    },
+    "pineapple-bun": {
+      "src": "assets/pronunciation/sprite-07.mp3",
+      "start": 5.539875,
+      "duration": 1.59975,
+      "en": "Pineapple bun"
+    },
+    "dog": {
+      "src": "assets/pronunciation/sprite-07.mp3",
+      "start": 7.139625,
+      "duration": 1.007625,
+      "en": "Dog"
+    },
+    "cat": {
+      "src": "assets/pronunciation/sprite-07.mp3",
+      "start": 8.14725,
+      "duration": 0.949625,
+      "en": "Cat"
+    },
+    "bird": {
+      "src": "assets/pronunciation/sprite-07.mp3",
+      "start": 9.096875,
+      "duration": 0.9844375,
+      "en": "Bird"
+    },
+    "fish": {
+      "src": "assets/pronunciation/sprite-07.mp3",
+      "start": 10.0813125,
+      "duration": 1.0425,
+      "en": "Fish"
+    },
+    "rabbit": {
+      "src": "assets/pronunciation/sprite-07.mp3",
+      "start": 11.1238125,
+      "duration": 1.1585625,
+      "en": "Rabbit"
+    },
+    "elephant": {
+      "src": "assets/pronunciation/sprite-08.mp3",
+      "start": 0.0,
+      "duration": 1.22825,
+      "en": "Elephant"
+    },
+    "lion": {
+      "src": "assets/pronunciation/sprite-08.mp3",
+      "start": 1.22825,
+      "duration": 1.0889375,
+      "en": "Lion"
+    },
+    "tiger": {
+      "src": "assets/pronunciation/sprite-08.mp3",
+      "start": 2.3171875,
+      "duration": 1.1585625,
+      "en": "Tiger"
+    },
+    "giraffe": {
+      "src": "assets/pronunciation/sprite-08.mp3",
+      "start": 3.47575,
+      "duration": 1.2746875,
+      "en": "Giraffe"
+    },
+    "zebra": {
+      "src": "assets/pronunciation/sprite-08.mp3",
+      "start": 4.7504375,
+      "duration": 1.1818125,
+      "en": "Zebra"
+    },
+    "monkey": {
+      "src": "assets/pronunciation/sprite-08.mp3",
+      "start": 5.93225,
+      "duration": 1.1701875,
+      "en": "Monkey"
+    },
+    "panda": {
+      "src": "assets/pronunciation/sprite-08.mp3",
+      "start": 7.1024375,
+      "duration": 1.135375,
+      "en": "Panda"
+    },
+    "bear": {
+      "src": "assets/pronunciation/sprite-08.mp3",
+      "start": 8.2378125,
+      "duration": 0.9960625,
+      "en": "Bear"
+    },
+    "horse": {
+      "src": "assets/pronunciation/sprite-08.mp3",
+      "start": 9.233875,
+      "duration": 1.1818125,
+      "en": "Horse"
+    },
+    "cow": {
+      "src": "assets/pronunciation/sprite-08.mp3",
+      "start": 10.4156875,
+      "duration": 1.0425,
+      "en": "Cow"
+    },
+    "sheep": {
+      "src": "assets/pronunciation/sprite-09.mp3",
+      "start": 0.0,
+      "duration": 1.0773125,
+      "en": "Sheep"
+    },
+    "pig": {
+      "src": "assets/pronunciation/sprite-09.mp3",
+      "start": 1.0773125,
+      "duration": 1.01925,
+      "en": "Pig"
+    },
+    "duck": {
+      "src": "assets/pronunciation/sprite-09.mp3",
+      "start": 2.0965625,
+      "duration": 0.949625,
+      "en": "Duck"
+    },
+    "chicken": {
+      "src": "assets/pronunciation/sprite-09.mp3",
+      "start": 3.0461875,
+      "duration": 1.135375,
+      "en": "Chicken"
+    },
+    "turtle": {
+      "src": "assets/pronunciation/sprite-09.mp3",
+      "start": 4.1815625,
+      "duration": 1.1585625,
+      "en": "Turtle"
+    },
+    "goose": {
+      "src": "assets/pronunciation/sprite-09.mp3",
+      "start": 5.340125,
+      "duration": 1.1818125,
+      "en": "Goose"
+    },
+    "goat": {
+      "src": "assets/pronunciation/sprite-09.mp3",
+      "start": 6.5219375,
+      "duration": 0.9960625,
+      "en": "Goat"
+    },
+    "goldfish": {
+      "src": "assets/pronunciation/sprite-09.mp3",
+      "start": 7.518,
+      "duration": 1.321125,
+      "en": "Goldfish"
+    },
+    "butterfly": {
+      "src": "assets/pronunciation/sprite-09.mp3",
+      "start": 8.839125,
+      "duration": 1.414,
+      "en": "Butterfly"
+    },
+    "ant": {
+      "src": "assets/pronunciation/sprite-09.mp3",
+      "start": 10.253125,
+      "duration": 0.926375,
+      "en": "Ant"
+    },
+    "car": {
+      "src": "assets/pronunciation/sprite-10.mp3",
+      "start": 0.0,
+      "duration": 0.9611875,
+      "en": "Car"
+    },
+    "bus": {
+      "src": "assets/pronunciation/sprite-10.mp3",
+      "start": 0.9611875,
+      "duration": 1.0540625,
+      "en": "Bus"
+    },
+    "train": {
+      "src": "assets/pronunciation/sprite-10.mp3",
+      "start": 2.01525,
+      "duration": 1.147,
+      "en": "Train"
+    },
+    "truck": {
+      "src": "assets/pronunciation/sprite-10.mp3",
+      "start": 3.16225,
+      "duration": 0.9611875,
+      "en": "Truck"
+    },
+    "bicycle": {
+      "src": "assets/pronunciation/sprite-10.mp3",
+      "start": 4.1234375,
+      "duration": 1.2746875,
+      "en": "Bicycle"
+    },
+    "airplane": {
+      "src": "assets/pronunciation/sprite-10.mp3",
+      "start": 5.398125,
+      "duration": 1.2514375,
+      "en": "Airplane"
+    },
+    "helicopter": {
+      "src": "assets/pronunciation/sprite-10.mp3",
+      "start": 6.6495625,
+      "duration": 1.3791875,
+      "en": "Helicopter"
+    },
+    "boat": {
+      "src": "assets/pronunciation/sprite-10.mp3",
+      "start": 8.02875,
+      "duration": 1.030875,
+      "en": "Boat"
+    },
+    "ship": {
+      "src": "assets/pronunciation/sprite-10.mp3",
+      "start": 9.059625,
+      "duration": 0.9960625,
+      "en": "Ship"
+    },
+    "ambulance": {
+      "src": "assets/pronunciation/sprite-10.mp3",
+      "start": 10.0556875,
+      "duration": 1.3675625,
+      "en": "Ambulance"
+    },
+    "police-car": {
+      "src": "assets/pronunciation/sprite-11.mp3",
+      "start": 0.0,
+      "duration": 1.43725,
+      "en": "Police car"
+    },
+    "fire-truck": {
+      "src": "assets/pronunciation/sprite-11.mp3",
+      "start": 1.43725,
+      "duration": 1.3791875,
+      "en": "Fire truck"
+    },
+    "scooter": {
+      "src": "assets/pronunciation/sprite-11.mp3",
+      "start": 2.8164375,
+      "duration": 1.216625,
+      "en": "Scooter"
+    },
+    "taxi": {
+      "src": "assets/pronunciation/sprite-11.mp3",
+      "start": 4.0330625,
+      "duration": 1.1934375,
+      "en": "Taxi"
+    },
+    "subway": {
+      "src": "assets/pronunciation/sprite-11.mp3",
+      "start": 5.2265,
+      "duration": 1.2746875,
+      "en": "Subway"
+    },
+    "high-speed-train": {
+      "src": "assets/pronunciation/sprite-11.mp3",
+      "start": 6.5011875,
+      "duration": 1.70425,
+      "en": "High-speed train"
+    },
+    "electric-bicycle": {
+      "src": "assets/pronunciation/sprite-11.mp3",
+      "start": 8.2054375,
+      "duration": 1.820375,
+      "en": "Electric bicycle"
+    },
+    "motorcycle": {
+      "src": "assets/pronunciation/sprite-11.mp3",
+      "start": 10.0258125,
+      "duration": 1.43725,
+      "en": "Motorcycle"
+    },
+    "tram": {
+      "src": "assets/pronunciation/sprite-11.mp3",
+      "start": 11.4630625,
+      "duration": 1.0773125,
+      "en": "Tram"
+    },
+    "ferry": {
+      "src": "assets/pronunciation/sprite-11.mp3",
+      "start": 12.540375,
+      "duration": 1.12375,
+      "en": "Ferry"
+    },
+    "school-bus": {
+      "src": "assets/pronunciation/sprite-12.mp3",
+      "start": 0.0,
+      "duration": 1.5416875,
+      "en": "School bus"
+    },
+    "coach": {
+      "src": "assets/pronunciation/sprite-12.mp3",
+      "start": 1.5416875,
+      "duration": 1.1005,
+      "en": "Coach"
+    },
+    "delivery-van": {
+      "src": "assets/pronunciation/sprite-12.mp3",
+      "start": 2.6421875,
+      "duration": 1.6925625,
+      "en": "Delivery van"
+    },
+    "chair": {
+      "src": "assets/pronunciation/sprite-12.mp3",
+      "start": 4.33475,
+      "duration": 1.0425,
+      "en": "Chair"
+    },
+    "table": {
+      "src": "assets/pronunciation/sprite-12.mp3",
+      "start": 5.37725,
+      "duration": 1.0889375,
+      "en": "Table"
+    },
+    "bed": {
+      "src": "assets/pronunciation/sprite-12.mp3",
+      "start": 6.4661875,
+      "duration": 0.9728125,
+      "en": "Bed"
+    },
+    "sofa": {
+      "src": "assets/pronunciation/sprite-12.mp3",
+      "start": 7.439,
+      "duration": 1.2514375,
+      "en": "Sofa"
+    },
+    "door": {
+      "src": "assets/pronunciation/sprite-12.mp3",
+      "start": 8.6904375,
+      "duration": 0.9960625,
+      "en": "Door"
+    },
+    "window": {
+      "src": "assets/pronunciation/sprite-12.mp3",
+      "start": 9.6865,
+      "duration": 1.205,
+      "en": "Window"
+    },
+    "lamp": {
+      "src": "assets/pronunciation/sprite-12.mp3",
+      "start": 10.8915,
+      "duration": 0.9844375,
+      "en": "Lamp"
+    },
+    "cup": {
+      "src": "assets/pronunciation/sprite-13.mp3",
+      "start": 0.0,
+      "duration": 0.8915625,
+      "en": "Cup"
+    },
+    "spoon": {
+      "src": "assets/pronunciation/sprite-13.mp3",
+      "start": 0.8915625,
+      "duration": 1.2630625,
+      "en": "Spoon"
+    },
+    "fork": {
+      "src": "assets/pronunciation/sprite-13.mp3",
+      "start": 2.154625,
+      "duration": 0.9728125,
+      "en": "Fork"
+    },
+    "plate": {
+      "src": "assets/pronunciation/sprite-13.mp3",
+      "start": 3.1274375,
+      "duration": 1.0425,
+      "en": "Plate"
+    },
+    "bowl": {
+      "src": "assets/pronunciation/sprite-13.mp3",
+      "start": 4.1699375,
+      "duration": 0.926375,
+      "en": "Bowl"
+    },
+    "bottle": {
+      "src": "assets/pronunciation/sprite-13.mp3",
+      "start": 5.0963125,
+      "duration": 1.007625,
+      "en": "Bottle"
+    },
+    "toothbrush": {
+      "src": "assets/pronunciation/sprite-13.mp3",
+      "start": 6.1039375,
+      "duration": 1.414,
+      "en": "Toothbrush"
+    },
+    "towel": {
+      "src": "assets/pronunciation/sprite-13.mp3",
+      "start": 7.5179375,
+      "duration": 1.0889375,
+      "en": "Towel"
+    },
+    "clock": {
+      "src": "assets/pronunciation/sprite-13.mp3",
+      "start": 8.606875,
+      "duration": 0.926375,
+      "en": "Clock"
+    },
+    "mirror": {
+      "src": "assets/pronunciation/sprite-13.mp3",
+      "start": 9.53325,
+      "duration": 1.0540625,
+      "en": "Mirror"
+    },
+    "pillow": {
+      "src": "assets/pronunciation/sprite-14.mp3",
+      "start": 0.0,
+      "duration": 1.0889375,
+      "en": "Pillow"
+    },
+    "blanket": {
+      "src": "assets/pronunciation/sprite-14.mp3",
+      "start": 1.0889375,
+      "duration": 1.216625,
+      "en": "Blanket"
+    },
+    "key": {
+      "src": "assets/pronunciation/sprite-14.mp3",
+      "start": 2.3055625,
+      "duration": 0.9611875,
+      "en": "Key"
+    },
+    "chopsticks": {
+      "src": "assets/pronunciation/sprite-14.mp3",
+      "start": 3.26675,
+      "duration": 1.39075,
+      "en": "Chopsticks"
+    },
+    "rice-cooker": {
+      "src": "assets/pronunciation/sprite-14.mp3",
+      "start": 4.6575,
+      "duration": 1.43725,
+      "en": "Rice cooker"
+    },
+    "wok": {
+      "src": "assets/pronunciation/sprite-14.mp3",
+      "start": 6.09475,
+      "duration": 0.938,
+      "en": "Wok"
+    },
+    "spatula": {
+      "src": "assets/pronunciation/sprite-14.mp3",
+      "start": 7.03275,
+      "duration": 1.355875,
+      "en": "Spatula"
+    },
+    "kettle": {
+      "src": "assets/pronunciation/sprite-14.mp3",
+      "start": 8.388625,
+      "duration": 1.01925,
+      "en": "Kettle"
+    },
+    "cutting-board": {
+      "src": "assets/pronunciation/sprite-14.mp3",
+      "start": 9.407875,
+      "duration": 1.425625,
+      "en": "Cutting board"
+    },
+    "kitchen-knife": {
+      "src": "assets/pronunciation/sprite-14.mp3",
+      "start": 10.8335,
+      "duration": 1.355875,
+      "en": "Kitchen knife"
+    },
+    "refrigerator": {
+      "src": "assets/pronunciation/sprite-15.mp3",
+      "start": 0.0,
+      "duration": 1.4604375,
+      "en": "Refrigerator"
+    },
+    "microwave": {
+      "src": "assets/pronunciation/sprite-15.mp3",
+      "start": 1.4604375,
+      "duration": 1.3675625,
+      "en": "Microwave"
+    },
+    "steamer": {
+      "src": "assets/pronunciation/sprite-15.mp3",
+      "start": 2.828,
+      "duration": 1.2514375,
+      "en": "Steamer"
+    },
+    "computer": {
+      "src": "assets/pronunciation/sprite-15.mp3",
+      "start": 4.0794375,
+      "duration": 1.216625,
+      "en": "Computer"
+    },
+    "mobile-phone": {
+      "src": "assets/pronunciation/sprite-15.mp3",
+      "start": 5.2960625,
+      "duration": 1.588125,
+      "en": "Mobile phone"
+    },
+    "television": {
+      "src": "assets/pronunciation/sprite-15.mp3",
+      "start": 6.8841875,
+      "duration": 1.3675625,
+      "en": "Television"
+    },
+    "fan": {
+      "src": "assets/pronunciation/sprite-15.mp3",
+      "start": 8.25175,
+      "duration": 1.065625,
+      "en": "Fan"
+    },
+    "air-conditioner": {
+      "src": "assets/pronunciation/sprite-15.mp3",
+      "start": 9.317375,
+      "duration": 1.611375,
+      "en": "Air conditioner"
+    },
+    "remote-control": {
+      "src": "assets/pronunciation/sprite-15.mp3",
+      "start": 10.92875,
+      "duration": 1.5416875,
+      "en": "Remote control"
+    },
+    "washing-machine": {
+      "src": "assets/pronunciation/sprite-15.mp3",
+      "start": 12.4704375,
+      "duration": 1.623,
+      "en": "Washing machine"
+    },
+    "tablet": {
+      "src": "assets/pronunciation/sprite-16.mp3",
+      "start": 0.0,
+      "duration": 1.205,
+      "en": "Tablet"
+    },
+    "tissue": {
+      "src": "assets/pronunciation/sprite-16.mp3",
+      "start": 1.205,
+      "duration": 1.1005,
+      "en": "Tissue"
+    },
+    "toilet-paper": {
+      "src": "assets/pronunciation/sprite-16.mp3",
+      "start": 2.3055,
+      "duration": 1.4604375,
+      "en": "Toilet paper"
+    },
+    "soap": {
+      "src": "assets/pronunciation/sprite-16.mp3",
+      "start": 3.7659375,
+      "duration": 1.12375,
+      "en": "Soap"
+    },
+    "shampoo": {
+      "src": "assets/pronunciation/sprite-16.mp3",
+      "start": 4.8896875,
+      "duration": 1.3791875,
+      "en": "Shampoo"
+    },
+    "toothpaste": {
+      "src": "assets/pronunciation/sprite-16.mp3",
+      "start": 6.268875,
+      "duration": 1.5185,
+      "en": "Toothpaste"
+    },
+    "trash-can": {
+      "src": "assets/pronunciation/sprite-16.mp3",
+      "start": 7.787375,
+      "duration": 1.5533125,
+      "en": "Trash can"
+    },
+    "mop": {
+      "src": "assets/pronunciation/sprite-16.mp3",
+      "start": 9.3406875,
+      "duration": 0.9611875,
+      "en": "Mop"
+    },
+    "door-lock": {
+      "src": "assets/pronunciation/sprite-16.mp3",
+      "start": 10.301875,
+      "duration": 1.3443125,
+      "en": "Door lock"
+    },
+    "padlock": {
+      "src": "assets/pronunciation/sprite-16.mp3",
+      "start": 11.6461875,
+      "duration": 1.2746875,
+      "en": "Padlock"
+    },
+    "clothes-hanger": {
+      "src": "assets/pronunciation/sprite-17.mp3",
+      "start": 0.0,
+      "duration": 1.506875,
+      "en": "Clothes hanger"
+    },
+    "curtain": {
+      "src": "assets/pronunciation/sprite-17.mp3",
+      "start": 1.506875,
+      "duration": 1.065625,
+      "en": "Curtain"
+    },
+    "umbrella": {
+      "src": "assets/pronunciation/sprite-17.mp3",
+      "start": 2.5725,
+      "duration": 1.239875,
+      "en": "Umbrella"
+    },
+    "shirt": {
+      "src": "assets/pronunciation/sprite-17.mp3",
+      "start": 3.812375,
+      "duration": 1.0540625,
+      "en": "Shirt"
+    },
+    "t-shirt": {
+      "src": "assets/pronunciation/sprite-17.mp3",
+      "start": 4.8664375,
+      "duration": 1.3443125,
+      "en": "T-shirt"
+    },
+    "pants": {
+      "src": "assets/pronunciation/sprite-17.mp3",
+      "start": 6.21075,
+      "duration": 1.1818125,
+      "en": "Pants"
+    },
+    "jacket": {
+      "src": "assets/pronunciation/sprite-17.mp3",
+      "start": 7.3925625,
+      "duration": 1.205,
+      "en": "Jacket"
+    },
+    "coat": {
+      "src": "assets/pronunciation/sprite-17.mp3",
+      "start": 8.5975625,
+      "duration": 0.9031875,
+      "en": "Coat"
+    },
+    "hat": {
+      "src": "assets/pronunciation/sprite-17.mp3",
+      "start": 9.50075,
+      "duration": 0.938,
+      "en": "Hat"
+    },
+    "socks": {
+      "src": "assets/pronunciation/sprite-17.mp3",
+      "start": 10.43875,
+      "duration": 1.216625,
+      "en": "Socks"
+    },
+    "shoes": {
+      "src": "assets/pronunciation/sprite-18.mp3",
+      "start": 0.0,
+      "duration": 1.4488125,
+      "en": "Shoes"
+    },
+    "shorts": {
+      "src": "assets/pronunciation/sprite-18.mp3",
+      "start": 1.4488125,
+      "duration": 1.321125,
+      "en": "Shorts"
+    },
+    "sweater": {
+      "src": "assets/pronunciation/sprite-18.mp3",
+      "start": 2.7699375,
+      "duration": 1.1701875,
+      "en": "Sweater"
+    },
+    "gloves": {
+      "src": "assets/pronunciation/sprite-18.mp3",
+      "start": 3.940125,
+      "duration": 1.2863125,
+      "en": "Gloves"
+    },
+    "boots": {
+      "src": "assets/pronunciation/sprite-18.mp3",
+      "start": 5.2264375,
+      "duration": 1.1701875,
+      "en": "Boots"
+    },
+    "scarf": {
+      "src": "assets/pronunciation/sprite-18.mp3",
+      "start": 6.396625,
+      "duration": 1.205,
+      "en": "Scarf"
+    },
+    "pajamas": {
+      "src": "assets/pronunciation/sprite-18.mp3",
+      "start": 7.601625,
+      "duration": 1.4720625,
+      "en": "Pajamas"
+    },
+    "underwear": {
+      "src": "assets/pronunciation/sprite-18.mp3",
+      "start": 9.0736875,
+      "duration": 1.39075,
+      "en": "Underwear"
+    },
+    "slippers": {
+      "src": "assets/pronunciation/sprite-18.mp3",
+      "start": 10.4644375,
+      "duration": 1.414,
+      "en": "Slippers"
+    },
+    "raincoat": {
+      "src": "assets/pronunciation/sprite-18.mp3",
+      "start": 11.8784375,
+      "duration": 1.321125,
+      "en": "Raincoat"
+    },
+    "school-uniform": {
+      "src": "assets/pronunciation/sprite-19.mp3",
+      "start": 0.0,
+      "duration": 1.7506875,
+      "en": "School uniform"
+    },
+    "ball": {
+      "src": "assets/pronunciation/sprite-19.mp3",
+      "start": 1.7506875,
+      "duration": 0.926375,
+      "en": "Ball"
+    },
+    "doll": {
+      "src": "assets/pronunciation/sprite-19.mp3",
+      "start": 2.6770625,
+      "duration": 0.91475,
+      "en": "Doll"
+    },
+    "teddy-bear": {
+      "src": "assets/pronunciation/sprite-19.mp3",
+      "start": 3.5918125,
+      "duration": 1.3675625,
+      "en": "Teddy bear"
+    },
+    "blocks": {
+      "src": "assets/pronunciation/sprite-19.mp3",
+      "start": 4.959375,
+      "duration": 1.2514375,
+      "en": "Blocks"
+    },
+    "puzzle": {
+      "src": "assets/pronunciation/sprite-19.mp3",
+      "start": 6.2108125,
+      "duration": 1.065625,
+      "en": "Puzzle"
+    },
+    "book": {
+      "src": "assets/pronunciation/sprite-19.mp3",
+      "start": 7.2764375,
+      "duration": 0.91475,
+      "en": "Book"
+    },
+    "pencil": {
+      "src": "assets/pronunciation/sprite-19.mp3",
+      "start": 8.1911875,
+      "duration": 1.1934375,
+      "en": "Pencil"
+    },
+    "crayon": {
+      "src": "assets/pronunciation/sprite-19.mp3",
+      "start": 9.384625,
+      "duration": 1.2746875,
+      "en": "Crayon"
+    },
+    "eraser": {
+      "src": "assets/pronunciation/sprite-19.mp3",
+      "start": 10.6593125,
+      "duration": 1.216625,
+      "en": "Eraser"
+    },
+    "ruler": {
+      "src": "assets/pronunciation/sprite-20.mp3",
+      "start": 0.0,
+      "duration": 1.1818125,
+      "en": "Ruler"
+    },
+    "scissors": {
+      "src": "assets/pronunciation/sprite-20.mp3",
+      "start": 1.1818125,
+      "duration": 1.3675625,
+      "en": "Scissors"
+    },
+    "robot": {
+      "src": "assets/pronunciation/sprite-20.mp3",
+      "start": 2.549375,
+      "duration": 1.2863125,
+      "en": "Robot"
+    },
+    "kite": {
+      "src": "assets/pronunciation/sprite-20.mp3",
+      "start": 3.8356875,
+      "duration": 1.065625,
+      "en": "Kite"
+    },
+    "drum": {
+      "src": "assets/pronunciation/sprite-20.mp3",
+      "start": 4.9013125,
+      "duration": 1.0773125,
+      "en": "Drum"
+    },
+    "backpack": {
+      "src": "assets/pronunciation/sprite-20.mp3",
+      "start": 5.978625,
+      "duration": 1.239875,
+      "en": "Backpack"
+    },
+    "toy-car": {
+      "src": "assets/pronunciation/sprite-20.mp3",
+      "start": 7.2185,
+      "duration": 1.355875,
+      "en": "Toy car"
+    },
+    "toy-train": {
+      "src": "assets/pronunciation/sprite-20.mp3",
+      "start": 8.574375,
+      "duration": 1.39075,
+      "en": "Toy train"
+    },
+    "tree": {
+      "src": "assets/pronunciation/sprite-20.mp3",
+      "start": 9.965125,
+      "duration": 0.9960625,
+      "en": "Tree"
+    },
+    "flower": {
+      "src": "assets/pronunciation/sprite-20.mp3",
+      "start": 10.9611875,
+      "duration": 1.22825,
+      "en": "Flower"
+    },
+    "leaf": {
+      "src": "assets/pronunciation/sprite-21.mp3",
+      "start": 0.0,
+      "duration": 1.01925,
+      "en": "Leaf"
+    },
+    "grass": {
+      "src": "assets/pronunciation/sprite-21.mp3",
+      "start": 1.01925,
+      "duration": 1.1701875,
+      "en": "Grass"
+    },
+    "sun": {
+      "src": "assets/pronunciation/sprite-21.mp3",
+      "start": 2.1894375,
+      "duration": 1.065625,
+      "en": "Sun"
+    },
+    "moon": {
+      "src": "assets/pronunciation/sprite-21.mp3",
+      "start": 3.2550625,
+      "duration": 1.065625,
+      "en": "Moon"
+    },
+    "star": {
+      "src": "assets/pronunciation/sprite-21.mp3",
+      "start": 4.3206875,
+      "duration": 1.065625,
+      "en": "Star"
+    },
+    "cloud": {
+      "src": "assets/pronunciation/sprite-21.mp3",
+      "start": 5.3863125,
+      "duration": 1.205,
+      "en": "Cloud"
+    },
+    "rain": {
+      "src": "assets/pronunciation/sprite-21.mp3",
+      "start": 6.5913125,
+      "duration": 1.1005,
+      "en": "Rain"
+    },
+    "snow": {
+      "src": "assets/pronunciation/sprite-21.mp3",
+      "start": 7.6918125,
+      "duration": 1.147,
+      "en": "Snow"
+    },
+    "mountain": {
+      "src": "assets/pronunciation/sprite-21.mp3",
+      "start": 8.8388125,
+      "duration": 1.2630625,
+      "en": "Mountain"
+    },
+    "river": {
+      "src": "assets/pronunciation/sprite-21.mp3",
+      "start": 10.101875,
+      "duration": 1.0540625,
+      "en": "River"
+    },
+    "sea": {
+      "src": "assets/pronunciation/sprite-22.mp3",
+      "start": 0.0,
+      "duration": 1.1585625,
+      "en": "Sea"
+    },
+    "rock": {
+      "src": "assets/pronunciation/sprite-22.mp3",
+      "start": 1.1585625,
+      "duration": 0.949625,
+      "en": "Rock"
+    },
+    "rainbow": {
+      "src": "assets/pronunciation/sprite-22.mp3",
+      "start": 2.1081875,
+      "duration": 1.239875,
+      "en": "Rainbow"
+    },
+    "hand": {
+      "src": "assets/pronunciation/sprite-22.mp3",
+      "start": 3.3480625,
+      "duration": 1.0889375,
+      "en": "Hand"
+    },
+    "foot": {
+      "src": "assets/pronunciation/sprite-22.mp3",
+      "start": 4.437,
+      "duration": 0.9611875,
+      "en": "Foot"
+    },
+    "head": {
+      "src": "assets/pronunciation/sprite-22.mp3",
+      "start": 5.3981875,
+      "duration": 0.938,
+      "en": "Head"
+    },
+    "eye": {
+      "src": "assets/pronunciation/sprite-22.mp3",
+      "start": 6.3361875,
+      "duration": 0.949625,
+      "en": "Eye"
+    },
+    "ear": {
+      "src": "assets/pronunciation/sprite-22.mp3",
+      "start": 7.2858125,
+      "duration": 0.9844375,
+      "en": "Ear"
+    },
+    "nose": {
+      "src": "assets/pronunciation/sprite-22.mp3",
+      "start": 8.27025,
+      "duration": 1.205,
+      "en": "Nose"
+    },
+    "mouth": {
+      "src": "assets/pronunciation/sprite-22.mp3",
+      "start": 9.47525,
+      "duration": 1.0425,
+      "en": "Mouth"
+    },
+    "arm": {
+      "src": "assets/pronunciation/sprite-23.mp3",
+      "start": 0.0,
+      "duration": 0.9960625,
+      "en": "Arm"
+    },
+    "leg": {
+      "src": "assets/pronunciation/sprite-23.mp3",
+      "start": 0.9960625,
+      "duration": 0.9960625,
+      "en": "Leg"
+    },
+    "finger": {
+      "src": "assets/pronunciation/sprite-23.mp3",
+      "start": 1.992125,
+      "duration": 1.1005,
+      "en": "Finger"
+    },
+    "teeth": {
+      "src": "assets/pronunciation/sprite-23.mp3",
+      "start": 3.092625,
+      "duration": 1.030875,
+      "en": "Teeth"
+    },
+    "hair": {
+      "src": "assets/pronunciation/sprite-23.mp3",
+      "start": 4.1235,
+      "duration": 0.9611875,
+      "en": "Hair"
+    },
+    "knee": {
+      "src": "assets/pronunciation/sprite-23.mp3",
+      "start": 5.0846875,
+      "duration": 0.9960625,
+      "en": "Knee"
+    },
+    "house": {
+      "src": "assets/pronunciation/sprite-23.mp3",
+      "start": 6.08075,
+      "duration": 1.1585625,
+      "en": "House"
+    },
+    "school": {
+      "src": "assets/pronunciation/sprite-23.mp3",
+      "start": 7.2393125,
+      "duration": 1.205,
+      "en": "School"
+    },
+    "park": {
+      "src": "assets/pronunciation/sprite-23.mp3",
+      "start": 8.4443125,
+      "duration": 1.030875,
+      "en": "Park"
+    },
+    "playground": {
+      "src": "assets/pronunciation/sprite-23.mp3",
+      "start": 9.4751875,
+      "duration": 1.3791875,
+      "en": "Playground"
+    },
+    "hospital": {
+      "src": "assets/pronunciation/sprite-24.mp3",
+      "start": 0.0,
+      "duration": 1.216625,
+      "en": "Hospital"
+    },
+    "shop": {
+      "src": "assets/pronunciation/sprite-24.mp3",
+      "start": 1.216625,
+      "duration": 0.8915625,
+      "en": "Shop"
+    },
+    "supermarket": {
+      "src": "assets/pronunciation/sprite-24.mp3",
+      "start": 2.1081875,
+      "duration": 1.588125,
+      "en": "Supermarket"
+    },
+    "zoo": {
+      "src": "assets/pronunciation/sprite-24.mp3",
+      "start": 3.6963125,
+      "duration": 1.1701875,
+      "en": "Zoo"
+    },
+    "library": {
+      "src": "assets/pronunciation/sprite-24.mp3",
+      "start": 4.8665,
+      "duration": 1.2863125,
+      "en": "Library"
+    },
+    "beach": {
+      "src": "assets/pronunciation/sprite-24.mp3",
+      "start": 6.1528125,
+      "duration": 1.065625,
+      "en": "Beach"
+    },
+    "kindergarten": {
+      "src": "assets/pronunciation/sprite-24.mp3",
+      "start": 7.2184375,
+      "duration": 1.425625,
+      "en": "Kindergarten"
+    },
+    "wet-market": {
+      "src": "assets/pronunciation/sprite-24.mp3",
+      "start": 8.6440625,
+      "duration": 1.4720625,
+      "en": "Wet market"
+    },
+    "metro-station": {
+      "src": "assets/pronunciation/sprite-24.mp3",
+      "start": 10.116125,
+      "duration": 1.6578125,
+      "en": "Metro station"
+    },
+    "restaurant": {
+      "src": "assets/pronunciation/sprite-24.mp3",
+      "start": 11.7739375,
+      "duration": 1.355875,
+      "en": "Restaurant"
+    }
+  },
+  "pronunciationNotes": {
+    "bok-choy": {
+      "display": "Bok choy",
+      "phonemes": "bˈɑːk tʃˈɔɪ",
+      "ttsInput": "Bok choy",
+      "note": "Approximate English loanword pronunciation; no human ear verification."
+    },
+    "choy-sum": {
+      "display": "Choy sum",
+      "phonemes": "tʃˈɔɪ sˈʌm",
+      "ttsInput": "Choy sum",
+      "note": "Approximate English loanword pronunciation; no human ear verification."
+    },
+    "wonton-noodles": {
+      "display": "Wonton noodles",
+      "phonemes": "wˈɔntən nˈuːdəlz",
+      "ttsInput": "Wonton noodles",
+      "note": "Approximate English loanword pronunciation; no human ear verification."
+    },
+    "siu-mai": {
+      "display": "Siu mai",
+      "phonemes": "sˈɪuː mˈaɪ",
+      "ttsInput": "Siu mai",
+      "note": "Approximate English loanword pronunciation; no human ear verification."
+    },
+    "char-siu-buns": {
+      "display": "Char siu buns",
+      "phonemes": "tʃˈɑːɹ sˈɪuː bˈʌnz",
+      "ttsInput": "Char siu buns",
+      "note": "Approximate English loanword pronunciation; no human ear verification."
+    },
+    "char-siu": {
+      "display": "Char siu",
+      "phonemes": "tʃˈɑːɹ sˈɪuː",
+      "ttsInput": "Char siu",
+      "note": "Approximate English loanword pronunciation; no human ear verification."
+    }
+  },
+  "catalogSha256": "300e500a9c0e0b2d3608e436bd7764e89b10dfb80f69a143956b1ab41cee8906"
+}
