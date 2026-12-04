@@ -5,27 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
-<title>单词星球 · 英语体感游戏｜公开试玩 W12</title>
-<link rel="stylesheet" href="./style.css?v=w12">
+<title>单词星球 · 英语体感游戏｜公开试玩 W13</title>
+<link rel="stylesheet" href="./style.css?v=w13">
 </head>
 <body>
 <div class="app" id="app">
-<header class="topbar"><div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><div><strong>单词星球</strong><span>WORD PLANET</span></div></div><span class="trial">W12 · 公开试玩</span><button id="mute" class="small ghost" type="button" aria-pressed="false">静音</button><button id="about-open" class="small ghost" type="button">试玩说明</button></header>
+<header class="topbar"><div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><div><strong>单词星球</strong><span>WORD PLANET</span></div></div><span class="trial">W13 · 分级启蒙</span><button id="mute" class="small ghost" type="button" aria-pressed="false">静音</button><button id="about-open" class="small ghost" type="button">试玩说明</button></header>
 <main>
  <section id="home" class="home panel">
-  <div class="hero"><div class="eyebrow"><i></i> 英语启蒙 · 体感街机</div><h1>挥挥小手<br><span>探索英语宇宙。</span></h1><p>每次碰到一个熟悉的物品，认识它的英文。轻松玩，不怕答错。</p><div class="facts"><div><b id="total">—</b><small>生活词汇</small></div><div><b>75<span>s</span></b><small>短局探索</small></div><div><b>2</b><small>学习玩法</small></div></div><div class="orbit-art" aria-hidden="true"><span>★</span><span>✦</span><span>●</span></div></div>
+  <div class="hero"><div class="eyebrow"><i></i> 英语启蒙 · 体感街机</div><h1>挥挥小手<br><span>探索英语宇宙。</span></h1><p>每次碰到一个熟悉的物品，认识它的英文。轻松玩，不怕答错。</p><div class="facts"><div><b id="total">—</b><small>分级常用词</small></div><div><b>75<span>s</span></b><small>短局探索</small></div><div><b>2</b><small>学习玩法</small></div></div><div class="orbit-art" aria-hidden="true"><span>★</span><span>✦</span><span>●</span></div></div>
   <div class="setup"><div class="section-title"><span>01 /</span> 选择玩法</div><div class="modes" role="group" aria-label="选择玩法">
    <button type="button" id="explore" class="mode selected" aria-pressed="true"><span class="mode-symbol">✦</span><strong>自由探索</strong><small>碰到物品，认识英文</small><span class="check">✓</span></button>
    <button type="button" id="find" class="mode" aria-pressed="false" disabled><span class="mode-symbol">◉</span><strong>听音寻物</strong><small id="find-note">需英语声音</small><span class="check">✓</span></button>
   </div>
   <div class="section-title"><span>02 /</span> 词汇与声音</div>
   <div class="settings-grid">
+   <label>单词难度<select id="level" disabled><option value="easy">第1级 · 最简单</option></select></label>
    <label>生活主题<select id="topic" disabled><option value="all">全部词汇 · 加载中</option></select></label>
    <label>英语读音<select id="voice"><option value="">正在准备内置英语读音</option></select></label>
-   <label>背景音乐<select id="music"><option value="">安静模式（默认）</option></select></label>
+   <label>背景音乐<select id="music"><option value="">安静模式</option></select></label>
    <label>动效偏好<span class="toggle"><input type="checkbox" id="reduced"> 少动效</span></label>
   </div>
-  <div class="volume-controls"><label>音乐音量<input id="music-volume" type="range" min="0" max="100" value="13"></label><label>音效音量<input id="sfx-volume" type="range" min="0" max="100" value="16"></label><label>英语音量<input id="voice-volume" type="range" min="0" max="100" value="85"></label></div><div class="inline-actions"><button id="voice-preview" class="tiny" type="button" disabled>试听英语</button><button id="music-preview" class="tiny" type="button" disabled>试听音乐</button><span id="voice-state" class="note" role="status">检测本机语音…</span></div>
+  <div class="volume-controls"><label>音乐音量<input id="music-volume" type="range" min="0" max="100" value="35"></label><label>音效音量<input id="sfx-volume" type="range" min="0" max="100" value="28"></label><label>英语音量<input id="voice-volume" type="range" min="0" max="100" value="85"></label></div><div class="inline-actions"><button id="voice-preview" class="tiny" type="button" disabled>试听英语</button><button id="music-preview" class="tiny" type="button" disabled>试听音乐</button><span id="voice-state" class="note" role="status">检测本机语音…</span></div>
   <p id="catalog-status" class="note" role="status">正在读取生活词库…</p>
   <div class="section-title"><span>03 /</span> 开始游戏</div>
   <div class="start-actions"><button id="start-camera" class="primary" type="button" disabled>开启体感 <span>→</span></button><button id="start-touch" class="secondary" type="button" disabled>触屏练习 <span>→</span></button></div>
@@ -76,7 +77,7 @@
 </main>
 <footer><span>单词星球 · A1 深蓝街机</span><span>本地运行 · 不收集数据 · 真人体感效果因设备而异</span></footer>
 </div>
-<dialog id="about"><h2>关于这次试玩</h2><p>这是 W12 全屏体感公开试玩版。不同设备的体感与发音效果可能有差异，欢迎体验和反馈。游戏画面填满浏览器可用区域；系统工具栏和投屏边框由设备控制。镜头铺满时若看不全双手，可点击“完整取景”。</p><p>全部配图按词库绑定。仅获准的苹果、西瓜使用原果切面，其余物品保持完整。少动效模式可关闭果切与粒子。</p><p>默认使用内置美式英语录音，不依赖系统语音服务；初次点击开始会尝试启用声音。如浏览器阻止播放，轻点游戏顶部的声音图标或“再听一次”。首次开启体感仍需点击及浏览器授权；模型就绪后双手举过肩开始，本局正常结束后先放下双手、再举起即可继续。结算等待期间摄像头画面保持可见；手动退出、暂停、切后台、失败或等待超时会停止媒体轨道。</p><h3>已记录音乐授权</h3><div id="music-credits"></div><p>原录音为有许可证的固定剪辑；详见随包 THIRD_PARTY-v17.md。试玩不等同耳听验收。</p><button id="about-close" class="primary" type="button">关闭</button></dialog>
-<script type="module" src="./ui.mjs?v=w12"></script>
+<dialog id="about"><h2>关于这次试玩</h2><p>这是 W13 分级英语体感版。第1、2级都是常见单音节词，第3级是 Apple 等熟悉的短单词。原有词图和发音库保留，本版不抽取长词或短语。命中后英文在画面中央弹出，默认开启原切水果背景音乐。不同设备的体感与发音效果可能有差异，欢迎体验和反馈。游戏画面填满浏览器可用区域；系统工具栏和投屏边框由设备控制。镜头铺满时若看不全双手，可点击“完整取景”。</p><p>全部配图按词库绑定。仅获准的苹果、西瓜使用原果切面，其余物品保持完整。少动效模式可关闭果切与粒子。</p><p>默认使用内置美式英语录音，不依赖系统语音服务；初次点击开始会尝试启用声音。如浏览器阻止播放，轻点游戏顶部的声音图标或“再听一次”。首次开启体感仍需点击及浏览器授权；模型就绪后双手举过肩开始，本局正常结束后先放下双手、再举起即可继续。结算等待期间摄像头画面保持可见；手动退出、暂停、切后台、失败或等待超时会停止媒体轨道。</p><h3>已记录音乐授权</h3><div id="music-credits"></div><p>原录音为有许可证的固定剪辑；详见随包 THIRD_PARTY-v17.md。试玩不等同耳听验收。</p><button id="about-close" class="primary" type="button">关闭</button></dialog>
+<script type="module" src="./ui.mjs?v=w13"></script>
 </body>
 </html>

@@ -64,6 +64,7 @@ export const MUSIC=[
  {id:'space',label:'星际律动 · Vitalezzz',title:'Virtual Rush',author:'Vitalezzz',license:'CC0 1.0',source:'https://opengameart.org/content/virtual-rush'},
  {id:'forest',label:'轻松摇摆 · Joth',title:'Funked Up',author:'Joth',license:'CC0 1.0',source:'https://opengameart.org/content/funked-up'}
 ];
+export const DEFAULT_MUSIC_ID='groove';
 export class AudioController{
  constructor({synth=globalThis.speechSynthesis,Utterance=globalThis.SpeechSynthesisUtterance,AudioCtor=globalThis.Audio,
   AudioContextCtor=globalThis.AudioContext??globalThis.webkitAudioContext,fetcher=globalThis.fetch?.bind(globalThis),
@@ -75,6 +76,8 @@ export class AudioController{
   this.downloads=new Map();this.downloaded=new Set();this.decoded=new Map();this.decodes=new Map();
   this.pending=null;this.voiceURI=AudioContextCtor?BUNDLED_VOICE_URI:'';this.musicId='';this.onMusic=onMusic;
   this.levels={music:.13,sfx:.16,voice:.85};this.muted=false;this.music=AudioCtor?new AudioCtor():null;this.sfx=AudioCtor?new AudioCtor():null;this.musicEpoch=0;
+  this.musicRequest=null;this.musicState='idle';this.musicBackend='';this.musicSource=null;this.musicGain=null;
+  this.musicCompressed=new Map();this.musicDecoded=null;this.musicDecode=null;
   if(this.music){this.music.loop=true;this.music.preload='none';this.music.volume=.13;}
   if(this.sfx){this.sfx.preload='none';this.sfx.volume=.16;}
  }
@@ -86,12 +89,18 @@ export class AudioController{
  selected(){return this.voices().find(v=>v.voiceURI===this.voiceURI)??null}
  status(){return Object.freeze({selection:this.voiceURI,manifest:this.manifestState,context:this.context?.state??'not-created',
   words:this.bundle?.byId.size??0,sprites:this.bundle?.files.size??0,downloaded:this.downloaded.size,
-  decoded:this.decoded.size,error:this.manifestError})}
+  decoded:this.decoded.size,error:this.manifestError,musicId:this.musicRequest?.id??'',
+  musicRequested:Boolean(this.musicRequest),musicState:this.musicState,musicBackend:this.musicBackend,
+  musicContext:this.context?.state??'not-created',musicPlaying:Boolean(!this.muted&&this.levels.music>0&&this.musicRequest&&
+   (this.musicBackend==='webaudio'&&this.musicSource&&this.context?.state==='running'||this.musicBackend==='element'&&this.music&&!this.music.paused&&!this.music.ended))})}
  /** Prefetch all compressed sprites in bounded batches. Decode lazily to avoid
   * keeping several minutes of 48 kHz PCM in iPhone memory. */
  prepareCatalog(words){
   if(this.catalogPromise&&this.manifestState!=='error')return this.catalogPromise;
   if(!this.fetcher||!this.AudioContextCtor){this.manifestState='error';this.manifestError='Web Audio unavailable';return Promise.resolve(false)}
+  // Fetch the default licensed local recording early, but defer decoding and
+  // playback until the first user-activated AudioContext exists.
+  void this.prepareMusic().catch(()=>{});
   this.manifestState='loading';this.manifestError='';
   this.catalogPromise=(async()=>{
    try{
@@ -149,6 +158,7 @@ export class AudioController{
   if(!this.AudioContextCtor)return Promise.resolve(false);
   try{
    if(!this.context||this.context.state==='closed'){
+    this._clearMusicPlayback();this.musicDecoded=null;this.musicDecode=null;
     this.context=new this.AudioContextCtor();
     this.decoded.clear();this.decodes.clear();
    }
@@ -160,7 +170,14 @@ export class AudioController{
     const source=c.createBufferSource();source.buffer=c.createBuffer(1,1,c.sampleRate||22050);
     source.connect(c.destination);source.onended=()=>{try{source.disconnect()}catch{}};source.start(0);
    }catch{}
-   const p=bounded(resume,1800).then(()=>c===this.context&&c.state==='running',()=>false);
+   const p=bounded(resume,1800).then(()=>{
+    const ok=c===this.context&&c.state==='running';
+    if(ok&&this.musicRequest){
+     if(this.musicSource&&this.musicBackend==='webaudio'){this.musicState='playing';this.onMusic('音乐播放中')}
+     else if(this.musicBackend!=='element')void this._startMusic(this.musicRequest);
+    }
+    return ok;
+   },()=>false);
    this.unlockPending=p;
    p.finally(()=>{if(this.unlockPending===p)this.unlockPending=null}).catch(()=>{});
    return p;
@@ -178,7 +195,11 @@ export class AudioController{
   }catch{}
   return c===this.context&&c.state==='running'?c:null;
  }
- setDucked(value){if(this.music)this.music.volume=this.muted?0:this.levels.music*(value?.19:1)}
+ setDucked(value){
+  const volume=this.muted?0:this.levels.music*(value ? .19 : 1);
+  if(this.music)this.music.volume=volume;
+  if(this.musicGain)this.musicGain.gain.value=volume;
+ }
  setLevels(levels){
   for(const k of ['music','sfx','voice'])if(Number.isFinite(levels?.[k]))this.levels[k]=Math.max(0,Math.min(1,levels[k]));
   this.setDucked(Boolean(this.pending));if(this.sfx)this.sfx.volume=this.muted?0:this.levels.sfx;
@@ -267,15 +288,122 @@ export class AudioController{
    else this._playNative(state,word,voice);
   });
  }
- async playMusic(id,{preview=false}={}){
-  const epoch=++this.musicEpoch;
-  if(!this.music||!MUSIC.some(x=>x.id===id)){this.stopMusic();return false}
-  if(this.musicId!==id){this.music.src='./assets/music/'+id+'.mp3';this.musicId=id;}
-  this.music.currentTime=0;this.music.loop=!preview;
-  this.setDucked(Boolean(this.pending));
-  try{await this.music.play();if(epoch!==this.musicEpoch)return false;this.onMusic('音乐播放中');return true}catch{if(epoch===this.musicEpoch)this.onMusic('音乐暂不可用，可静音继续');return false}
+ /** Fetch only the known licensed, same-origin recording. Keep a single
+  * decoded stereo soundtrack (roughly 25 MiB) so phone memory stays bounded. */
+ prepareMusic(id=DEFAULT_MUSIC_ID){
+  if(!this.fetcher||!MUSIC.some(x=>x.id===id))return Promise.reject(Error('unknown music'));
+  if(this.musicCompressed.has(id))return this.musicCompressed.get(id);
+  const p=(async()=>{
+   const r=await this.fetcher('./assets/music/'+id+'.mp3',{credentials:'same-origin',cache:'force-cache'});
+   if(!r?.ok)throw Error('music HTTP '+r?.status);
+   const bytes=await r.arrayBuffer();if(!bytes?.byteLength)throw Error('empty music');return bytes;
+  })();
+  this.musicCompressed.set(id,p);p.catch(()=>{if(this.musicCompressed.get(id)===p)this.musicCompressed.delete(id)});
+  return p;
  }
- stopMusic(){++this.musicEpoch;try{this.music?.pause();if(this.music)this.music.currentTime=0}catch{}this.onMusic('音乐已停止')}
+ _musicBuffer(id,context){
+  if(this.musicDecoded?.id===id&&this.musicDecoded.context===context)return Promise.resolve(this.musicDecoded.buffer);
+  if(this.musicDecode?.id===id&&this.musicDecode.context===context)return this.musicDecode.promise;
+  // One retained decoded track; a superseded async decode cannot evict a
+  // newer cached one or start playing later.
+  this.musicDecoded=null;
+  const entry={id,context,promise:null};
+  entry.promise=(async()=>{
+   const bytes=await this.prepareMusic(id),buffer=await decode(context,bytes);
+   if(context!==this.context||!positive(buffer?.duration))throw Error('invalid music buffer');
+   if(this.musicDecode===entry)this.musicDecoded={id,context,buffer};
+   return buffer;
+  })();
+  this.musicDecode=entry;entry.promise.finally(()=>{if(this.musicDecode===entry)this.musicDecode=null}).catch(()=>{});
+  return entry.promise;
+ }
+ _clearMusicPlayback(){
+  const source=this.musicSource,gain=this.musicGain;this.musicSource=null;this.musicGain=null;this.musicBackend='';
+  if(source){source.onended=null;try{source.stop()}catch{}try{source.disconnect()}catch{}}
+  try{gain?.disconnect()}catch{}
+  if(this.music){this.music.onended=null;try{this.music.pause();this.music.currentTime=0}catch{}}
+ }
+ _musicFinished(request){
+  if(this.musicRequest!==request)return;
+  this.musicRequest=null;this._clearMusicPlayback();this.musicState='idle';this.onMusic('音乐试听完成');
+ }
+ _startElementMusic(request){
+  if(this.musicRequest!==request||!this.music)return Promise.resolve(false);
+  try{
+   if(this.musicId!==request.id){this.music.src='./assets/music/'+request.id+'.mp3';this.musicId=request.id}
+   this.music.currentTime=0;this.music.loop=!request.preview;
+   this.music.onended=()=>this._musicFinished(request);
+   this.setDucked(Boolean(this.pending));
+   // Called synchronously when WebAudio is unsupported so the initial
+   // user event's activation is preserved on older Safari.
+   return Promise.resolve(this.music.play()).then(()=>{
+    if(this.musicRequest!==request){if(!this.musicRequest)try{this.music.pause()}catch{}return false}
+    this.musicBackend='element';this.musicState='playing';this.onMusic('音乐播放中');return true;
+   },()=>false);
+  }catch{return Promise.resolve(false)}
+ }
+ _startMusic(request){
+  if(this.musicRequest!==request)return Promise.resolve(false);
+  if(request.promise)return request.promise;
+  if(this.musicSource&&this.musicBackend==='webaudio'){
+   if(this.context?.state==='running')return Promise.resolve(true);
+   // An iOS permission panel can interrupt an already playing context.
+   // Resume the same loop, never create a second source over the old one.
+   const p=this._runningContext().then(context=>{
+    if(this.musicRequest!==request)return false;
+    this.musicState=context?'playing':'needs-gesture';
+    this.onMusic(context?'音乐播放中':'轻点声音图标继续音乐');return Boolean(context);
+   });
+   request.promise=p;p.finally(()=>{request.promise=null}).catch(()=>{});return p;
+  }
+  if(this.musicState==='playing'&&this.musicBackend==='element'&&!this.music?.paused)return Promise.resolve(true);
+  this.musicState='loading';this.onMusic('音乐加载中');
+  const attempt=async()=>{
+   // Use the same AudioContext explicitly activated for pronunciation. Once
+   // active, new gesture-only rounds can play without another HTMLAudio call.
+   if(this.context&&this.fetcher){
+    try{
+     const context=await this._runningContext();
+     if(this.musicRequest!==request)return false;
+     if(context){
+      const buffer=await bounded(this._musicBuffer(request.id,context),18000);
+      if(this.musicRequest!==request)return false;
+      if(context.state==='running'||await this._runningContext()===context){
+       if(this.musicRequest!==request)return false;
+       const source=context.createBufferSource(),gain=context.createGain();
+       this.musicSource=source;this.musicGain=gain;this.musicBackend='webaudio';
+       source.buffer=buffer;source.loop=!request.preview;
+       // All shipped recordings have a 0.2 s blended loop seam. Preserve
+       // the original edited boundary rather than MP3 container padding.
+       if(source.loop&&buffer.duration>.4){source.loopStart=.2;source.loopEnd=buffer.duration}
+       source.connect(gain);gain.connect(context.destination);
+       source.onended=()=>this._musicFinished(request);
+       this.setDucked(Boolean(this.pending));source.start(0);
+       this.musicState='playing';this.onMusic('音乐播放中');return true;
+      }
+     }
+    }catch{if(this.musicRequest===request)this._clearMusicPlayback()}
+   }
+   if(this.musicRequest!==request)return false;
+   const ok=await this._startElementMusic(request);
+   if(!ok&&this.musicRequest===request){
+    this.musicState='needs-gesture';this.onMusic('音乐暂未开启，轻点声音图标重试');
+   }
+   return ok;
+  };
+  request.promise=attempt();
+  request.promise.finally(()=>{request.promise=null}).catch(()=>{});
+  return request.promise;
+ }
+ playMusic(id=DEFAULT_MUSIC_ID,{preview=false}={}){
+  if(!MUSIC.some(x=>x.id===id)){this.stopMusic();return Promise.resolve(false)}
+  if(!preview&&this.musicRequest?.id===id&&!this.musicRequest.preview)return this._startMusic(this.musicRequest);
+  ++this.musicEpoch;this.musicRequest=null;this._clearMusicPlayback();
+  this.musicState='idle';
+  const request={id,preview,epoch:this.musicEpoch,promise:null};this.musicRequest=request;
+  return this._startMusic(request);
+ }
+ stopMusic(){++this.musicEpoch;this.musicRequest=null;this._clearMusicPlayback();this.musicState='idle';this.onMusic('音乐已停止')}
  playHit(word){if(!this.sfx||this.pending||this.muted||this.levels.sfx<=0)return;try{
   this.sfx.pause();this.sfx.src='./assets/sfx/'+(word?.fruit?'juice-slice-'+word.id+'.wav':'chime-combo.wav');this.sfx.currentTime=0;
   Promise.resolve(this.sfx.play()).catch(()=>{});

@@ -241,3 +241,121 @@ body.game-view #game-sound[data-needs-gesture=true]{background:#735019ee;border-
  body.game-view #prompt{top:auto;bottom:calc(var(--safe-b) + 8px);left:50%;transform:translateX(-50%);padding:3px 8px;gap:6px}
  body.game-view #prompt button{min-height:44px}
 }
+
+/* W13 — one large, short-lived word reward in the center of the game.
+   No right-hand sidebar, no screen flash, and no full-screen blur. The
+   shell exposes .word-peek during hit feedback (or an explicit recall),
+   then removes it before the next live target. */
+body.game-view #card.word-peek{
+  --reward-image:clamp(78px,20dvh,154px);
+  position:absolute;
+  top:calc(50% + 24px);left:50%;bottom:auto;right:auto;
+  transform:translate(-50%,-50%);
+  width:min(88%,560px);
+  max-width:calc(100% - var(--safe-l) - var(--safe-r) - 8px);
+  max-height:calc(100% - var(--safe-t) - var(--safe-b) - 54px);
+  display:grid;
+  grid-template-columns:var(--reward-image) minmax(0,1fr);
+  align-items:center;gap:clamp(10px,2vw,22px);
+  min-width:0;
+  padding:clamp(10px,2.4dvh,20px);
+  background:linear-gradient(140deg,#143b50f7,#0b2036f5 70%);
+  border:1px solid #b0eee4b0;border-radius:24px;
+  box-shadow:0 12px 32px #03152286,0 0 0 3px #88e8d218;
+  pointer-events:none;
+  animation:w13-word-rise 430ms cubic-bezier(.2,.8,.25,1) both;
+}
+body.game-view #card.word-peek .word-visual{
+  width:100%;height:auto;max-height:none;
+  min-height:0;aspect-ratio:1;
+  border:1px solid #d1f7e4bd;border-radius:16px;
+  background:radial-gradient(ellipse,#e2f9ed,#9ccfd0);
+}
+body.game-view #card.word-peek .word-visual img{
+  width:88%;height:88%;object-fit:contain;
+}
+body.game-view #card.word-peek .word-copy{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;
+  gap:5px 8px;align-items:center;min-width:0;
+}
+body.game-view #card.word-peek .word-copy strong{
+  grid-column:1/-1;
+  font-size:clamp(2.2rem,min(8vw,15dvh),5.15rem);
+  line-height:1.02;letter-spacing:-.035em;
+  color:#f7ffac;text-shadow:0 2px 9px #06152299;
+  overflow-wrap:anywhere;
+}
+body.game-view #card.word-peek .word-copy>span{
+  font-size:clamp(.95rem,2.1vw,1.45rem);line-height:1.2;color:#e1f8f2;
+}
+body.game-view #card.word-peek .word-copy small{
+  min-height:0;line-height:1.2;font-size:clamp(.7rem,1.3vw,.86rem);
+  color:#c6e3e8;
+}
+body.game-view #card.word-peek #repeat{
+  min-height:44px;min-width:44px;
+  padding:7px 10px;
+  background:#214c60;border:1px solid #76c8ce88;
+  font-size:.86rem;pointer-events:auto;
+}
+body.game-view #card.word-peek #repeat:disabled{pointer-events:none}
+body.game-view #card.word-peek::before,
+body.game-view #card.word-peek::after{
+  position:absolute;
+  z-index:-1;pointer-events:none;
+  font-size:clamp(15px,2.7dvh,28px);
+  line-height:1;
+  content:"✦";color:#ffe8a0;
+  text-shadow:0 0 10px #eec66d66;
+  animation:w13-word-star 670ms ease-out both;
+}
+body.game-view #card.word-peek::before{left:5%;top:-9px;--star-dx:-12px;--star-dy:-9px}
+body.game-view #card.word-peek::after{right:6%;top:-10px;--star-dx:11px;--star-dy:-13px;animation-delay:65ms}
+@keyframes w13-word-rise{
+  0%{transform:translate(-50%,calc(-50% + clamp(28px,12dvh,84px))) scale(.68);opacity:.75}
+  72%{transform:translate(-50%,calc(-50% - 3px)) scale(1.025);opacity:1}
+  100%{transform:translate(-50%,-50%) scale(1);opacity:1}
+}
+@keyframes w13-word-star{
+  0%{transform:translate(0,14px) scale(.72);opacity:.45}
+  55%{opacity:.95}
+  100%{transform:translate(var(--star-dx),var(--star-dy)) scale(1);opacity:0}
+}
+/* Very short landscape phones: reserve the HUD and safe areas without
+   squeezing the actual camera or the 44px replay target. */
+@media(max-height:340px) and (orientation:landscape){
+ body.game-view #card.word-peek{
+  --reward-image:clamp(64px,28dvh,92px);
+  width:min(85%,440px);gap:10px;padding:9px 12px;border-radius:18px;
+ }
+ body.game-view #card.word-peek .word-copy{gap:2px 6px}
+ body.game-view #card.word-peek .word-copy strong{font-size:clamp(2rem,16dvh,3rem)}
+ body.game-view #card.word-peek .word-copy>span{font-size:.95rem}
+ body.game-view #card.word-peek .word-copy small{font-size:.7rem}
+}
+/* In portrait the reward centers the picture over the enlarged English
+   word rather than wasting precious width on a second column. */
+@media(orientation:portrait) and (min-height:420px){
+ body.game-view #card.word-peek{
+  width:min(86%,420px);grid-template-columns:1fr;justify-items:center;
+  gap:12px;padding:14px 14px 16px;
+ }
+ body.game-view #card.word-peek .word-visual{
+   width:clamp(88px,20dvh,142px);max-width:100%;
+ }
+ body.game-view #card.word-peek .word-copy{
+   width:100%;text-align:center;justify-items:center;
+   grid-template-columns:1fr auto;gap:6px 8px;
+ }
+ body.game-view #card.word-peek .word-copy strong{
+   font-size:clamp(2.65rem,12vw,4.8rem);text-align:center;
+ }
+ body.game-view #card.word-peek .word-copy>span{justify-self:end}
+ body.game-view #card.word-peek #repeat{justify-self:start}
+}
+@media(prefers-reduced-motion:reduce){
+ body.game-view #card.word-peek{animation:none!important;transform:translate(-50%,-50%)}
+ body.game-view #card.word-peek::before,body.game-view #card.word-peek::after{display:none!important}
+}
+body.reduced-motion.game-view #card.word-peek{animation:none!important;transform:translate(-50%,-50%)}
+body.reduced-motion.game-view #card.word-peek::before,body.reduced-motion.game-view #card.word-peek::after{display:none!important}

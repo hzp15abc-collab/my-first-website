@@ -1,7 +1,8 @@
 import {Engine} from './engine.mjs';
-import {fetchCatalog,inCategory,groupCategories} from './catalog-loader.mjs';
+import {fetchCatalog} from './catalog-loader.mjs';
+import {LEVELS,DEFAULT_LEVEL,ACTIVE_WORD_COUNT,levelFor,wordsForLevel,categoriesForLevel,validateLevels} from './levels.mjs?v=w13';
 import {loadImage} from './art.mjs';
-import {AudioController,MUSIC} from './audio.mjs?v=w12';
+import {AudioController,MUSIC} from './audio.mjs?v=w13';
 import {MotionTracker,cameraViewport} from './legacy/motion.js';
 import {requestFrontCamera} from './legacy/camera-capture.js';
 import {coverCameraLayout,mapCameraPoint,belongsToCameraLayout} from './legacy/camera-layout.js';
@@ -11,7 +12,7 @@ const labels={fruit:'水果',food:'饮食与粤式食材',vehicles:'交通工具
 let screen='home',mode='explore',input='none',engine=null,tracker=null,words=[],activeWords=[],loaded=false,epoch=0,feedbackSeq=0,currentWord=null,geometry=null,geomKey='',geomEpoch=-Infinity,lastTracked=0,lastFrame=null,learned=new Map(),ptr=new Set(),voiceInitialized=false,musicPreview=false,runSeed=1,voiceError=false,trackHistory=[];
 const uiPanels=['home','game','result'], overlays=['loading','paused','error'];
 const selfPlay=new SelfPlaySession(),gestureScreens=['ready','replay','countdown'];
-let lastGestureView='',cameraFit='cover',wordPeekUntil=0,voiceNeedsTap=false,lastVoiceStatus='idle';
+let lastGestureView='',cameraFit='cover',wordPeekUntil=0,voiceNeedsTap=false,lastVoiceStatus='idle',selectedLevel=DEFAULT_LEVEL;
 const fullscreenElement=()=>document.fullscreenElement??document.webkitFullscreenElement;
 const nativeFullscreenSupported=()=>{const a=$('app');return Boolean((a.requestFullscreen&&document.fullscreenEnabled!==false)||(a.webkitRequestFullscreen&&document.webkitFullscreenEnabled!==false))};
 function updateFullscreenButton(){const b=$('fullscreen-toggle'),active=Boolean(fullscreenElement());b.hidden=!nativeFullscreenSupported();b.setAttribute('aria-label',active?'退出系统全屏':'进入系统全屏');b.setAttribute('aria-pressed',String(active));}
@@ -75,9 +76,10 @@ function setMode(m){
  if(m==='find'&&!audio.canSpeak())m='explore';
  mode=m;$('game').dataset.mode=m;for(const x of ['explore','find']){$(x).classList.toggle('selected',x===m);$(x).setAttribute('aria-pressed',String(x===m))}
  $('mode-label').textContent=m==='find'?'听音寻物':'自由探索';
+ if(loaded&&screen==='home')refreshTopics();
 }
 function updateGameSound(){
- const b=$('game-sound'),needs=!audio.muted&&(voiceNeedsTap||(audio.selected()?.bundled&&audio.status().context!=='running'));
+ const b=$('game-sound'),st=audio.status(),needs=!audio.muted&&(voiceNeedsTap||(audio.selected()?.bundled&&st.context!=='running')||(st.musicRequested&&st.musicState==='needs-gesture'));
  b.textContent=audio.muted?'🔇':'🔊';b.setAttribute('aria-pressed',String(audio.muted));
  b.setAttribute('aria-label',audio.muted?'打开声音':needs?'启用英语声音':'静音');b.title=b.getAttribute('aria-label');
  b.dataset.needsGesture=String(needs);
@@ -86,7 +88,7 @@ function setVoiceState(){
  const capable=audio.canSpeak(),st=audio.status(),selected=audio.selected();
  $('find').disabled=!capable;$('voice-preview').disabled=!capable;$('repeat').disabled=!capable||screen!=='playing';
  $('find-note').textContent=capable?'听英文，找到对应物品':'读音加载中或已关闭';
- $('voice-state').textContent=audio.muted?'已静音':selected?.bundled?(st.manifest==='ready'?'250 个内置英语读音 · 点击开始自动启用':st.manifest==='error'?'内置读音加载失败，可重试或选设备读音':'正在准备内置英语读音'):capable?'已选设备本地英语声音':'英语读音已关闭或不可用';
+ $('voice-state').textContent=audio.muted?'已静音':selected?.bundled?(st.manifest==='ready'?'分级词汇内置英语发音 · 点击开始自动启用':st.manifest==='error'?'内置读音加载失败，可重试或选设备读音':'正在准备内置英语读音'):capable?'已选设备本地英语声音':'英语读音已关闭或不可用';
  updateGameSound();
  if(!capable&&mode==='find'){
   if(screen==='playing'||screen==='paused'||screen==='loading')voiceFailure('英语声音不可用，听音寻物已停止。可改用自由探索。');
@@ -113,41 +115,55 @@ function setLevels(){
 $('voice').onchange=()=>{voiceInitialized=true;audio.cancelVoice();audio.setVoice($('voice').value);void unlockAudio();if(audio.status().manifest==='error'&&words.length)void audio.prepareCatalog(words).then(setVoiceState);setVoiceState()};
 function toggleMute(){audio.setMuted(!audio.muted);if(!audio.muted)void unlockAudio();$('mute').setAttribute('aria-pressed',String(audio.muted));$('mute').textContent=audio.muted?'取消静音':'静音';setVoiceState();}
 $('mute').onclick=toggleMute;
-$('game-sound').onclick=()=>{if(audio.muted){toggleMute();return;}if(voiceNeedsTap||(audio.selected()?.bundled&&audio.status().context!=='running')){void unlockAudio().then(ok=>{if(!ok)return;if(screen==='playing'&&mode==='find'&&engine?.targetWord)engine.replayPrompt();else if(screen==='playing'&&currentWord)void reveal(currentWord,{repeat:true});});return;}toggleMute();};
+$('game-sound').onclick=()=>{if(audio.muted){toggleMute();return;}if(voiceNeedsTap||(audio.selected()?.bundled&&audio.status().context!=='running')||(audio.status().musicRequested&&audio.status().musicState==='needs-gesture')){void unlockAudio().then(ok=>{if(!ok)return;if(screen==='playing'&&mode==='find'&&engine?.targetWord)engine.replayPrompt();else if(screen==='playing'&&currentWord)void reveal(currentWord,{repeat:true});});return;}toggleMute();};
 for(const id of ['music-volume','sfx-volume','voice-volume'])$(id).oninput=setLevels;
 globalThis.speechSynthesis?.addEventListener?.('voiceschanged',refreshVoices);refreshVoices();
 for(const x of MUSIC){
  $('music').add(new Option(x.label,x.id));
  const div=document.createElement('div');const a=document.createElement('a');a.href=x.source;a.target='_blank';a.rel='noopener noreferrer';a.textContent=x.title+' — '+x.author;div.append(a,' · '+x.license+(x.id==='retro'?' · 已剪辑、循环处理、归一化与MP3编码':''));$('music-credits').append(div);
 }
+$('music').value='groove';$('music-preview').disabled=false;setLevels();
 $('music').onchange=()=>{musicPreview=false;audio.stopMusic();$('music-preview').textContent='试听音乐';$('music-preview').disabled=!$('music').value};
-$('music-preview').onclick=()=>{if(musicPreview){musicPreview=false;audio.stopMusic();$('music-preview').textContent='试听音乐'}else{musicPreview=true;$('music-preview').textContent='停止试听';void audio.playMusic($('music').value,{preview:true})}};
+$('music-preview').onclick=()=>{void unlockAudio();if(musicPreview){musicPreview=false;audio.stopMusic();$('music-preview').textContent='试听音乐'}else{musicPreview=true;$('music-preview').textContent='停止试听';void audio.playMusic($('music').value,{preview:true})}};
 $('voice-preview').onclick=async()=>{void unlockAudio();const r=await audio.say({id:'apple',en:'Apple'});lastVoiceStatus=r.status;voiceNeedsTap=r.status==='needs-gesture';updateGameSound();if(screen==='home')$('voice-state').textContent=['bundled','local'].includes(r.status)?'Apple 试听完成，可再次试听':r.status==='needs-gesture'?'轻点试听以启用声音':'读音暂未成功，请重试'};
 $('about-open').onclick=()=>{if(screen==='playing')pause('打开试玩说明，摄像头已停止。');else if(gestureActive())closeGestureWait('查看说明时摄像头已关闭。');else if(screen==='loading')home();else audio.stop();$('about').showModal()};
 $('about-close').onclick=()=>$('about').close();
 $('explore').onclick=()=>setMode('explore');$('find').onclick=()=>setMode('find');
-$('topic').onchange=()=>{$('catalog-status').textContent='已选 '+inCategory(words,$('topic').value).length+' 个生活词汇；每局抽取一组。'};
+function updateLevelStatus(){
+ const deck=wordsForLevel(words,selectedLevel,$('topic').value);
+ $('catalog-status').textContent=levelFor(selectedLevel).description+' · 本主题 '+deck.length+' 词';
+}
+function refreshTopics(){
+ const old=$('topic').value,topic=$('topic'),deck=wordsForLevel(words,selectedLevel);
+ const groups=categoriesForLevel(words,selectedLevel,{mode,choices:2});
+ topic.replaceChildren(new Option('本级全部词汇 · '+deck.length,'all'));
+ for(const [cat,count] of groups)topic.add(new Option((labels[cat]??cat)+' · '+count,cat));
+ topic.value=old==='all'||groups.has(old)?old:'all';
+ updateLevelStatus();
+}
+$('level').onchange=()=>{selectedLevel=levelFor($('level').value).key;refreshTopics();};
+$('topic').onchange=updateLevelStatus;
 $('reduced').checked=matchMedia('(prefers-reduced-motion: reduce)').matches;
 $('reduced').onchange=()=>document.body.classList.toggle('reduced-motion',$('reduced').checked);
 document.body.classList.toggle('reduced-motion',$('reduced').checked);
 async function initialize(){
  try{
-  const catalog=await fetchCatalog();words=catalog.words;
+  const catalog=await fetchCatalog();words=catalog.words;validateLevels(words);
   void audio.prepareCatalog(words).then(()=>{refreshVoices();setVoiceState()});
-  $('catalog-status').textContent='验证 '+words.length+' 个实际词图…';
+  const playable=LEVELS.flatMap(l=>wordsForLevel(words,l.key));
+  $('catalog-status').textContent='验证 '+playable.length+' 个分级词图…';
   const failures=[];let done=0;
-  // Bounded local image decode, not a network service; all 250 genuine cards.
-  for(let i=0;i<words.length;i+=25){
-   const batch=words.slice(i,i+25);const r=await Promise.allSettled(batch.map(w=>loadImage(w)));
+  // Only today's curated learning words need immediate image decode.
+  for(let i=0;i<playable.length;i+=25){
+   const batch=playable.slice(i,i+25);const r=await Promise.allSettled(batch.map(w=>loadImage(w)));
    r.forEach((v,j)=>{if(v.status==='rejected')failures.push(batch[j].id);else done++});
-   $('catalog-status').textContent='真实图像加载 '+done+' / '+words.length;
+   $('catalog-status').textContent='分级图像加载 '+done+' / '+playable.length;
   }
   if(failures.length)throw new Error('实际词图缺失：'+failures.join('、'));
-  loaded=true;$('total').textContent=String(words.length);
-  const topic=$('topic');topic.replaceChildren(new Option('全部生活词汇 · '+words.length,'all'));
-  for(const [cat,count] of groupCategories(words))topic.add(new Option((labels[cat]??cat)+' · '+count,cat));
-  topic.disabled=false;$('start-touch').disabled=false;$('start-camera').disabled=false;
-  $('catalog-status').textContent='250 个生活词汇已加载 · 内置英语发音';
+  loaded=true;$('total').textContent=String(ACTIVE_WORD_COUNT);
+  const level=$('level');level.replaceChildren(...LEVELS.map(l=>new Option(l.label+' · '+l.count+' 词',l.key)));
+  level.value=selectedLevel;level.disabled=false;refreshTopics();
+  $('topic').disabled=false;$('start-touch').disabled=false;$('start-camera').disabled=false;
  }catch(e){$('catalog-status').textContent=e.message+' · 资料未齐，不使用占位图。';console.error(e)}
 }
 void initialize();
@@ -183,8 +199,9 @@ function createEngine(){
 }
 function playMusic(){musicPreview=false;$('music-preview').textContent='试听音乐';if($('music').value)void audio.playMusic($('music').value);else audio.stopMusic()}
 function selectRound(next){
- clearRound();input=next;voiceError=false;activeWords=inCategory(words,$('topic').value);
- if(mode==='find'&&!audio.canSpeak())setMode('explore');runSeed=freshSeed();
+ clearRound();input=next;voiceError=false;
+ if(mode==='find'&&!audio.canSpeak())setMode('explore');
+ activeWords=wordsForLevel(words,selectedLevel,$('topic').value);runSeed=freshSeed();
  $('loading-title').textContent=next==='camera'?'准备体感识别':'准备触屏练习';
  $('loading-msg').textContent=next==='camera'?'请允许前置摄像头':'真实词图加载完成';
  screenTo('loading');updateInputLabel();
@@ -196,8 +213,8 @@ function startRound(){
  if(input==='camera'){
   const replay=selfPlay.rounds>1;
   clearRoundState({keepMusic:!replay});runSeed=freshSeed();
-  if(replay)playMusic();
  }
+ playMusic();
  screenTo('playing');createEngine();lastTracked=performance.now();lastFrame=null;
  if(input==='camera'){geomKey='';syncGeometry();geomEpoch=performance.now();tracker?.resetHandFilter?.();engine.resetInputHistory();}
  engine.start({mode,words:activeWords,duration:75,choices:2,seed:runSeed});
@@ -280,8 +297,8 @@ function beginCamera(){
  if(!navigator.mediaDevices?.getUserMedia){cameraError('当前页面没有可用摄像头权限。请使用 HTTPS 或本机 localhost 试玩。');return;}
  void acquireCamera(false);
 }
-function showWord(w){
- currentWord=w;wordPeekUntil=performance.now()+4500;learned.set(w.id,w);$('word-image').src=w.image;$('word-image').alt=w.zh;$('word-en').textContent=w.en;$('word-zh').textContent=w.zh;
+function showWord(w,{repeat=false}={}){
+ currentWord=w;wordPeekUntil=repeat?performance.now()+1800:0;learned.set(w.id,w);$('word-image').src=w.image;$('word-image').alt=w.zh;$('word-en').textContent=w.en;$('word-zh').textContent=w.zh;
  $('card-empty').hidden=true;$('card').hidden=false;$('learn-count').textContent=learned.size+' 个词';
  $('learned-strip').replaceChildren(...[...learned.values()].map(x=>{const n=document.createElement('span');n.textContent=x.en;return n}));
  $('repeat').disabled=!audio.canSpeak();updateWordCard();
@@ -291,7 +308,7 @@ function localResult(r){
 }
 async function reveal(w,{repeat=false}={}){
  if(screen!=='playing'||!engine)return;
- const seq=++feedbackSeq;showWord(w);
+ const seq=++feedbackSeq;showWord(w,{repeat});
  $('prompt').hidden=true;
  if(!repeat)audio.playHit(w);
  const started=performance.now();
@@ -301,7 +318,7 @@ async function reveal(w,{repeat=false}={}){
  lastVoiceStatus=r.status;voiceNeedsTap=r.status==='needs-gesture';updateGameSound();$('word-voice').textContent=localResult(r);
  await sleep(Math.max(0,1900-(performance.now()-started)));
  if(seq!==feedbackSeq||screen!=='playing')return;
- if(engine.phase==='feedback')engine.finishFeedback();
+ if(engine.phase==='feedback')engine.finishFeedback();updateWordCard();
 }
 async function promptWord(w){
  const seq=++feedbackSeq;wordPeekUntil=0;updateWordCard();
@@ -362,7 +379,7 @@ $('exit').onclick=()=>finish();$('quit').onclick=()=>finish();$('again').onclick
 $('gesture-start-now').onclick=()=>{void unlockAudio();const state=selfPlay.manualStart(performance.now());if(state.event==='expired')closeGestureWait('等待太久，摄像头已自动关闭。');else renderGesture(state);};
 $('gesture-quit').onclick=()=>closeGestureWait('摄像头已关闭。');
 $('gesture-touch').onclick=()=>beginTouch();
-$('last-word').onclick=()=>{if(screen==='playing'&&currentWord){wordPeekUntil=performance.now()+4500;updateWordCard();}};
+$('last-word').onclick=()=>{if(screen==='playing'&&currentWord){wordPeekUntil=performance.now()+1800;updateWordCard();}};
 $('camera-fit').onclick=()=>{if(input!=='camera'||!(screen==='playing'||gestureActive()))return;cameraFit=cameraFit==='cover'?'contain':'cover';updateCameraFitButton();geomKey='';syncGeometry();};
 $('fullscreen-toggle').onclick=()=>void toggleFullscreen();
 document.addEventListener('fullscreenchange',()=>{updateFullscreenButton();geomKey='';requestAnimationFrame(()=>{engine?.resize();syncGeometry()});});
@@ -415,6 +432,7 @@ window.addEventListener('pageshow',e=>{
 });
 requestAnimationFrame(loop);
 // Read-only QA diagnostics: no injection, simulated hit, fake voice, bypass or camera frames.
-window.englishW10=Object.freeze({state:()=>({screen,mode,input,loaded,catalogCount:words.length,phase:engine?.phase,remaining:engine?.remaining,score:engine?.score,targets:(engine?.fruits??[]).map(f=>({id:f.id,type:f.type,x:f.x,y:f.y,r:f.r})),currentWord:currentWord?.id,tracks:video.srcObject?.getTracks?.().map(t=>({kind:t.kind,readyState:t.readyState}))??[],stoppedTracks:[...trackHistory],learned:[...learned.keys()],localEnglishVoice:audio.selected()?.voiceURI??null,voiceAvailable:audio.canSpeak(),musicDucked:Boolean(audio.pending),muted:audio.muted,reducedMotion:engine?.shouldReduceMotion,gesture:selfPlay.status(performance.now()),pronunciation:audio.status(),lastVoiceStatus,cameraFit})});
+window.englishW10=Object.freeze({state:()=>({screen,mode,input,loaded,catalogCount:words.length,activeCurriculumCount:ACTIVE_WORD_COUNT,level:selectedLevel,levelCount:wordsForLevel(words,selectedLevel).length,activeDeck:activeWords.map(w=>w.id),phase:engine?.phase,remaining:engine?.remaining,score:engine?.score,targets:(engine?.fruits??[]).map(f=>({id:f.id,type:f.type,x:f.x,y:f.y,r:f.r})),currentWord:currentWord?.id,tracks:video.srcObject?.getTracks?.().map(t=>({kind:t.kind,readyState:t.readyState}))??[],stoppedTracks:[...trackHistory],learned:[...learned.keys()],localEnglishVoice:audio.selected()?.voiceURI??null,voiceAvailable:audio.canSpeak(),musicDucked:Boolean(audio.pending),muted:audio.muted,reducedMotion:engine?.shouldReduceMotion,gesture:selfPlay.status(performance.now()),pronunciation:audio.status(),lastVoiceStatus,cameraFit})});
 window.englishW11=window.englishW10;
 window.englishW12=window.englishW10;
+window.englishW13=window.englishW10;
