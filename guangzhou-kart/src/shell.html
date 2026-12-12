@@ -1,0 +1,57 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10141f"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="四个老友，三条广州街道。南沙仔、两罐、鸡霸和灵魂，今晚边个埋单？">
+<title>就到喇！· 老广飞车</title>
+<link rel="preload" href="./assets/crew.webp" as="image">
+<style>/*STYLE*/</style></head><body>
+<div id="app">
+<section id="home">
+  <div class="hero">
+    <div class="panorama"><div class="brushCover"></div></div>
+    <div class="brand"><h1 data-text="就到喇！">就到喇！</h1><div><i class="checks"></i>老 广 飞 车</div></div>
+    <div class="utilities"><button id="help" class="icon" aria-label="玩法说明" data-i="help"></button><button id="settings" aria-label="声音和设置" class="icon" data-i="gear"></button></div>
+    <div class="heroText"><div class="slogan">四个老友，<b>包尾埋单。</b></div><div id="location"></div></div>
+  </div>
+  <div class="select">
+    <div class="label"><h2><i></i>揀车手</h2><button class="link" id="gallery"><span data-i="cube"></span>3D 车房<span data-i="next"></span></button></div>
+    <div id="crew" class="row"></div>
+    <div class="label"><h2><i></i>揀赛道</h2><small id="course"></small></div>
+    <div id="tracks" class="row"></div>
+    <div class="modes" id="modes" aria-label="比赛模式"><button data-mode="0">单场赛</button><button data-mode="1">街坊杯</button><button data-mode="2">计时赛</button></div>
+    <button id="start" class="gold"><span data-i="flag"></span><b>开波！</b><small id="modeInfo"></small><i class="arrows"></i></button>
+  </div>
+</section>
+<section id="garage" hidden>
+ <div id="studio"></div>
+ <div class="garTop"><button class="icon" data-i="back" id="garExit" aria-label="返回"></button><h2>3D 车房</h2><button id="closeup" class="chip">睇样</button></div>
+ <div class="garName"><small id="carID"></small><h3 id="driver"></h3><p id="vehicle"></p></div>
+ <div class="rotateHint"><span data-i="move"></span>拖动旋转</div>
+ <button id="garPrev" class="icon" data-i="back" aria-label="上一位"></button><button id="garNext" class="icon" data-i="next" aria-label="下一位"></button>
+ <button id="pick" class="gold">就揀佢</button>
+</section>
+<section id="game" hidden>
+ <div id="view"></div>
+ <div id="hud">
+  <div id="streak"></div>
+  <div class="raceTop"><div class="rank"><span id="rank"></span><strong id="total">/4</strong></div><div class="raceInfo"><span id="lap"></span><b id="clock">0:00.00</b></div></div>
+  <div id="cue"></div><div id="call" aria-live="polite"></div>
+  <div id="speed"><strong id="kph">0</strong> km/h</div>
+  <div id="map"></div><button id="mute" aria-label="切换声音" data-i="sound" class="hud-button"></button><button id="pause" aria-label="暂停" data-i="pause" class="hud-button"></button>
+  <div class="pad turn"><button aria-label="向左" class="driveButton arrow" data-key="left" data-i="left"></button><button aria-label="向右" class="driveButton arrow" data-key="right" data-i="right"></button></div>
+  <div class="pad actions"><button id="burst" data-key="boost" class="driveButton"><span class="rice"><i></i><i></i></span><strong>冲刺</strong></button><button id="slip" class="driveButton" data-key="drift"><span data-i="tyre"></span><strong>漂移</strong></button></div>
+  <div id="notice"></div><div id="hint"></div>
+ </div>
+ <div id="loading" hidden><div class="backdrop"></div><div class="loadingBlock"><span id="loc"></span><h3>今晚七点半，唔好迟到！</h3><div id="friends"></div><div class="progress"></div><p id="loadTips"></p><button class="chip" id="skip">跳过</button></div></div>
+ <div id="pausePanel" class="shade" hidden>
+  <div class="pauseCard"><h2>饮啖茶先</h2><p id="here"></p><button id="resume" class="gold">继续比赛</button><div><button id="retry" class="chip">重新起步</button><button id="retire" class="chip">退出比赛</button></div><small>按住漂移至亮灯，松手短喷</small></div>
+ </div>
+ <div id="results" hidden>
+   <div class="resultTitle"><small id="eventTitle"></small><h3 id="resultTitle"></h3><p id="record"></p></div>
+   <div class="scores"><div id="scoreHeader"></div><div id="scoreList"></div><div id="resultsNav"><button class="chip" id="ret">返去</button><button id="next" class="gold"></button></div></div>
+ </div>
+</section>
+<section class="shade" id="modal" hidden><div id="sheet"><div class="modalTop"><h2 id="modalTitle"></h2><button id="close" class="icon" aria-label="关闭" data-i="x"></button></div><div id="modalContent"></div></div></section>
+</div>
+<noscript>请允许 JavaScript 来玩《就到喇！》。</noscript>
+<script>/*GAME*/</script></body></html>

@@ -1,0 +1,23 @@
+{
+  "name": "zou-dou-la-guangzhou-kart",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node tests/sim.mjs",
+    "test:mobile": "node tests/mobile.mjs",
+    "test:audio": "node tests/audio.mjs",
+    "test:layout": "node tests/layout.mjs"
+  },
+  "dependencies": {
+    "three": "0.174.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "@sparticuz/chromium": "158.0.1",
+    "playwright": "1.66.0",
+    "@fontsource/barlow-condensed": "5.3.1",
+    "@fontsource/ma-shan-zheng": "5.3.2"
+  }
+}
