@@ -23,7 +23,7 @@ async function run(engine){
   const step=(t,x={})=>p.evaluate(([t,x])=>{kartTest.step(t,x);return kartStatus()},[t,x]);
   const shot=async tag=>{
    const bytes=await p.screenshot({path:shots?path.join(shots,engine+'-'+tag+'.jpg'):undefined,type:'jpeg',quality:94,timeout:45000});
-   if(['market','start','rotated','yumcha','river'].includes(tag)){
+   if(['market','start','rotated','yumcha','river','beijing','jiangnan'].includes(tag)){
     const stats=await p.evaluate(async data=>{
      const im=new Image();im.src='data:image/jpeg;base64,'+data;await im.decode();
      const canvas=document.createElement('canvas');canvas.width=104;canvas.height=56;
@@ -45,7 +45,7 @@ async function run(engine){
    await p.waitForFunction(()=>['count','race'].includes(kartStatus().phase));await step(4.4);await wait('race')
   }
   await ready();
-  const ok=()=>p.evaluate(()=>[...document.querySelectorAll('#hud button')].every(b=>{
+  const ok=()=>p.evaluate(()=>[...document.querySelectorAll('#hud button')].every(b=>{if(b.hidden)return true;
     const r=b.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('button')===b
   }));
   assert(await ok());await shot('rotated');
@@ -80,22 +80,22 @@ async function run(engine){
   }
   await p.evaluate(()=>window.dispatchEvent(new Event('blur')));await wait('pause');await tap('#retry');await ready();
   assert.equal((await check()).legs,0);
-  for(let i=0;i<3;i++){
+  for(let i=0;i<5;i++){
    const st=await check();assert.equal(st.route,i);assert.equal(st.driver,2);
-   await shot(['start','yumcha','river'][i]);
-   const end=await step(135);assert.equal(end.phase,'finish');assert.equal(end.lap,3);
+   await shot(['start','yumcha','river','beijing','jiangnan'][i]);
+   const end=await step(182);assert.equal(end.phase,'finish');assert.equal(end.lap,3);
    const points=await p.locator('#scoreList small').allTextContents();
    assert.equal(points.reduce((s,n)=>s+parseInt(n),0),11*(i+1));
    console.log(engine,'cup',i,end.elapsed.toFixed(2),points.join(' '));
-   if(i===2)await shot('supper');
-   if(i<2){await tap('#next');await ready()}
+   if(i===4)await shot('supper');
+   if(i<4){await tap('#next');await ready()}
   }
   await tap('#ret');await wait('menu');
   await tap('[data-mode="2"]');await tap('[data-route="2"]');await tap('[data-driver="3"]');await tap('#start');await ready();
   assert.equal((await check()).driver,3);assert.equal(await p.evaluate(()=>kartTest.race.cars.length),1);
   await step(128);await wait('finish');await shot('time');
   assert.equal(await p.locator('#scoreList .scoreMember').count(),3);
-  const best=await p.evaluate(()=>JSON.parse(localStorage.gzkart_v1best2));
+  const best=await p.evaluate(()=>JSON.parse(localStorage.gzkart_v1v2best2));
   assert(best.time>90&&best.time<120&&best.path.length>600);
   await tap('#ret');await p.reload();await wait('menu');assert.match(await p.locator('#course').textContent(),/个人最佳/);
   await tap('[data-mode="0"]');await tap('[data-driver="1"]');await tap('#start');await ready();

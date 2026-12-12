@@ -211,3 +211,111 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:1px}button:acti
 #app.squat .modes{margin-block:-1px}
 #app.squat .link{font-size:11px}
 #game[data-fx='none'] #streak{display:none}
+
+/* Radio, touch controls and five choices fit the same visual viewport. */
+#radio{border-radius:1.55em;font-size:.86em;height:3.08em;min-width:4.65em;padding:0 .76em;background:linear-gradient(145deg,#422b28f7,#1d182afa);color:#ffde87;border:1px solid #ffdb7ca8;box-shadow:0 3px 9px #17081455}
+.utilities{gap:1.4cqw}
+#radio svg{height:1.33em;width:1.33em}
+#radioSheet{width:min(93%,460px);max-height:calc(var(--vh)*93 - var(--t) - var(--b));overflow:auto;overscroll-behavior:contain;border:1px solid #ffffff30;border-radius:18px;background:linear-gradient(150deg,#282338,#121928 68%);padding:0 16px;color:var(--fg);box-shadow:0 18px 60px #050612aa;font-size:14px}
+#radioSheet,#radioSheet *{touch-action:pan-y}
+#radioSheet .modalTop{position:sticky;top:0;z-index:2;background:linear-gradient(#242437 87%,transparent);padding:12px 0 10px}
+#stationTitle{display:flex;gap:.55em;color:#fff1c2;font-size:1.36em}
+#stationTitle span{color:#ffcf5a}
+#stations{display:flex;background:#0003;border-radius:12px;padding:3px;gap:2px}
+#stations button{flex:1;min-height:40px;border-radius:9px;font-size:clamp(12px,3.4vw,14px);color:#ccd0dd}
+#stations button[aria-pressed=true]{background:#ffdb6b;color:#22181e}
+#radioFoot,.transport,.tune{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#radioFoot{background:linear-gradient(transparent,#161a2a 14%);position:sticky;bottom:0;padding:14px 0 15px}
+#radioFoot button{font-size:14px;min-height:42px}
+#radioFoot .gold{flex:1}
+#radioSheet p{font-size:12px;line-height:1.67;color:#c0c5d8}
+#radioSheet .tune{margin:10px 0 3px}
+.tune a,.tune button,#clearSongs{font-size:12px;color:var(--ice);padding:7px 0;text-decoration:none}
+.tune b{font-size:16px}
+#appleFrame{margin-top:10px;border-radius:10px;overflow:hidden;background:#161422;min-height:20px}
+#appleFrame iframe{width:100%;height:clamp(200px,calc(var(--vh)*49),396px);display:block;border:none;border-radius:10px;touch-action:auto}
+#appleFrame:empty:before{content:'播放器已关闭，点「重新加载」继续。';padding:1em;display:block;color:#ccc}
+#recordArt{position:relative;display:flex;align-items:center;gap:1em;margin-top:12px;padding:1.4em 1em;border-radius:12px;background:linear-gradient(120deg,#c24726,#7e2632 45%,#431b34)}
+#radioPanel[data-station='1'] #recordArt{background:linear-gradient(120deg,#416881,#323680,#251c45)}
+#recordArt i{flex-shrink:0;width:24%;aspect-ratio:1;border-radius:50%;box-shadow:3px 5px 8px #0b071c66;background:radial-gradient(circle,#150f20 6%,#e89944 7% 32%,transparent 33%),linear-gradient(50deg,#191828,#01010333,#aba2ab88,#12101a33,#201c33),repeating-radial-gradient(#090816 0 2px,#27263b 3px 4px)}
+#recordArt small{font-size:11px;font-weight:740;color:#ffdeae;letter-spacing:.1em}
+#recordArt h3{font-size:23px;font-weight:900;font-style:italic;margin:.12em 0}
+#radioSheet #recordArt p{color:#fff4e4}
+#addFiles{margin:14px 0 8px;width:100%;min-height:45px;color:#ffda74}
+#nowPlaying{display:block;color:#ffe296;font-size:15px;font-weight:800;padding:12px 0}
+#nowPlaying,#tracksLocal button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tracksLocal button{display:block;text-align:left;width:100%;font-size:13px;padding:.9em .3em;border-bottom:1px solid #fff2}
+.transport{margin:.2em 0 .55em}.transport #playSong{flex:1}.transport .chip{height:38px}
+#tracksLocal button.selected{color:#75eae4}
+#pauseRadio{margin:0 auto;font-size:.98em;padding:.48em 1em}
+@container(max-width:348px){.utilities{font-size:12px}.utilities #radio{min-width:3.08em;width:3.08em}.utilities #radio b{display:none}}
+#tracks{gap:1.45%}
+#tracks button b{font-size:clamp(11px,calc(var(--fu)*3.5),18px);bottom:8%}
+#tracks button:before{background:linear-gradient(0,#101024f7,#09091699 23%,transparent 60%)}
+#tracks .chosen{height:1.13em;width:1.44em}
+#tracks [data-route="3"] .area,#loading[data-route="3"] .backdrop{background:url(./assets/beijing.jpg) 51% center/cover no-repeat}
+#tracks [data-route="4"] .area,#loading[data-route="4"] .backdrop{background:url(./assets/jiangnan.jpg) 50% center/cover no-repeat}
+#loading[data-route="3"] .backdrop,#loading[data-route="4"] .backdrop{filter:blur(4px) brightness(.36)}
+@media(max-height:490px) and (orientation:landscape){
+ #radioSheet{width:min(90%,760px);padding:0 15px 10px;display:grid;grid-template-columns:36% 1fr;grid-template-rows:auto auto 1fr;gap:0 16px;align-items:start}
+ #radioSheet .modalTop,#radioFoot{background:none;position:static;grid-column:1}
+ #stations{grid-column:1;grid-row:2;display:grid;grid-template-columns:1fr 1fr}
+ #stations button{min-height:36px;font-size:13px}
+ #radioFoot{grid-row:3;flex-wrap:wrap;padding-bottom:0}
+ #radioFoot button{font-size:12px;padding:0 .6em;min-height:38px}
+ #broadcast,#localRadio,#original{grid-column:2;grid-row:1/4}
+ #broadcast .tune{margin-top:4px}#broadcast p{font-size:11px}
+ #appleFrame iframe{height:clamp(152px,calc(var(--vh)*.89*100 - 123px),310px)}
+}
+#draft{position:absolute;left:var(--x);top:calc(var(--y) + 6.9em);font-weight:850;display:flex;align-items:center;gap:.64em;padding:.42em .8em;border-radius:.72em;background:#0a2038d9;color:#97f9ff}
+#draft i{width:4.1em;border-radius:4px;height:.48em;background:linear-gradient(90deg,#77fafe var(--progress),#f0ffff40 var(--progress))}
+#banter{position:absolute;pointer-events:none;display:flex;align-items:center;gap:.5em;top:var(--y);left:50%;transform:translateX(-50%);font-size:1.025em;line-height:1.3;border-radius:2em;padding:.29em .92em .29em .32em;white-space:nowrap;background:linear-gradient(110deg,#161322f2,#101529db);box-shadow:0 3px 12px #0e131a50;border:1px solid #ffffff59;font-weight:720;letter-spacing:.02em;color:white}
+#banter .avatar{width:2em;height:2em;border-radius:100%;border:1.5px solid var(--who)}
+#banter b{font-weight:850;color:var(--gold)}
+#banter span:before{content:'';border-left:1px solid #fff5;margin-right:.55em}
+#app[data-phase='pause'] #banter{display:none}
+.supper #banter{left:29%;bottom:calc(var(--y) + 4.4em);top:auto;font-size:.97em}
+#cue,#call{top:calc(var(--y) + 3.4em);font-size:.96em;padding:.35em .85em}
+#game #notice.wide{top:26%;font-size:calc(11.6*var(--u))}
+#slip.special{background:linear-gradient(150deg,#abfffa,#47dcf8 66%,#3a91ff);box-shadow:0 0 1.3em #28ceff99;color:#0c213b;border-color:#ccfffb}
+#bag{position:absolute;right:calc(var(--x) + 4.25em);bottom:calc(var(--y) + 6.7em);height:4.45em;width:4.45em;background:#10132ed9;border:1.4px dashed #eadfff9c;color:#d0c9e1}
+#bag svg{width:1.58em;height:1.5em}
+#bag strong{font-size:1em}
+#bag.has{background:linear-gradient(150deg,#f2b8ff,#9a36ec 57%,#6227ba);color:white;border:2px solid #ffd7ff;box-shadow:0 1px 11px #ad45f988}
+#bag.on{filter:brightness(1.25)}
+@media(max-aspect-ratio:5/8),(min-aspect-ratio:8/5){
+ .supper #banter{bottom:calc(var(--y) + 3.8em)}
+}
+@media(min-aspect-ratio:5/8) and (max-aspect-ratio:8/5){
+ #banter{font-size:clamp(10px,calc(var(--gw)*.019),15px)}
+}
+/* Reserve the brand's right edge on phones with a landscape camera cutout. */
+.land .utilities{font-size:clamp(12.5px,3.37cqw,17px);right:3.9cqw}
+.land .brand{font-size:min(calc((100cqw - var(--l))*.116),17.8cqh)}
+#radioSheet{scrollbar-width:thin}
+#radioSheet .modalTop{background:#242338}
+@media(max-height:490px) and (orientation:landscape){
+ #radioSheet .modalTop{background:none;position:sticky;top:0;align-self:start}
+ #radioSheet #stations{position:sticky;top:60px}
+ #radioSheet #radioFoot{position:sticky;top:140px}
+ #appleFrame iframe{height:354px}
+}
+@media(max-width:350px){#radioSheet{padding-inline:10px}.tune a{font-size:11px}#stationTitle{font-size:1.2em}}
+#appleFrame iframe{min-height:348px}
+#radioSheet .tune{gap:.6em}
+@media(max-height:490px) and (orientation:landscape){
+ #radioPanel[data-station='2'] #radioSheet{grid-template-rows:auto auto auto auto auto 1fr;padding-block:5px;max-height:calc(98*var(--vh) - var(--t) - var(--b))}
+ #radioPanel[data-station='2'] :is(.modalTop,#stations,#radioFoot){position:static}
+ #radioPanel[data-station='2'] .modalTop{padding:2px 0 5px}
+ #radioPanel[data-station='2'] #radioFoot{grid-row:6;padding:4px 0 5px}
+ #broadcast{display:contents}
+ #broadcast>.tune,#broadcast>p{grid-column:1}
+ #broadcast>.tune:first-child{grid-row:3}
+ #broadcast>p{grid-row:4}
+ #broadcast>.tune:last-child{grid-row:5}
+ #broadcast>.tune:first-child b{display:none}
+ #broadcast .tune{margin:0}
+ #broadcast .tune a,#broadcast .tune button{font-size:11px;min-height:31px;padding:3px 0}
+ #appleFrame{grid-column:2;grid-row:1/7;margin:0;align-self:start}
+ #appleFrame iframe{height:calc(98*var(--vh) - var(--t) - var(--b) - 14px);min-height:328px}
+}

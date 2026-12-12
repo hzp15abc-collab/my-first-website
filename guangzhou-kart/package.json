@@ -1,6 +1,6 @@
 {
   "name": "zou-dou-la-guangzhou-kart",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "private": true,
   "scripts": {
@@ -8,7 +8,11 @@
     "test": "node tests/sim.mjs",
     "test:mobile": "node tests/mobile.mjs",
     "test:audio": "node tests/audio.mjs",
-    "test:layout": "node tests/layout.mjs"
+    "test:layout": "node tests/layout.mjs",
+    "test:items": "node tests/items.mjs",
+    "test:driving": "node tests/driving.mjs",
+    "test:radio": "node tests/radio.mjs",
+    "test:dialogue": "node tests/dialogue.mjs"
   },
   "dependencies": {
     "three": "0.174.0"

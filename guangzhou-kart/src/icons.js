@@ -1,4 +1,7 @@
 const symbols={
+ music:'<path d="M9 16V5l11-2v11M9 9l11-2"/><ellipse cx="6" cy="17.7" rx="3.2" ry="2.7" fill="currentColor"/><ellipse cx="17" cy="15.6" rx="3.2" ry="2.7" fill="currentColor"/>',
+ gift:'<path d="M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9C1-2 2 11 12 9ZM12 9C23-2 22 11 12 9Z"/>',
+ jump:'<path d="m3 13 9-8 9 8m-18 6 9-8 9 8" stroke-width="3"/>',
  help:'<path d="M7.7 8.2a4.35 4.35 0 0 1 8.6.6c0 3.4-4.3 3-4.3 6M12 19h.01" stroke-width="2.8"/>',
  gear:'<path d="m9 4 1-2h4l1 2 2 .9 2.5-.3 2 3.6-1.6 2.1v3.4l1.6 2.1-2 3.6-2.5-.3-2 .9-1 2h-4l-1-2-2-.9-2.5.3-2-3.6 1.6-2.1v-3.4L2.5 8.2l2-3.6L7 5Z"/><circle cx="12" cy="12" r="3.5"/>',
  flag:'<path d="M4 21V4h16v12H4"/><path fill="currentColor" stroke="none" d="M4 4h4v4H4zm8 0h4v4h-4zm-4 4h4v4H8zm8 0h4v4h-4zM4 12h4v4H4zm8 0h4v4h-4z"/>',

@@ -22,7 +22,7 @@ export function makeTrails(scene){
  return (car,p,t,camera)=>{
   if(t-previous>=.011){
    previous=t;ring=(ring+1)%N;
-   const r=sample[ring];r.slip=p.drift;r.t=t;
+   const r=sample[ring];r.slip=p.drift&&p.air===0;r.t=t;
    r.a.set(-.715,0,.825).applyQuaternion(car.quaternion).add(car.position);
    r.b.set(.715,0,.825).applyQuaternion(car.quaternion).add(car.position)
   }
@@ -45,17 +45,18 @@ export function makeTrails(scene){
   if(p.food>lastFood)clink=t;lastFood=p.food;
   if(p.boost>0)boosting=t;
   const food=t-clink<.53,jet=t-boosting<.16;
-  mesh.visible=food||p.hit>0||jet||p.drift;
+  mesh.visible=food||p.hit>0||jet||p.drift||p.drafting;
   if(!mesh.visible)return;
   for(let i=0;i<count;i++){
     const side=i%2?-1:1,q=i*4.366;
     const f=food?(t-clink)/.53:(t*(2.65+(i%7)*.13)+i*.371)%1;
-    const gold=food||jet||p.hit>0||p.charge>=.34;
+    const gold=food||jet&&!p.airborne||p.hit>0||p.charge>=.34;
     if(food)pos.set(cos(q)*(.4+1.8*f),.72+f*(3.5+1.7*sin(q))-2.4*f*f,sin(q)*(.44+f));
     else pos.set(side*((jet?.355:.74)+f*(.31+.19*sin(q))),.14+f*(.38+.44*cos(q))+(jet?.19:0),1.08+f*(2.97+.26*sin(q)));
     matrix.position.copy(pos).applyQuaternion(car.quaternion).add(car.position);matrix.quaternion.copy(camera.quaternion);
     matrix.rotateZ(food?q+t*5:-.58*side+sin(q)*.43);
     matrix.scale.setScalar((food?1.8:1.4)*(1-f)*(.8+.2*cos(q)));
+    if(p.drafting&&!jet&&!food)matrix.scale.y*=3.6;
     matrix.updateMatrix();mesh.setMatrixAt(i,matrix.matrix);
     mesh.setColorAt(i,color.setHex(gold?(i%3?0xffb12c:0xfff7a5):(i%3?0x29ccff:0x9ef2ff)))
   }

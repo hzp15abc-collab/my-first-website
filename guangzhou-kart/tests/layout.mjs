@@ -8,7 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {webkit,chromium} from 'playwright';
 import chrome from '@sparticuz/chromium';
 const root=fileURLToPath(new URL('../',import.meta.url));
-const files=Object.fromEntries(['index.html','assets/crew.webp','assets/scenes.webp']
+const files=Object.fromEntries(['index.html','assets/crew.webp','assets/scenes.webp','assets/beijing.jpg','assets/jiangnan.jpg']
   .map(file=>[file,fs.readFileSync(path.join(root,file))]));
 const shots=process.env.SHOTS;
 if (shots) fs.mkdirSync(shots,{recursive:true});
@@ -35,7 +35,7 @@ async function run(name) {
       const uri=new URL(r.request().url()).pathname;
       const file=uri.endsWith('/')?'index.html':uri.split('/guangzhou-kart/').at(-1);
       if (!Object.hasOwn(files,file)) return r.fulfill({status:404});
-      return r.fulfill({body:files[file],contentType:file.endsWith('.webp')?'image/webp':'text/html;charset=utf-8'});
+      return r.fulfill({body:files[file],contentType:file.endsWith('.webp')?'image/webp':file.endsWith('.jpg')?'image/jpeg':'text/html;charset=utf-8'});
     });
     const open=async()=>{
       await page.goto('https://test.invalid/guangzhou-kart/');
@@ -66,8 +66,8 @@ async function run(name) {
         }
         if (panel==='home'){
           if(document.querySelectorAll('#crew button').length!==4)issues.push('four drivers missing');
-          if(document.querySelectorAll('#tracks button').length!==3)issues.push('three tracks missing');
-          if(document.querySelectorAll('#modes button').length!==3)issues.push('three modes missing');
+          if(document.querySelectorAll('#tracks button').length!==5)issues.push('five tracks missing');
+          if(document.querySelectorAll('#modes button').length!==4)issues.push('four modes missing');
           const a=document.querySelector('.brand').getBoundingClientRect(), u=document.querySelector('.utilities').getBoundingClientRect();
           if(Math.min(a.right,u.right)>Math.max(a.left,u.left)+1)minor.push('brand intersects settings');
         } else {

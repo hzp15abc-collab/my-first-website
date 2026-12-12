@@ -1,4 +1,4 @@
-// Large, locally modelled food sculptures and the Haizhu waterfront.
+// Food sculptures, the Haizhu waterfront and the two after-dark districts.
 import * as T from 'three';
 
 const {PI, sin, cos, sqrt, max, min, abs, pow} = Math, TAU = PI * 2;
@@ -59,6 +59,24 @@ function builder(group,paint,light,seed) {
     });
     pipe([[x,y,z+.08],[x+dx*r*.45,y+dy*r*.45+.3*r,z+.22],[x+dx*r*.9,y+dy*r*.9+.1*r,z+.36]],.014*r,0xbed145,4,3);
   }
+  // Baked falloff lets the multitude of eave lights and neon strips share
+  // one material. The first two points form the darker bottom edge.
+  function face(a,b,c,d,color,lo=.68,hi=1){
+    const batch=bulbs,start=batch.p.length/3;
+    batch.p.push(...a,...b,...c,...d);rgb.set(color);
+    for(const k of [lo,lo,hi,hi])batch.c.push(rgb.r*k,rgb.g*k,rgb.b*k);
+    batch.idx.push(start,start+1,start+2,start,start+2,start+3);
+  }
+  function block(x,y,z,w,h,d,color,light=1){
+    const l=x-w/2,r=x+w/2,u=y+h/2,f=y-h/2,e=z-d/2,g=z+d/2;
+    const a=[l,f,e],b=[r,f,e],c=[r,f,g],p=[l,f,g],q=[l,u,e],t=[r,u,e],v=[r,u,g],s=[l,u,g];
+    face(p,c,v,s,color,light*.69,light);
+    face(c,b,t,v,color,light*.51,light*.77);
+    face(a,p,s,q,color,light*.45,light*.60);
+    face(b,a,q,t,color,light*.52,light*.65);
+    face(q,s,v,t,color,light,light);
+    face(c,p,a,b,color,.36*light,.36*light);
+  }
   function finish() {
     for(const chunk of [solid,bulbs]){
       if(!chunk.idx.length)continue;
@@ -70,7 +88,7 @@ function builder(group,paint,light,seed) {
       group.add(new T.Mesh(g,chunk===solid?paint:light));
     }
   }
-  return {orb,band,pot,pipe,leaf,rand,finish};
+  return {orb,band,pot,pipe,leaf,rand,face,block,finish};
 }
 function placard(g,text,x,y,z,w,h,dark,ink,angle=0){
   if(typeof document==='undefined')return;
@@ -292,11 +310,18 @@ function fritters(b) {
     }
   }
 }
-function lantern(b,x,y,z,r){
-  b.orb(x,y,z,r,r*1.17,r,0xff3725,24,10,true,(p,a,t)=>{
+function lantern(b,x,y,z,r,compact=false){
+  b.orb(x,y,z,r,r*1.17,r,0xff3725,compact?12:24,compact?6:10,true,(p,a,t)=>{
     p[4]=.59+.43*pow(sin(PI*t),2)+cos(12*a)*.17;
+    if(compact)p[4]=.48+.54*pow(sin(PI*t),2)+cos(6*a)*.15;
     if(t>.32 && t<.68)p[3]=0xff5430;
   });
+  if(compact){
+    b.block(x,y+r,z,.82*r,.19*r,.82*r,0xffce59);
+    b.block(x,y-r,z,.82*r,.19*r,.82*r,0xffce59);
+    b.block(x,y-1.54*r,z,.19*r,.92*r,.19*r,0xff9023);
+    return;
+  }
   for(const d of [-1,1])b.band(x,y+1.05*d*r-.08*r,z,.41*r,.19*r,0xffbd4c,10,true);
   b.pipe([[x,y-r,z],[x,y-1.83*r,z]],.043*r,0xffc136,5,2,true);
   b.band(x,y-r*1.85,z,.14*r,.48*r,0xeb401f,8,true);
@@ -328,6 +353,354 @@ function gate(b,g,name,style,i) {
   placard(g,name,0,8.16,.85,7.52,2.05,night?'#b41325':'#941c16','#ffe794');
 }
 
+// A swept hip roof. Each rib goes from an upturned eave to the central
+// ridge. The tiled fields, lit soffits and brass caps are all real geometry.
+function eaves(b,h,W,D,rise,curl,small=false){
+  const ridge=W*.46,slate=0x21494d,amber=0xffac27;
+  const corners=[[-1,1],[1,1],[1,-1],[-1,-1]];
+  for(let side=0;side<4;side++){
+    const [a,c]=corners[side],[u,v]=corners[(side+1)%4];
+    const n=side%2?10:small?16:32;
+    function point(i,t,dh=0){
+      const f=i/n,x=a+(u-a)*f,z=c+(v-c)*f;
+      return [x*(W-(W-ridge)*t),h+rise*t*(.32+.68*t)+curl*pow(2*f-1,4)*(1-t)+dh,D*z*(1-t)];
+    }
+    for(let j=0;j<n;j++){
+      const A=point(j,0),B=point(j+1,0);
+      b.face(point(j,0,-.32),point(j+1,0,-.32),B,A,0xae3b18,.46,1.15);
+      b.face(point(j,0,-.14),point(j+1,0,-.14),point(j+1,0,.025),point(j,0,.025),0xffe176,1,1.25);
+      b.face(point(j,0,-.31),point(j+1,0,-.31),point(j+1,.57,-.76),point(j,.57,-.76),0x942314,.85,.31);
+      for(const [l,r] of [[0,.53],[.53,1]]){
+        const base=j%2?0x2b6862:slate;
+        b.face(point(j,l),point(j+1,l),point(j+1,r),point(j,r),base,.53,.87);
+        b.face(point(j,l,.022),point(j+.16,l,.022),point(j+.16,r,.022),point(j,r,.022),amber,.93,.33);
+      }
+      if(j%2===0)b.orb(A[0],A[1]-.22,A[2],.068,.068,.068,0xffef9a,5,3,true);
+    }
+    const [x,y,z]=point(0,0);
+    b.pipe([[x*1.035,y+.5,z*1.04],point(0,0,.05),point(0,.43,.05),point(0,1,.08)],.119,amber,5,7,true);
+    b.orb(x*1.035,y+.53,z*1.04,.134,.156,.134,0xffe39d,6,4,true);
+  }
+  b.block(0,h+rise,0,ridge*2+.11,.31,.44,0xe78723);
+  b.block(0,h+rise+.16,0,ridge*2+.15,.11,.48,0xffec85,1.18);
+  for(const d of [-1,1]){
+    const x=d*ridge,H=h+rise;
+    b.pipe([[x-d*.65,H+.12,0],[x,H+.28,0],[x+d*.27,H+.86,0]],t=>.19-.12*t,0xffbb30,6,6,true);
+  }
+}
+function temple(b,loc){
+  const timber=0x68211f,red=0xd52e15,gold=0xffba42,charcoal=0x33202d;
+  b.block(0,.36,0,28,.76,14,0x91665b);
+  for(let i=0;i<5;i++)b.block(0,.11+i*.147,7.5-i*.27,12-i*.33,.18,.67,0xe5ad81);
+  for(let j=0;j<3;j++){
+    const width=12.6-2.44*j,depth=5.68-j*.87,h=.7+j*4.3,N=7-j*2;
+    b.block(0,h+2.11,0,width*2,4.3,depth*2,timber);
+    // Light escaping through the lattices across the front and side galleries.
+    for(let side=0;side<3;side++){
+      const extent=side===0?width:depth,splits=side===0?N:3;
+      const make=(x,y,z,w,t,d,color,l=1)=> side===0?b.block(x,h+y,depth+z,w,t,d,color,l):b.block((side===1?1:-1)*(width+z),h+y,x,d,t,w,color,l);
+      const step=extent*2/splits;
+      make(0,.36,.29,extent*2+.4,.75,.73,timber);
+      make(0,.76,.59,extent*2+.4,.11,.29,gold);
+      make(0,3.67,.67,extent*2+.68,.75,.74,0x921c17);
+      make(0,3.35,1.1,extent*2+.93,.10,.34,gold);
+      make(0,3.82,1.02,extent*2+1.17,.18,.46,0xffdb68);
+      for(let k=0;k<splits;k++){
+        const q=-extent+(k+.5)*step;
+        make(q,1.98,.04,step*.84,2.18,.1,0xfb8f24,1.1);
+        for(let u=-2;u<=2;u++)make(q+step*u/6,1.96,.13,.079,2.2,.09,timber);
+        make(q,2.52,.18,step*.91,.14,.10,charcoal);
+        make(q,2.24,.18,step*.91,.063,.10,charcoal);
+      }
+      for(let k=0;k<=splits;k++){
+        const q=(k/splits-.5)*extent*2;
+        make(q,1.88,.66,.41,3.57,.43,red);
+        make(q,.24,.66,.57,.51,.59,charcoal);
+        make(q,.59,.67,.51,.16,.58,gold);
+        make(q,3.07,.72,.69,.27,.57,0xffc843);
+        make(q,3.27,.87,.95,.18,.84,0xb22217);
+      }
+      if(j) {
+        make(0,.05,1,extent*2+2,.26,1.25,0xdca04e);
+        make(0,.88,1.44,extent*2+1.5,.11,.14,gold);
+        for(let p=0;p<=splits*3;p++)make((2*p/(splits*3)-1)*(extent+.57),.49,1.44,.14,.96,.14,0xc15a2e);
+      }
+    }
+    eaves(b,h+4.04,width+3.4,depth+2.67,j===2?3.3:2.02,1.12);
+    for(const d of [-1,1]){
+      lantern(b,d*(width+1),h+3.04,depth+1.77,.47,true);
+      lantern(b,d*3.84,h+2.76,depth+1.15,.41,true);
+    }
+  }
+  placard(loc,'大佛寺',0,11.92,5.53,5.53,1.86,'#31111e','#ffda5e');
+  // The carved ridge finial catches the same sunset as the lamps below.
+  b.pot(0,16.68,0,[[.65,0,gold],[.47,.23,gold],[.59,.32,0xffea8f],[.23,.48,red],[.35,.77,gold],[0,1.49,0xffe793]],10,true);
+}
+function templeWall(b){
+  // Tiled boundary wall wraps both ends of the temple forecourt. Coordinates
+  // are relative to the gateway 48 metres down the start straight.
+  b.block(26,-.105,9,27,.21,73,0xba8b75);
+  b.block(33,1.98,8,1,4,66,0x9e3823);
+  b.block(33,4.1,8,1.57,.26,67,0x24544c);
+  for(let i=0;i<7;i++){
+    const z=23+i*3.26,H=4.32+1.17*b.rand();
+    b.block(26,H*.39,z,.49,H*.78,.53,0x66311e);
+    for(let j=0;j<4;j++){
+      const a=j*2.4;
+      b.orb(26+sin(a)*1.57,H+j*.26,z+cos(a)*1.71,1.58,1.11,1.74,j%2?0x446325:0x879440,7,4,true,
+        (p,u,t)=>{p[4]*=.38+.65*t+.86*b.rand();p[1]*=.79+b.rand()*.4});
+    }
+  }
+  for (const [origin,length,posts] of [[-18.7,10.5,2],[28,30,6]]){
+    const x=16.1;
+    b.block(x,1.55,origin,.68,3.08,length,0xa62c13);
+    b.block(x,.36,origin,.88,.79,length,0x795849);
+    b.block(x,3.11,origin,1.54,.29,length+.35,0x343939);
+    b.block(x,3.41,origin,.73,.42,length+.35,0x285151);
+    b.block(x,3.68,origin,.26,.16,length+.48,0xffb342);
+    b.block(x-.8,3.04,origin,.12,.12,length+.46,0xffd16b);
+    for(let j=0;j<=posts;j++){
+      const Z=origin+length*(j/posts-.5);
+      b.block(x-.22,1.55,Z,.93,3.18,.54,0xce561b);
+      b.block(x-.36,.53,Z,1.03,1,.77,0x925c43);
+      b.block(x-.71,3.04,Z,1.79,.16,.12,0x7c2d1c);
+      lantern(b,x-1.46,2.44,Z,.41,true);
+      if(j<posts){
+        const zj=Z+length/posts/2;
+        b.block(x-.39,1.91,zj,.25,1.55,2.62,0x4d1c20);
+        for(let k=-3;k<=3;k++)b.block(x-.54,1.91,zj+k*.35,.09,1.36,.065,0xffc45a);
+        b.block(x-.55,2.35,zj,.1,.07,2.58,0xffc45a);
+      }
+    }
+  }
+}
+
+function foodTerrace(b){
+  // An open-front, striped canvas dining terrace joins the raised restaurant
+  // to the smaller shops along the kerb.
+  const dark=0x191435,blue=0x46e8ff,cream=0xffd87e,pink=0xfa3699;
+  b.block(25,-.105,13,26,.21,46,0x32224c);
+  b.block(23.5,2.29,21.5,.55,4.66,23,dark);
+  b.block(23.5,4.64,21.5,.62,.12,23,pink);
+  for(let j=0;j<8;j++){
+    const z=19.1+j*1.82;
+    b.block(23.11,2.17,z,.26,2.66,1.62,j%3?0xff8d4f:0xce4b91);
+    b.block(22.93,2.17,z,.13,2.71,.09,dark);
+    b.block(22.93,2.48,z,.13,.11,1.72,dark);
+  }
+  for(let i=0;i<16;i++){
+    const z=18+i*.95,col=i%2?0xd52175:0x6e2369;
+    b.face([13.86,3.4,z],[13.86,3.4,z+.95],[23.5,4.6,z+.95],[23.5,4.6,z],col,1,.35);
+    b.block(13.86,3.26,z+.475,.11,.29,.94,col);
+    if(i>=6)b.orb(13.84,3.06,z+.475,.12,.14,.12,cream,6,4,true);
+    if(i%4===0)b.block(14.45,1.78,z,.14,3.56,.14,0xbd5795);
+    if(i%4===1){
+      const x=15.83;
+      b.band(x,.81,z,.84,.12,0xffe6a2,10);
+      b.block(x,.4,z,.18,.83,.18,0x752665);
+      for(const sign of [-1,1])b.block(x,.25,z+sign*1.11,.44,.51,.45,pink);
+      b.orb(x,1.04,z,.36,.19,.36,0xe25e29,8,4);
+    }
+  }
+  b.block(13.75,3.4,25.6,.12,.09,15.3,blue);
+  b.block(14.45,1.78,33.1,.14,3.56,.14,0xbd5795);
+}
+function stoneGate(b,loc,title,variant){
+  const red=0xc32c1c, pitch=0x1f3e3b,gold=0xffc04e;
+  for(const d of [-1,1]){
+    const x=8.29*d;
+    b.block(x,.36,0,1.24,.78,1.32,0x917062);
+    b.band(x,.57,0,.48,7.53,red,10);
+    for(const h of [.76,1.24,5.45,6.96])b.band(x,h,0,.55,.17,gold,10,true);
+    b.block(x,5.86,0,1.56,.47,.97,0xad3413);b.block(x,6.14,0,2,.16,1.21,gold);
+    b.block(x,6.55,0,2.45,.63,1.32,pitch);
+    b.pipe([[x,4.84,0],[x*.89,6.01,0],[x*.61,6.87,0]],.23,red,7,6);
+    for(let k=0;k<2;k++)lantern(b,d*(4.69+k*1.52),6.09+k*.25,.64,k===0?.61:.48,true);
+  }
+  b.block(0,7.12,0,19,1.14,1.1,pitch);
+  for(let i=-16;i<=16;i++)b.block(.56*i,7.12,.59,.18,.91,.19,0xb54d21);
+  for(const y of [6.65,7.61])b.block(0,y,.69,19,.15,.22,gold);
+  eaves(b,7.84,10.19,1.68,1.46,.91,true);
+  placard(loc,title,0,7.03,1.28,7.75,2.12,variant%2?'#52232a':'#8a161a','#ffe59a');
+}
+
+// A characterful crab waving its pincers above the night market.
+function crab(b,x,y,z,k){
+  function path(q,r,h){b.pipe(q.map(([X,Y,Z])=>[x+k*X,y+k*Y,z+k*Z]),k*r,h,7,7,true)}
+  function bead(X,Y,Z,w,h,d,col,n=10,m=6){b.orb(x+k*X,y+k*Y,z+k*Z,w*k,h*k,d*k,col,n,m,true)}
+  const red=0xff421d,orange=0xff782a,black=0x290d35;
+  for(const s of [-1,1]){
+    for(let i=0;i<3;i++) {
+      const d=4.61-.28*i,H=.36-.50*i;
+      path([[2.05*s,H-.31,.07],[s*d,H,.37],[s*(d+.5),H-.67,.3]],.16,orange);
+      bead(d*s,H,.36,.26,.18,.23,red,7,4);
+    }
+    const H=s>0?1.9:2.35;
+    path([[2.28*s,.59,.09],[3.72*s,1,.25],[s*4.27,H,.31]],.33,red);
+    bead(s*4.46,H,.28,1.01,.88,.68,red,13,8);
+    path([[s*4.08,H+.38,.29],[s*3.98,H+1.16,.32],[s*4.28,H+1.4,.31]],.277,orange);
+    path([[s*4.85,H+.29,.24],[s*5.23,H+1.01,.25],[s*4.96,H+1.67,.21]],.443,red);
+    bead(s*4.13,H+.24,.99,.3,.14,.043,0xffd167);
+  }
+  bead(0,0,0,3.12,1.87,1.57,red,25,13);
+  bead(0,-.62,.68,2.41,1.23,1.04,orange,16,9);
+  for(const s of [-1,1]){
+    bead(s*1.1,1.34,.52,.29,.85,.29,red);
+    bead(s*1.1,2.04,.61,.75,.81,.69,0xffeebb,14,8);
+    bead(s*1.06,2,1.2,.43,.53,.27,black,12,8);
+    bead(s*1.06-.093,2.21,1.45,.144,.153,.058,0xffffff);
+    bead(s*1.51,.28,1.35,.41,.20,.11,0xffad49);
+    bead(s*.79,.71,1.39,.12,.12,.11,0xffbd64);
+  }
+  path([[-.65,.064,1.67],[0,-.32,1.76],[.65,.064,1.67]],.087,black);
+}
+function rooftop(b,loc){
+  const ink=0x241e4e,plum=0x492958,aqua=0x80fff2,rose=0xff48c1;
+  b.block(0,3.7,0,21.2,7.49,9.6,ink);
+  for(let j=0;j<2;j++){
+    for(let side=0;side<3;side++){
+      const W=side===0?10.6:4.8,n=side===0?11:5;
+      const panel=(q,h,z,w,H,d,col)=>side===0?b.block(q,h+j*3.67,z+4.83,w,H,d,col):b.block((10.63+z)*(side===1?1:-1),h+j*3.67,q,d,H,w,col);
+      panel(0,3.29,.27,2*W+.93,.74,.94,plum);
+      panel(0,3.59,.77,2*W+1.5,.14,.26,j?rose:aqua);
+      panel(0,3.02,.75,2*W+1.51,.08,.18,j?aqua:rose);
+      for(let i=0;i<n;i++){
+        const x=W*((i+.5)*2/n-1),U=W*2/n-.21;
+        panel(x,1.53,.04,U,2.47,.18,(i+j)%4?0xffaf53:0x974da8);
+        panel(x,1.98,.16,U,.12,.14,ink);
+        panel(x,1.9,.16,.096,2.23,.12,ink);
+        panel(x,1.19,.17,U,.59,.06,(i+j)%3?0xd65d48:0x72234e);
+      }
+    }
+  }
+  b.block(0,7.66,0,22.42,.45,10.7,ink);
+  for(let a=0;a<20;a++)b.block(-10.55+1.11*a,8.25,5.35,.08,1,.11,0xb06ace);
+  b.block(0,8.78,5.34,21.32,.105,.13,aqua);
+  for(const d of [-1,1]){
+    const x=10.73*d;
+    b.block(x,3.56,4.93,.82,7.26,.82,0x75325e);
+    b.block(x,3.56,5.39,.20,7.22,.14,rose);
+    for(let j=0;j<3;j++){
+      const X=d*(6.14+j*1.42);
+      b.band(X,7.96,3.2,.061,2.29,0x9e82dc,5);
+      b.face([X,8.57,3.26],[X+.69,8.8,3.22],[X+.69,10.23,3.22],[X,10.57,3.26],j%2?0xff8b36:rose,.9,1);
+    }
+  }
+  b.block(0,8.21,0,11.88,1.22,4.01,plum);
+  b.block(0,8.79,0,12.19,.17,4.3,rose);
+  b.block(0,8.38,0,12.05,.11,4.24,aqua);
+  crab(b,0,10.69,.55,1.07);
+  placard(loc,'避风塘炒蟹',0,6.5,5.94,11.83,2.38,'#561748','#fff079');
+  placard(loc,'今晚开餐',0,3.08,5.94,8.41,1.72,'#280c55','#7efaff');
+  for(const s of [-1,1])placard(loc,'夜市',s*11.48,5.52,0,6.6,2.6,'#af164c','#fff498',s*PI/2);
+}
+function neonGate(b,loc,title,variant){
+  const pink=variant%2?0xff8545:0xff3aaf,teal=0x54eeff,yellow=0xffed8c,ink=0x291a51;
+  const line=(pts,r,col)=>b.pipe(pts,r,col,6,pts.length*2,true);
+  for(const d of [-1,1]){
+    const x=8.31*d;
+    b.block(x,3.91,0,.95,7.85,.74,ink);
+    b.block(x,.45,0,1.17,.9,1.14,0xc73680);
+    for(const j of [-1,1])b.block(x+j*.3,3.86,.46,.13,6.02,.16,j===1?teal:pink);
+    for(let j=0;j<3;j++)b.block(x,4.81+j*.42,0,1.22,.14,1,teal);
+    for(let j=0;j<3;j++){
+      const y=6.54+j*.52;
+      b.block(d*(5.91+j*.48),y,0,4.71+j*.29,.41,.58,ink);
+      b.block(d*(5.91+j*.48),y,.33,4.43+j*.29,.19,.09,j===1?pink:teal);
+    }
+    for(let j=0;j<5;j++)b.orb(d*(4.94+j*.58),8.61-j*.097,.09,.135,.135,.15,j%2?0xff7cec:yellow,7,4,true);
+  }
+  const top=[[-8.3,7.82,0],[-6.57,8.06,0],[-4.39,8.64,0],[0,9.39,0],[4.39,8.64,0],[6.57,8.06,0],[8.3,7.82,0]];
+  line(top,.21,ink);
+  line(top.map(([x,y,z])=>[x,y+.067,z+.17]),.094,pink);
+  b.block(0,7.56,0,9.27,2.42,.77,ink);
+  b.block(0,6.18,0,9.48,.15,.85,pink);
+  for(const d of [-1,1]){
+    const x=d*5.13;
+    for(let i=0;i<2;i++){
+      const q=x+d*i*.8;
+      line([[q+.48*d,7.72,.76],[q,7.08,.76],[q+.48*d,6.44,.76]],.099,yellow);
+    }
+  }
+  placard(loc,title,0,7.47,.69,8.71,2.44,variant%2?'#640f40':'#460c69',variant%2?'#ffef97':'#fff3ad');
+  if(variant===4)crab(b,0,9.48,0,.58);
+}
+function garland(b,night){
+  for(let level=0;level<3;level++){
+    const z=level*3.4-3.4,p=[];
+    for(let i=-7;i<=7;i++){
+      const x=i*1.29,y=6.37+.037*i*i+.27*sin(level*3.97);
+      p.push([x,y,z]);
+      if(night){
+        b.orb(x,y-.15,z,.14,.22,.14,[0x57edf7,0xffcf67,0xff4aaa][(i+7+level)%3],6,4,true);
+      }else if(i%2===0 && level===1)lantern(b,x,y-.53,z,.41,true);
+      else b.orb(x,y-.13,z,.111,.14,.11,0xffde69,6,4,true);
+    }
+    b.pipe(p,.034,night?0xb347e0:0xffac2d,4,17,true);
+  }
+}
+
+// A single transparent batch per arch. Camera-facing halos use a soft
+// falloff instead of postprocessing the whole phone screen for bloom.
+function lights(loc,clock,night,i){
+  const pos=[],uv=[],rgb=[],ids=[];
+  function lamp(x,y,z,size,color,strength){
+    const n=pos.length/3,c=new T.Color(color);
+    for(let j=0;j<4;j++){
+      pos.push(x,y,z);uv.push(j<2?-1:1,j%2?1:-1,size);
+      rgb.push(c.r,c.g,c.b,strength);
+    }
+    ids.push(n,n+2,n+1,n+1,n+2,n+3);
+  }
+  if(i===1||!night&&i===3){
+    for(let a=-6;a<=6;a+=2)lamp(a*1.29,6.03+.037*a*a,night?.16:.5,1.55,night?0x55bcff:0xff5c26,.66);
+  } else for(const d of [-1,1]){
+    if(night){
+      lamp(8.31*d,5.36,.79,2.34,0x30e4ff,.54);
+      lamp(5.54*d,7.12,.98,2.08,0xff4ecd,.48);
+      lamp(2.63*d,9.23,.42,2.06,0xfe4de9,.29);
+    }else{
+      lamp(4.69*d,6.09,1.28,2.31,0xff5312,.74);
+      lamp(6.21*d,6.34,1.21,2.39,0xff7524,.78);
+      lamp(8.5*d,7.96,1.82,1.8,0xffa336,.41);
+    }
+  }
+  if(i===0){
+    if(night)for(let j=6;j<16;j++)lamp(13.66,3.03,18.52+j*.95,1.14,j%2?0xffad31:0xff4fcc,.59);
+    else for(let j=0;j<=6;j++)lamp(14.22,2.47,13.3+j*5,1.92,0xff3916,.73);
+  }
+  const g=new T.BufferGeometry();g.setIndex(ids);
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  g.setAttribute('corner',new T.Float32BufferAttribute(uv,3));
+  g.setAttribute('tint',new T.Float32BufferAttribute(rgb,4));
+  const mat=new T.ShaderMaterial({
+    uniforms:{clock},transparent:true,blending:T.AdditiveBlending,depthWrite:false,
+    vertexShader:`
+      attribute vec3 corner;
+      attribute vec4 tint;
+      uniform float clock;
+      varying vec2 local;
+      varying vec4 light;
+      void main(){
+        vec4 p=modelViewMatrix*vec4(position,1.);
+        p.xy+=corner.xy*corner.z;
+        gl_Position=projectionMatrix*p;
+        local=corner.xy;
+        float pulse=.9+.1*cos(4.2*clock-1.7*position.x+.61*position.z);
+        light=vec4(tint.rgb,tint.a*pulse*(1.-smoothstep(25.,110.,-p.z)));
+      }`,
+    fragmentShader:`
+      varying vec2 local;
+      varying vec4 light;
+      void main(){
+        float r=length(local);
+        gl_FragColor=vec4(light.rgb,light.a*max(0.,1.-r)/(1.+18.*r*r));
+        #include <colorspace_fragment>
+      }`
+  });
+  loc.add(new T.Mesh(g,mat));
+}
+
 export function makeLandmarks(track){
   const g = new T.Group(), spots=[], id=track.id, clock={value:0};
   const paint = new T.MeshPhongMaterial({vertexColors:true,shininess:20,specular:0x3b2a1a,side:T.DoubleSide});
@@ -337,7 +710,27 @@ export function makeLandmarks(track){
     const s=i===0?u:track.length*u,loc=new T.Group();
     g.add(loc);loc.position.copy(track.point(s));loc.rotation.y=track.yaw(s);
     const b=builder(loc,paint,light,id*17+i+19);
-    if(id===1 && (i===0 || i===4))fritters(b);
+    if(id>=3){
+      const night=id===4;
+      if(i===0){
+        const building=new T.Group();
+        const mark=night?45:46.5;
+        building.position.copy(track.point(mark,night?20.9:25.5));
+        building.rotation.y=track.yaw(mark)-(night?.91:1.14);
+        building.scale.y=night?.93:.88;
+        building.name=night?'江南西 · 露台大排档':'千年古道 · 金瓦寺楼';
+        const arch=builder(building,paint,light,id*331);
+        (night?rooftop:temple)(arch,building);
+        arch.finish();g.add(building);spots.push([mark,building]);
+        if(night)foodTerrace(b);
+        else templeWall(b);
+      }
+      if(i===1 || i===3&&!night)garland(b,night);
+      else if(night)neonGate(b,loc,['江南西','','江南西','宝业路','宝业路','就到喇'][i],i);
+      else stoneGate(b,loc,['北京路','','千年古道','','广府庙会','北京路'][i],i);
+      lights(loc,clock,night,i);
+    }
+    else if(id===1 && (i===0 || i===4))fritters(b);
     else if(i%2===0 || i===5) gate(b,loc,signs[id][i],id,i);
     if(id===0 && (i===1 || i===3)) {
       for(const d of [-1,1]){
