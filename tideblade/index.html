@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#03182e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="潮刃">
+<meta name="description" content="穿过鲸落之庭，挥剑破浪，挑战赤潮王座。手机横屏动作冒险游戏。">
+<title>潮刃 · TIDEBLADE</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" as="image" href="cover.webp">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none}
+html,body{padding:0;margin:0;background:#02152c;overflow:hidden;overscroll-behavior:none;width:100%;height:100%;position:fixed}
+#view{position:absolute;inset:0;display:block;width:100%;height:100%}
+#safe{pointer-events:none;position:absolute;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#nav{position:fixed;inset:0;pointer-events:none}
+button{position:absolute;cursor:pointer;background:transparent;color:transparent;pointer-events:auto;border:0;padding:0;font-size:0}
+button:focus-visible{outline:2px solid #fff7ba;border-radius:9px}
+#boot{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#abfff4;font:bold 14px system-ui;letter-spacing:6px;pointer-events:none;background:radial-gradient(ellipse at 60% 0,#124b68,#04152e 75%)}
+#boot:before{content:"";width:46px;height:46px;background:center/contain no-repeat url(mark.svg);margin-bottom:16px;animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:translateY(-6px);filter:brightness(1.35)}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="潮刃 · 海底横版冒险"></canvas><div id="safe"></div>
+<nav aria-label="游戏操作" id="nav"></nav><div id="boot">TIDEBLADE</div>
+<script src="sea.js"></script><script src="sound.js"></script><script src="actors.js"></script><script src="reef.js"></script><script src="water.js"></script><script src="frame.js"></script><script src="play.js"></script>
+</body>
+</html>
