@@ -1,0 +1,16 @@
+{
+  "name": "guangzhou-big-deal",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node tests/econ.mjs",
+    "test:mobile":"node tests/mobile.mjs"
+  },
+  "dependencies": { "three":"0.174.0" },
+  "devDependencies": {
+    "esbuild": "0.28.2", "@sparticuz/chromium": "158.0.1", "playwright": "1.66.0",
+    "@fontsource/barlow-condensed": "5.3.1", "@fontsource/ma-shan-zheng": "5.3.2"
+  }
+}
