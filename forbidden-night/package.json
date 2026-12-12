@@ -1,0 +1,16 @@
+{
+  "name": "forbidden-night",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node verify.mjs && node check-cam.mjs",
+    "test:paths": "node verify.mjs routes 10000",
+    "test:touch": "node check-touch.mjs",
+    "test:balance": "node verify.mjs batch 4",
+    "test:release": "npm test && npm run test:paths && npm run test:touch && npm run test:balance"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "0.1.100"
+  }
+}
