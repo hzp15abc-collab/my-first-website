@@ -1,0 +1,20 @@
+{
+  "name": "guangzhou-duel-3d",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node tests/regression.cjs && node tests/matrix.mjs",
+    "mobile": "node tests/mobile.mjs",
+    "smoke": "node tests/smoke.mjs"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/ma-shan-zheng": "^5.3.2",
+    "@sparticuz/chromium": "^158.0.1",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.0",
+    "three": "^0.174.0"
+  },
+  "private": true
+}

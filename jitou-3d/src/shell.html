@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,height=device-height,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#090f1b"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>鸡头霸王 3D · 广州老友版</title>
+<style>/*STYLE*/</style>
+</head><body>
+<main id="app" data-screen="home">
+<div id="home">
+<header><div class="logo">鸡头霸王 <em>3D</em></div><div class="brand">廣 州 老 友 版<small>GUANGZHOU 　/　 AFTER HOURS</small></div>
+<div class="tools"><button id="gallery">3D 看台</button><button id="audio" aria-label="音乐">♫</button><button id="help" aria-label="操作与设置">☰</button></div></header>
+<div id="matchup">
+<div class="glows"></div>
+<button id="left" class="panel" aria-label="选择玩家"><img alt=""><aside><small>1P　玩家</small><strong></strong><span></span></aside></button>
+<button id="right" class="panel" aria-label="选择电脑"><img alt=""><aside><small>CPU　对手</small><strong></strong><span></span></aside></button>
+<div class="vs">VS</div><button id="swap">⇄ 换位</button>
+</div>
+<div id="draft">
+<div id="tabs"><button id="tab0">选玩家</button><button id="tab1">选对手</button><i></i><span id="tagline"></span></div>
+<div id="players"></div>
+<div id="setup">
+<button id="arena"><small>场地　›</small><b></b></button>
+<div id="levels"><small>电脑难度</small><div></div></div>
+<button id="go">开始对战 <span>❯</span></button>
+</div>
+</div>
+</div>
+<div id="arena3">
+<canvas id="game"></canvas>
+<div id="hud">
+<div id="vitals"><div class="health" id="health0"></div><div id="clock"><strong>60</strong><small>ROUND 1</small></div><div class="health" id="health1"></div></div>
+<div id="impact"></div><div id="cinema"></div><div id="direction"></div><div id="upper"><button id="pause" aria-label="暂停">Ⅱ</button><button id="next" aria-label="切歌">♫ ›</button><button id="guide">招式</button><button id="rotate">转屏</button></div>
+<div id="callout"></div><div id="move"></div><div id="combo0" class="combo"></div><div id="combo1" class="combo"></div>
+<div id="pad"><div id="stick"><i>▲</i><i>▶</i><i>▼</i><i>◀</i><b></b></div>
+<div id="keys"><button data-act="guard">防</button><button data-act="charge">蓄</button><button data-act="dodge">闪</button><button data-act="super">超杀</button><button data-act="punch">拳</button><button data-act="kick">腿</button><button data-act="special">必杀</button></div>
+<div id="skillrow"></div></div>
+<div id="tip"></div>
+</div>
+<div id="showcase"><button id="leave">‹ 返回</button><div id="showname"></div><div id="showmoves"></div><div id="showbio"></div><div id="viewbar"><button id="prev">‹ 上一位</button><button id="spin">旋转</button><button id="closer">近看</button><button id="forward">下一位 ›</button></div></div>
+</div>
+<div id="shade" hidden><div id="dialog" role="dialog" aria-modal="true"></div></div>
+<div id="loading"><div class="logo">鸡头霸王 <em>3D</em></div><span id="loadingtext">正在准备广州街场…</span></div>
+</main>
+<script>/*GAME*/</script></body></html>
