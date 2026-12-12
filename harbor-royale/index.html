@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#121531">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="维港突围">
+<meta name="description" content="空降九龙和港岛，乘滑板掠过维港。你与15名电脑对手的3D生存竞技。">
+<title>维港突围 · HARBOUR ROYALE</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="modulepreload" href="./three.core.js">
+<link rel="modulepreload" href="./three.module.js">
+<link rel="modulepreload" href="./world.js">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none}
+html,body{padding:0;margin:0;background:#02152c;overflow:hidden;overscroll-behavior:none;width:100%;height:100%;position:fixed}
+#playfield{position:absolute;left:0;top:0;transform-origin:0 0} #view,#hud{position:absolute;inset:0;display:block;width:100%;height:100%}
+#safe{pointer-events:none;position:absolute;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#nav{position:absolute;inset:0;pointer-events:none}
+button{position:absolute;cursor:pointer;background:transparent;color:transparent;pointer-events:auto;border:0;padding:0;font-size:0}
+button:focus-visible{outline:2px solid #fff7ba;border-radius:9px}
+#boot{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ffdb40;font:bold 14px system-ui;letter-spacing:6px;pointer-events:none;background:radial-gradient(ellipse at 60% 0,#583968,#0e122a 75%)}
+#boot:before{content:"";width:46px;height:46px;background:center/contain no-repeat url(mark.svg);margin-bottom:16px;animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:translateY(-6px);filter:brightness(1.35)}}
+</style>
+</head>
+<body>
+<main id="playfield">
+<canvas id="view" aria-label="维港突围 · 维多利亚港生存竞技"></canvas>
+<canvas id="hud" aria-hidden="true"></canvas>
+<nav aria-label="游戏操作" id="nav"></nav>
+</main>
+<div id="safe"></div>
+<div id="boot">HARBOUR ROYALE</div>
+<script src="./sound.js"></script>
+<script type="module">
+import('./app.js').catch(error=>{
+ console.error(error);
+ const screen=document.getElementById('boot');
+ screen.style.pointerEvents="auto";
+ screen.textContent="赛场加载失败，轻触重试";
+ screen.onclick=()=>location.reload()
+})
+</script>
+</body>
+</html>

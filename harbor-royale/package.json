@@ -1,0 +1,14 @@
+{
+  "name": "harbour-royale",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node checks.mjs && node check-camera.mjs && node check-landing.mjs",
+    "test:balance": "node checks.mjs batch 5",
+    "test:touch": "node check-touch.mjs",
+    "test:release": "npm test && npm run test:touch && npm run test:balance"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "0.1.100"
+  }
+}
