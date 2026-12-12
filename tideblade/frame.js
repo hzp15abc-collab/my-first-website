@@ -94,8 +94,10 @@ window.Frame = (c,images)=>{
   function init(g,w) {
     if(game)for(const a of game.pads)if(a.art){a.art.width=a.art.height=1;a.art=null}
     game=g;fx=[];ghosts=[];showFor=hurt=shake=tilt=0;flash=.36;
-    cam=clamp(g.p.x-w*.32,0,max(g.len-w,0));
-    for(const [i,p] of g.pads.entries())p.art=Reef.build(p.w,p.floating?60:Math.ceil(553-p.y),g.stage,i*151+27,p.floating);
+    const span=g.mode==='story'?w:max(w,1030);
+    const focus=g.mode==='boss'?(g.boss.x+g.p.x)/2:g.p.x;
+    cam=clamp(focus-span*(g.mode==='story'?.32:.5),0,max(g.len-span,0));
+    for(const [i,p] of g.pads.entries())p.art=Reef.build(p.w,p.floating?60:Math.ceil(585-p.y),g.stage,i*151+27,p.floating);
   }
   function burst(x,y,color,n,v,mode='spark'){
     for(let i=0;i<n;i++){
@@ -174,20 +176,27 @@ window.Frame = (c,images)=>{
     if(!active)dt=0;
     showFor-=dt;shake=max(0,shake-40*dt);flash=max(0,flash-dt*1.45);hurt=max(0,hurt-dt);
     const trail=g.mode==='story'&&!(g.boss?.awake&&g.boss.hp>0);
-    const rightEdge=max(0,g.len-W+(trail?139:0));
-    const target=clamp(p.x-W*(trail?.325:.5),0,rightEdge);
+    // In an arena keep both combatants framed, even on squarer browser windows.
+    const span=g.mode==='story'?W:max(W,1030),zoom=W/span;
+    const rightEdge=max(0,g.len-span+(trail?139:0));
+    const duel=g.boss?.hp>0&&(g.boss.awake||g.mode==='boss');
+    const focus=duel?clamp((g.boss.x+p.x)*.5,p.x-span*.34,p.x+span*.34):p.x;
+    const target=clamp(focus-span*(trail?.325:.5),0,rightEdge);
     cam+=clamp((target-cam)*(1-Math.exp(-8.8*dt)),-dt*830,dt*830);
-    if(p.x-cam>W*.85||p.x-cam<W*.15)cam=target;
+    if(p.x-cam>span*.92||p.x-cam<span*.08)cam=target;
     cam=clamp(cam,0,rightEdge);
-    const left=g.len<W?(g.len-W)/2:cam;
-    const visible=(x,m=94)=>x>left-m&&x<left+W+m;
+    const left=g.len<span?(g.len-span)/2:cam;
+    const visible=(x,m=94)=>x>left-m&&x<left+span+m;
     Water.draw(c,g.stage===1?images.depth:images.realms,W,H,g.stage,cam,g.len,t);
     // Keep the action just above the touch targets. Ease the framing up on high jumps.
     const lift=clamp(19+B*.53+(u-1)*52,16,42);
     const aim=clamp((p.y-125)/91)*lift;
     tilt+=(aim-tilt)*(1-Math.exp(-dt*8));
-    c.save();c.translate(-left+(random()-.5)*shake,(random()-.5)*shake-tilt);
-    for(const a of g.pads)if(a.x+a.w>=left-40&&a.x<left+W+40)c.drawImage(a.art,a.x-40,a.y-80);
+    const fireX=W-R-92*u*max(.88,min(1,W/910));
+    nearPad=abs((p.x-left)*zoom-fireX)<76||g.mobs.some(e=>abs((e.x-left)*zoom-fireX)<(e.kind==='boss'?132:79));
+    c.save();c.translate(0,335*(1-zoom));c.scale(zoom,zoom);
+    c.translate(-left+(random()-.5)*shake,(random()-.5)*shake-tilt);
+    for(const a of g.pads)if(a.x+a.w>=left-40&&a.x<left+span+40)c.drawImage(a.art,a.x-40,a.y-80);
     if(g.beacon&&visible(g.beacon.x)){
       c.save();c.translate(g.beacon.x,g.beacon.y);Reef.beacon(c,t,g.beacon.lit);c.restore();
     }
@@ -244,7 +253,7 @@ window.Frame = (c,images)=>{
     }
     if(flash>0){c.globalAlpha=flash;rect(0,0,W,H,'#b1fffd');c.globalAlpha=1}
   }
-  let buttons,ui;
+  let buttons,ui,nearPad=false;
   function box(id,label,x,y,w,h){
     buttons.push({id,label,x:x-w/2,y:y-h/2,w,h});
   }
@@ -258,7 +267,7 @@ window.Frame = (c,images)=>{
     box(id,label,x,y,r*2+9,r*2+9);
     c.save();c.translate(x,y);
     if(down){glow(0,0,r*1.62,col,.62);c.scale(.94,.94)}
-    c.globalAlpha=fade?.52:1;
+    c.globalAlpha=(fade?.52:1)*(nearPad&&id==='cannon'&&!down?.53:1);
     circ(0,0,r,'#051a37a9',col,2.1);
     circ(0,0,r-5,grad(0,-r,0,r,col+(down?'ba':'51'),col+'0a',col+(down?'c0':'39')),col+'70',1.1);
     c.beginPath();c.arc(0,0,r-2.6,-2.57,-.93);c.strokeStyle=white;c.lineWidth=1.8;c.stroke();
@@ -285,7 +294,7 @@ window.Frame = (c,images)=>{
       const charge=clamp(p.ammo-i);
       if(charge>0)roundRect(x+1,y+1,26*charge,6,2,charge===1?'#ffdc76':'#ec8b39');
     }
-    const boss=g.boss?.hp>0&&g.boss.awake;
+    const boss=g.boss?.hp>0&&(g.boss.awake||g.mode==='boss');
     const cx=W*.5;
     if(boss){
       txt('深 渊 蟹 王',cx,ty-6,18,white,800,'center',true);
@@ -310,7 +319,7 @@ window.Frame = (c,images)=>{
     }
     let m=showFor>0?banner:'';
     if(!m&&g.stage===1&&story&&!g.beacon.lit){
-      if(g.time<3.9&&p.x<680)m='向右前进  ·  长按剑连斩，长按炮连射';
+      if(g.time<3.9&&p.x<680)m='向右前进  ·  按住「斩」连击，「炮」连射';
       else if(p.x>706&&p.x<1025)m='跳过断桥  ·  空中再按一次跳';
       else if(p.x>1370&&p.x<1840)m='挥剑弹开光弹  ·  命中可恢复炮能';
     }

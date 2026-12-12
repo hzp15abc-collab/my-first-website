@@ -9,7 +9,7 @@
   function store(){try{localStorage.setItem(key,JSON.stringify(save))}catch{}}
   if(save.mute)Snd.mute(true);
   let state='title',back='title',g=null,layout,buttons=[],lastNav='',last=0,time=0,acc=0,delay=0,down='',started=false;
-  let startOptions,anchor,priorOrientation=null;
+  let startOptions,anchor,priorOrientation=null,quality=1,slow=0,fast=0;
   const pointers=new Map(),keyboard=new Set(),held={};
   const controls=['left','right','jump','sword','dash','cannon'];
   const code={ArrowLeft:'left',ArrowRight:'right',KeyA:'left',KeyD:'right',Space:'jump',KeyW:'jump',ArrowUp:'jump',KeyK:'jump',KeyL:'dash',ShiftLeft:'dash',KeyJ:'sword',KeyI:'cannon',KeyU:'cannon'};
@@ -27,7 +27,7 @@
     if(rot)[l,r,t,b]=[t,b,r,l];
     const S=portrait?Math.min(w/444,h/730):Math.min(h/500,w/770);
     const W=w/S,H=portrait?h/S:500,off=portrait?0:(h-H*S)/2;
-    const dpr=Math.min(window.devicePixelRatio||1.5,2.35,Math.sqrt(2250000/(w*h)));
+    const dpr=Math.min(window.devicePixelRatio||1.5,2.35,Math.sqrt(1950000/(w*h)))*(state==='game'?quality:1);
     if(canvas.width!==Math.round(width*dpr)||canvas.height!==Math.round(height*dpr)){
       canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
     }
@@ -201,9 +201,17 @@
     navSync()
   }
   function tick(now){
-    const elapsed=last?Math.min(.08,Math.max(0,(now-last)/1000)):0;
+    const elapsed=last?Math.min(.12,Math.max(0,(now-last)/1000)):0;
     // Render the title at half rate. World movement always uses a 120 Hz physics clock.
     if(state!=='game'&&state!=='ending'&&last&&elapsed<.031){requestAnimationFrame(tick);return}
+    // Sustained frame pressure can lower the backing resolution, never the logical
+    // layout, hit targets or game speed. Ignore one-off spikes and recover slowly.
+    if(state==='game'&&last&&elapsed>0){
+      slow=elapsed>.026?slow+1:Math.max(0,slow-1);
+      fast=elapsed<.019?fast+1:0;
+      if(slow>20&&quality>.65){quality=Math.max(.65,quality-.175);slow=fast=0;resize()}
+      else if(fast>240&&quality<1){quality=Math.min(1,quality+.175);fast=slow=0;resize()}
+    }
     last=now;time+=elapsed;
     if(state==='game'){
       acc+=elapsed;
