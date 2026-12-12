@@ -1,0 +1,11 @@
+{
+  "name":"tideblade-3d",
+  "type":"module",
+  "private":true,
+  "scripts":{
+    "test":"node checks.mjs && node check-camera.mjs && node check-views.mjs && node check-boss.mjs",
+    "test:touch":"node check-touch.mjs",
+    "test:balance":"node checks.mjs batch 40 && node checks.mjs camera 8"
+  },
+  "devDependencies":{"@napi-rs/canvas":"0.1.100"}
+}
