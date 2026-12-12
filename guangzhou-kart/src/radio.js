@@ -9,6 +9,14 @@ export function createRadio(prefs,audio,save,onClose){
  let index=-1,url='',station=prefs.soundtrack,playing=false,mixed=false,stopped=false;
  let failures=0,nextTry=0;
  $('appleLink').href='https://'+playlist;
+ // Keep the whole embedded player's viewport, including its transport
+ // controls, in view. Never replace the frame when turning the phone.
+ function fitPlayer(){
+  const height=holder.clientHeight;
+  if(height&&holder.firstElementChild)holder.style.setProperty('--player-scale',Math.min(1,height/458));
+ }
+ if(window.ResizeObserver)new ResizeObserver(fitPlayer).observe(holder);
+ else window.addEventListener('resize',fitPlayer);
  const title=f=>f.name.replace(/\.[^.]+$/,'');
  function embed(){
   if(holder.childElementCount)return;
@@ -17,7 +25,7 @@ export function createRadio(prefs,audio,save,onClose){
   player.allow='autoplay *; encrypted-media *; fullscreen *; clipboard-write';
   player.setAttribute('sandbox','allow-forms allow-popups allow-same-origin allow-scripts allow-top-navigation-by-user-activation allow-popups-to-escape-sandbox allow-storage-access-by-user-activation');
   player.src='https://embed.'+playlist+'?theme=dark';
-  holder.appendChild(player);
+  holder.appendChild(player);fitPlayer();
  }
  function display(){
   const on=prefs.music&&!stopped;
@@ -25,6 +33,7 @@ export function createRadio(prefs,audio,save,onClose){
   $('original').hidden=station>=2;
   $('broadcast').hidden=station!==2;
   $('localRadio').hidden=station!==3;
+  if(station===2)fitPlayer();
   $('radio').querySelector('b').textContent=station===2?'LMF':station===3?'本机':'电台';
   $('stationName').textContent=station===0?'鬼马追车':'街头节拍';
   $('stationDesc').textContent=station===0?'锣鼓、弹拨、滑音，老港喜剧里的追车戏。':'低音、鼓点和吉他，五站轮换的原创伴奏。';

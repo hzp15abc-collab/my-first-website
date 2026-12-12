@@ -63,6 +63,17 @@ async function run(engine,file){
       URL.revokeObjectURL=function(u){window.queueUrls.delete(u);return drop.call(this,u)};
     });
     const tap=sel=>p.locator(sel).tap();
+    const inspectFrame=async()=>{
+      await p.waitForFunction(()=>{
+        const frame=document.querySelector('#appleFrame iframe');
+        if(!frame)return false;
+        const outer=frame.parentNode.getBoundingClientRect(), inner=frame.getBoundingClientRect();
+        // Reserve enough layout height for all playlist controls, then
+        // scale its displayed rectangle into the actual mobile viewport.
+        return frame.clientHeight>=450 && Math.abs(outer.bottom-inner.bottom)<1.2 &&
+          Math.abs(outer.right-inner.right)<1.2 && inner.height>325;
+      },null,{timeout:6000})
+    };
     const shot=tag=>shots?p.screenshot({path:join(shots,engine+'-radio-'+tag+'.png')}):undefined;
     const press=async n=>{
       const loc='#stations [data-station="'+n+'"]';
@@ -109,7 +120,7 @@ async function run(engine,file){
     await p.frameLocator('#appleFrame iframe').locator('button').waitFor();
     assert.equal(embeds,1);
     assert.equal(new URL(await p.locator('#appleLink').getAttribute('href')).pathname,playlist);
-    await shot('lmf');
+    await inspectFrame();await shot('lmf');
     await tap('#minRadio');await p.setViewportSize({width:852,height:393});
     await p.waitForFunction(()=>document.getElementById('app').classList.contains('land'));
     await tap('#start');
@@ -121,7 +132,7 @@ async function run(engine,file){
     await tap('#mute');assert.equal(await p.locator('#appleFrame iframe').count(),0);
     await tap('#mute');await tap('#pause');await tap('#pauseRadio');
     await press(2);await p.frameLocator('#appleFrame iframe').locator('button').waitFor();
-    await shot('wide');await tap('#leaveLMF');
+    await inspectFrame();await shot('wide');await tap('#leaveLMF');
     assert.equal(await p.locator('#appleFrame iframe').count(),0);
     await press(3);await tap('#radioClose');await tap('#resume');
     await playState(true);await tap('#mute');await playState(false);await tap('#mute');await playState(true);

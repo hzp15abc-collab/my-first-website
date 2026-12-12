@@ -233,7 +233,9 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:1px}button:acti
 .tune a,.tune button,#clearSongs{font-size:12px;color:var(--ice);padding:7px 0;text-decoration:none}
 .tune b{font-size:16px}
 #appleFrame{margin-top:10px;border-radius:10px;overflow:hidden;background:#161422;min-height:20px}
-#appleFrame iframe{width:100%;height:clamp(200px,calc(var(--vh)*49),396px);display:block;border:none;border-radius:10px;touch-action:auto}
+/* A playlist needs room for its own controls even when Safari shrinks the viewport. */
+#appleFrame:not(:empty){height:clamp(358px,calc(var(--vh)*49),458px);position:relative}
+#appleFrame iframe{position:absolute;inset:0 auto auto 0;display:block;width:calc(100% / var(--player-scale,1));height:458px;transform:scale(var(--player-scale,1));transform-origin:0 0;border:none;border-radius:10px;touch-action:auto}
 #appleFrame:empty:before{content:'播放器已关闭，点「重新加载」继续。';padding:1em;display:block;color:#ccc}
 #recordArt{position:relative;display:flex;align-items:center;gap:1em;margin-top:12px;padding:1.4em 1em;border-radius:12px;background:linear-gradient(120deg,#c24726,#7e2632 45%,#431b34)}
 #radioPanel[data-station='1'] #recordArt{background:linear-gradient(120deg,#416881,#323680,#251c45)}
@@ -265,7 +267,7 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:1px}button:acti
  #radioFoot button{font-size:12px;padding:0 .6em;min-height:38px}
  #broadcast,#localRadio,#original{grid-column:2;grid-row:1/4}
  #broadcast .tune{margin-top:4px}#broadcast p{font-size:11px}
- #appleFrame iframe{height:clamp(152px,calc(var(--vh)*.89*100 - 123px),310px)}
+
 }
 #draft{position:absolute;left:var(--x);top:calc(var(--y) + 6.9em);font-weight:850;display:flex;align-items:center;gap:.64em;padding:.42em .8em;border-radius:.72em;background:#0a2038d9;color:#97f9ff}
 #draft i{width:4.1em;border-radius:4px;height:.48em;background:linear-gradient(90deg,#77fafe var(--progress),#f0ffff40 var(--progress))}
@@ -298,10 +300,10 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:1px}button:acti
  #radioSheet .modalTop{background:none;position:sticky;top:0;align-self:start}
  #radioSheet #stations{position:sticky;top:60px}
  #radioSheet #radioFoot{position:sticky;top:140px}
- #appleFrame iframe{height:354px}
+
 }
 @media(max-width:350px){#radioSheet{padding-inline:10px}.tune a{font-size:11px}#stationTitle{font-size:1.2em}}
-#appleFrame iframe{min-height:348px}
+
 #radioSheet .tune{gap:.6em}
 @media(max-height:490px) and (orientation:landscape){
  #radioPanel[data-station='2'] #radioSheet{grid-template-rows:auto auto auto auto auto 1fr;padding-block:5px;max-height:calc(98*var(--vh) - var(--t) - var(--b))}
@@ -317,5 +319,5 @@ button:focus-visible{outline:3px solid var(--ice);outline-offset:1px}button:acti
  #broadcast .tune{margin:0}
  #broadcast .tune a,#broadcast .tune button{font-size:11px;min-height:31px;padding:3px 0}
  #appleFrame{grid-column:2;grid-row:1/7;margin:0;align-self:start}
- #appleFrame iframe{height:calc(98*var(--vh) - var(--t) - var(--b) - 14px);min-height:328px}
+ #appleFrame:not(:empty){height:clamp(343px,calc(98*var(--vh) - var(--t) - var(--b) - 14px),458px)}
 }
