@@ -60,8 +60,10 @@ function particles(parent){
   quad(x+dx*.48,y+dy*.48,z+dz*.48,x+dx,y+dy,z+dz,u*.66,v*.66,u*tip,v*tip,c,a*.83,a*.14,0);
   quad(x,y,z,x+dx*.48,y+dy*.48,z+dz*.48,u,v,u*.66,v*.66,c,a,a*.83,0)
  }
+ let planeX=1,planeZ=0;
+ function orient(theta){planeX=cos(theta);planeZ=sin(theta)}
  function glow(x,y,z,r,c,a,h=r){
-  quad(x-r,y,z,x+r,y,z,0,h,0,h,c,a,a,1)
+  quad(x-r*planeX,y,z-r*planeZ,x+r*planeX,y,z+r*planeZ,0,h,0,h,c,a,a,1)
  }
  function arc(x,y,z,rx,ry,rz,start,span,width,c,a,tilt=0,steps=22){
   let u=x+rx*cos(start),v=y+ry*sin(start)+tilt*(u-x),w=z+rz*sin(start),px=0,py=0,power=0;
@@ -84,7 +86,7 @@ function particles(parent){
   }
   n=0
  }
- return {beam,glow,arc,ring,end}
+ return {beam,glow,arc,ring,end,orient}
 }
 function props(parent){
  const o=new T.Object3D(), col=new T.Color(), mesh=new T.InstancedMesh(
@@ -140,7 +142,7 @@ function props(parent){
 
 export function makeFX(){
  const root=new T.Group();root.name='击打与招式';
- const {beam,glow,arc,ring,end}=particles(root), models=props(root),{egg,ball,beast}=models;
+ const {beam,glow,arc,ring,end,orient}=particles(root), models=props(root),{egg,ball,beast}=models;
  const labels=new Map(), bursts=[];
  function word(s,x,y,z,c,r){
   if(!labels.has(s)){
@@ -192,7 +194,7 @@ export function makeFX(){
   }
  }
  function projectile(p,t){
-  const x=X(p.x),y=Y(p.y),z=.09,d=p.facing,id=p.characterId,s=p.size/100,c=palette[id]||sun;
+  const x=X(p.x),y=Y(p.y),z=(p.depth||0)+.09,d=p.facing,id=p.characterId,s=p.size/100,c=palette[id]||sun;
   const f=p.finisher?1.3:1;
   glow(x,y,z-.21,s*2.4,c,.91);
   for(let j=0;j<7;j++){
@@ -383,9 +385,13 @@ export function makeFX(){
   }
  }
  let lastTime=0;
+ function parentAngle(dir){return root.rotation.y+Math.atan2(dir[2],dir[0])}
  function update(t,engine,camera){
   const dt=t-lastTime;lastTime=t;
   if(dt<0||dt>1)bursts.length=0;
+  // Face the sprite core toward the chase camera without rotating trajectories.
+  const dir=camera?.matrixWorld?.elements;
+  orient(engine.arena&&dir?parentAngle(dir):0);
   models.reset();
   for(const pool of labels.values()){pool.count=0;for(const obj of pool.sprites)obj.visible=false}
   for(const f of engine.fighters||[])fighter(f,t,engine);

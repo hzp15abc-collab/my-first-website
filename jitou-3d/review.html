@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1120">
+<title>鸡头霸王 3D ｜ 第二版优化流程与实测</title>
+<style>
+:root{color-scheme:dark;--ink:#f9f6ed;--dim:#acbbcf;--blue:#69dcff;--gold:#ffd278;--line:#303b51;--panel:#121e33}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:65px;background:#0b1120}body{margin:0;color:var(--ink);font:16px/1.72 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+body,button{font-synthesis:weight}button,a{touch-action:manipulation;color:inherit;font:inherit;cursor:pointer}a{text-decoration:none}a:focus-visible,button:focus-visible{outline:3px solid var(--blue)}p{margin:.65em 0;color:var(--dim)}strong{color:white}small{font-size:12px;color:var(--dim)}button{background:none;border:0;border-radius:5px}
+.wrap{max-width:1040px;padding-inline:max(5%,env(safe-area-inset-left)) max(5%,env(safe-area-inset-right));margin:auto}
+header{display:flex;justify-content:space-between;gap:1em;align-items:center;padding:calc(18px + env(safe-area-inset-top)) 0 18px;border-bottom:1px solid var(--line)}
+.brand{font-size:20px;font-weight:1000;letter-spacing:-.03em;transform:skew(-9deg);color:var(--gold);text-shadow:1px 2px #8f3228}
+.overline{letter-spacing:.16em;font:800 12px/1.4 system-ui;color:var(--gold)}.hero{padding:clamp(32px,6vw,68px) 0 28px}h1,h2,h3{line-height:1.22;margin:0;letter-spacing:-.035em}h1{font-weight:900;font-size:clamp(33px,6.6vw,66px);margin:.35em 0 .2em}h1 em{font-style:normal;color:var(--gold)}
+.hero>p{max-width:48em;margin-bottom:1.3em}
+.banner{position:relative;overflow:hidden;border-radius:12px;box-shadow:0 14px 40px #04071066}
+img{display:block;width:100%}.row{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.action{font-weight:800;text-align:center;display:inline-flex;align-items:center;justify-content:center;min-height:46px;border-radius:7px;background:#203049;padding:8px 16px;color:#f1f6ff}
+.primary{background:linear-gradient(120deg,#ffe098,#ffb13c);color:#251100;box-shadow:inset 0 -3px #bd5519}.hero .row{margin:15px 0}.row .action{flex:1;white-space:nowrap}
+nav{background:#0b1120f7;position:sticky;z-index:4;top:0;padding-block:6px;border-block:1px solid var(--line);display:flex;justify-content:space-between}
+nav a{font-size:14px;line-height:40px;color:var(--dim);font-weight:720}nav a[aria-current],nav a:hover{color:var(--gold);box-shadow:0 2px var(--gold)}
+section{padding:clamp(36px,6vw,58px) 0;border-bottom:1px solid var(--line)}h2{font-size:clamp(25px,4vw,40px);margin:10px 0 16px}h3{font-size:18px;margin:20px 0 10px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #394861;border-radius:9px;overflow:hidden;margin:1.3rem 0 1rem;counter-reset:step}
+.flow a{min-width:0;padding:1em;counter-increment:step;display:grid;gap:.25em;background:linear-gradient(130deg,#1b2a46,#111b2d);border-right:1px solid var(--line)}
+.flow a::before{content:"0" counter(step);color:var(--blue);font-size:14px;font-weight:900;letter-spacing:.12em}.flow a:last-child::before{color:var(--gold)}.flow small{font-size:13px}
+details{border-top:1px solid var(--line);padding:.9em 0}summary{cursor:pointer;color:var(--ink);font-size:16px;font-weight:720}details p{margin:6px 0 0;font-size:15px}summary::marker{color:var(--gold)}
+.call{border-left:3px solid var(--blue);padding:.25em 0 .25em 1em;margin:1.15em 0;color:#dcecf8;font-size:15px}.warn{border-color:var(--gold)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,36%);gap:7%;align-items:center}.phone{max-width:324px;margin:auto}.phone img{border-radius:12px;border:1px solid #425069;aspect-ratio:393/708;background:#121e33}.switch{display:flex;gap:4px;padding:4px;background:#1c2a41;border-radius:8px;margin:.8em 0}
+.switch button{flex:1;padding:9px 4px;font-size:14px;color:#bccce6;font-weight:700}.switch button[aria-pressed=true]{background:#36516c;color:white;box-shadow:inset 0 -2px var(--blue)}
+.metric{font-size:42px;line-height:1.2;font-weight:850;letter-spacing:-.05em;margin:22px 0 4px}.metric i{font-style:normal;color:#ff937e}.metric b{color:var(--blue)}
+#cast{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:1.4em 0 1em}#cast a{display:block;background:url(evidence/portraits.jpg) no-repeat;background-size:400% 200%;aspect-ratio:24/25;border-radius:7px;position:relative;overflow:hidden;outline-offset:0}#cast a:hover{outline:2px solid var(--blue)}
+#cast b{position:absolute;bottom:0;width:100%;font-size:clamp(12px,2.4vw,17px);text-align:center;padding:.85em 0 .18em;background:linear-gradient(transparent,#071021e8)}.sub{color:var(--blue);font-size:14px;font-weight:700}
+#scene img{aspect-ratio:1000/520;border-radius:9px}.checks{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:1.4em 0}.checks div{padding:15px;background:var(--panel);border-radius:8px;color:var(--dim);font-size:14px}.checks b{font-size:25px;color:var(--blue);display:block;line-height:1.35;margin-bottom:5px}.checks span{font-size:13px;color:white;font-weight:500;margin-left:5px}
+footer{padding:2em 0 calc(2em + env(safe-area-inset-bottom));color:var(--dim);font-size:14px}.note{font-size:13px}footer a{color:var(--blue);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:680px){body{font-size:15px}.flow{grid-template-columns:1fr 1fr}.flow a{padding:12px;border-bottom:1px solid var(--line)}.flow a:nth-child(2n){border-right:0}.split{display:block}.phone{margin-top:22px;max-width:min(76vw,300px)}header .overline{font-size:10px}.hero .action{padding:9px 10px}.switch button{font-size:13px}nav a{font-size:13px}.checks div{padding:12px}.checks b{font-size:23px}.checks span{display:block;margin-left:0}.checks{gap:7px}#cast{gap:4px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head>
+<body><div class="wrap">
+<header><a href="./?v=2" class="brand">鸡头霸王 3D</a><span class="overline">广州老友版　/　VOL. 02</span></header>
+<main>
+<div class="hero">
+<div class="overline">开发记录　·　第二版</div>
+<h1>看清每张脸，<br>再去<em>大排档过招。</em></h1>
+<p>先把第一次打开的画面放回手机屏幕里。再把八位老友从头到脚做成立体角色，让镜头跟到身后，能看见对面的店铺，也能绕着餐桌走。</p>
+<div class="banner"><img src="evidence/rain.jpg" alt="雨夜街战中，灵魂背对镜头发出灵魂波，鸡霸在街对面"></div>
+<div class="row"><a class="action primary" href="./?mode=street&amp;v=2">玩第三人称街战 ›</a><a href="./?v=2" class="action">玩经典横版</a></div>
+<small>本页展示实际游戏渲染。进入后选人，点「开始对战」。</small>
+</div>
+<nav><a href="#flow">流程</a><a href="#screen">首屏</a><a href="#actors">人物</a><a href="#scene">街战</a><a href="#test">验收</a></nav>
+<section id="flow"><div class="overline">制作统筹　/　分工与返工</div><h2>每个问题都配一个验收办法</h2>
+<div class="flow"><a href="#screen"><strong>复现裁切</strong><small>移动端与测试</small></a><a href="#actors"><strong>检查八人</strong><small>造型、服装、动作</small></a><a href="#scene"><strong>搭街开战</strong><small>场景、镜头、战斗</small></a><a href="#test"><strong>独立复测</strong><small>两种模式一起过</small></a></div>
+<p>制作负责人先列出要保留的玩法和要解决的体验问题。造型、衣服、步法、街场、相机和浏览器测试分六路并行，接到同一款游戏后再交叉检查。</p>
+<div class="call">发现问题就记录具体操作和画面，退回对应小组处理。修完先重跑出错的那一步，再测另一种模式，避免修一处坏一处。</div>
+<details><summary>这轮实际退回过哪些问题？</summary><p>WebKit 下衣领出现黑点，改了材质采样。回合和距离挤在一起，距离移到左上。轻点侧闪松手会变成后退，现在会记住起步方向。超杀开场有一帧距离滞后，已在前奏同步位置。</p></details>
+<details><summary>什么情况需要暂停发布？</summary><p>选人或开战按钮出界、头部仍使用照片贴面、能从桌子中间走过、横版伤害判定改变，任何一项出现都要重新处理。提交限于 3D 目录，保留原版和上一版提交。</p></details>
+</section>
+<section id="screen"><div class="split"><div>
+<div class="overline">01　/　iPhone Safari</div><h2>一打开，就能选人和开战</h2>
+<p>对照测试模拟浏览器一开始已放大约 1.67 倍。两次使用相同的手机窗口，页面载入前不做任何手势。</p>
+<div class="metric"><i>18</i> → <b>0</b></div><small>部分或全部出界的控件数　·　Chromium 模拟</small>
+<h3>页面跟着实际可见区域排版</h3>
+<p>刚进入、地址栏收起、转屏和切回游戏时重新量宽高与偏移。把旋转战斗画面的逻辑放在里面，再逐个检测按钮中心能否点中。</p>
+<div class="call warn">已复现相同的裁切表现。原手机为什么首次放大，还没有真机证据。</div></div>
+<div class="phone"><div class="switch" id="versions"><button aria-pressed="false">旧版首屏</button><button aria-pressed="true">新版首屏</button></div><img id="compare" src="evidence/after.png" alt="新版可见完整选人和开战按钮"></div></div>
+</section>
+<section id="actors">
+<div class="overline">02　/　角色造型</div><h2>八位老友，转过去也有后脑</h2>
+<p>从原有肖像提取脸型、眉眼、发际线和眼镜特征，分别塑造头颅、眼睑、鼻翼、嘴唇、耳廓和发束。衣领、肩颈、拳头和鞋子也跟着重新调整。</p>
+<div class="sub">点任一角色进入 3D 看台，左右拖动就能看侧面和背面。</div>
+<div id="cast"></div>
+<p class="note">上图来自游戏模型。选人小卡和血条头像保留原画。缺少参考的侧面与后脑按造型补全，属于风格化还原。</p>
+<details><summary>怎么判断人物更精致了？</summary><p>先看近景，检查鼻梁和眼镜有没有穿在一起，转到背后看发束和衣领。再拉回实战距离，看走动、倒退、挥拳和蹲下时，支撑脚是否打滑，关节和腰线有没有裂缝。人物相似度由熟悉原型的人判断，不给虚假的百分比分数。</p></details>
+</section>
+<section id="scene">
+<div class="overline">03　/　镜头与战斗</div><h2>绕过餐桌，从身后跟到街口</h2>
+<div class="switch" id="scenes"><button aria-pressed="true">蒲天光</button><button aria-pressed="false">宝悦坊</button><button aria-pressed="false">永利饭店</button><button aria-pressed="false">经典横版</button></div>
+<img id="stage" src="evidence/rain.jpg" alt="蒲天光雨夜第三人称街战">
+<h3 id="place">蒲天光 · 雨夜</h3><p id="caption">霓虹映在湿地上。两侧的圆桌和塑料凳会挡路，电脑也得绕过它们。</p>
+<a class="action primary" id="launch" href="./?mode=street&amp;stage=0&amp;v=2">到这里开战 ›</a>
+<div class="call">街战用左侧摇杆前进、后退和侧移。跳、蹲独立成键。拖动画面环视，松手自动回正。想停在某个角度，可先点「自由视角」，再点「回正」重新跟住对手。</div>
+<details><summary>如何保留招式和音乐？</summary><p>两种模式共用原来的招式时序、伤害、格挡、血量与胜负规则。街战按两人的实际间距计算，飞行招式发出后沿原方向前进，可以横移避开。声音继续读取原版曲库，支持切歌和调音量。</p></details>
+</section>
+<section id="test">
+<div class="overline">04　/　独立复测</div><h2>这次实际测到了哪一步</h2>
+<div class="checks">
+<div><b>256<span>场横版完整比赛</span></b>固定输入下对照旧引擎，战斗记录摘要一致。</div>
+<div><b>768 × 2<span>组开局</span></b>每种模式覆盖八人互选、三场地、四档难度。每种抽取 24 组做实际绘制。</div>
+<div><b>96<span>条绕路路线</span></b>三处街场，十二组障碍物，每组从八个方向接近。</div>
+<div><b>8 / 8<span>人超杀</span></b>逐人检查街战超杀命中，同时验证侧闪和跨回合重置。</div>
+</div>
+<p>WebKit 和 Chromium 都检查了载入、恢复、横竖屏、点选、行动、镜头回正以及切回横版。每种模式另外各走通一场完整比赛、结算和再战。</p>
+<div class="call warn"><strong>仍需真机确认</strong><br>iPhone Safari 在原有设置下的首次打开、长时间帧率和发热尚未实测。浏览器模拟不能替代这部分结果。</div>
+<details><summary>下一轮真机复测要记录什么？</summary><p>在相同 Safari 设置下首次进入，确认双方、八张卡和「开始对战」同屏。依次转屏、切回后台再恢复，检查轻点有没有偏移。连续两局街战后换回横版，记录出现卡顿时的机型、屏幕方向、场地和操作。</p></details>
+</section>
+</main>
+<footer><div class="row"><a class="action primary" style="color:#261506;text-decoration:none" href="./?mode=street&amp;v=2">开一局街战 ›</a></div><p><a href="https://github.com/hzp15abc-collab/my-first-website/blob/main/jitou-3d/OPTIMIZATION.md">查看完整开发记录</a>　·　<a href="../kof95-guangzhou/">打开最初的 2D 版</a></p></footer>
+</div>
+<script>
+const by=id=>document.getElementById(id);
+function group(id,fn){
+ const buttons=[...by(id).children];
+ buttons.forEach((b,i)=>b.onclick=()=>{buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn===b)));fn(i)})
+}
+group('versions',i=>{by('compare').src='evidence/'+(i?'after':'before')+'.png';by('compare').alt=i?'新版完整首屏':'旧版右侧和底部被裁切'});
+const cast=[['南沙','nansha'],['两罐','liangguan'],['灵魂','linghun'],['鸡霸','jiba'],['炒螺明','chaoluoming'],['坤','kun'],['暴龙哥','baolong'],['猫神','maoshen']];
+cast.forEach(([name,id],i)=>{
+ const a=document.createElement('a');a.href='./?inspect='+id+'&v=2';
+ a.setAttribute('aria-label','近看'+name);a.style.backgroundPosition=(i%4)*100/3+'% '+Math.floor(i/4)*100+'%';
+ const b=document.createElement('b');b.textContent=name;a.append(b);by('cast').append(a)
+});
+const scenes=[['rain','蒲天光 · 雨夜','霓虹映在湿地上。两侧的圆桌和塑料凳会挡路，电脑也得绕过它们。'],['sun','宝悦坊 · 晴昼','白天更容易看清路面边界。利用花槽和餐桌拉开距离，横移到另一侧再接近。'],['night','永利饭店 · 夜宴','沿着餐桌绕行，转动视角观察街道另一侧。靠近对手时，镜头会向侧面让出空间。'],['classic','经典横版','保留横向移动、上下跳蹲与原有招式。连续打完街战后可以直接切回横版。']];
+group('scenes',i=>{const [img,name,desc]=scenes[i];by('stage').src='evidence/'+img+'.jpg';by('stage').alt=name;by('place').textContent=name;by('caption').textContent=desc;by('launch').href=i===3?'./?v=2':'./?mode=street&stage='+i+'&v=2'});
+const links=[...document.querySelectorAll('nav a')];
+function current(){const idx=links.reduce((last,item,i)=>document.querySelector(item.hash).getBoundingClientRect().top<=120?i:last,0);links.forEach((item,i)=>i===idx?item.setAttribute('aria-current','location'):item.removeAttribute('aria-current'))}
+window.addEventListener('scroll',current,{passive:true});current()
+</script></body></html>

@@ -43,14 +43,15 @@ export function makeBody(id) {
     trunk.position.copy(hip);
     trunk.rotation.set(0,yaw,-lean,'ZYX');
     pelvis.position.copy(hip);
-    pelvis.rotation.set(0,.9+(yaw-.67)*.4,-lean*.35,'ZYX');
+    pelvis.rotation.set(0,.77+(yaw-.67)*.70,-lean*.68,'ZYX');
     headMount.position.set(.016,.863,.022).applyQuaternion(trunk.quaternion).add(hip);
-    headMount.rotation.set(q.headPitch||0,(q.headYaw??.72)*.79,-(q.headTilt??lean*.42),'ZYX');
+    if(q.lookYaw!=null)headMount.rotation.set(q.headPitch||0,q.lookYaw,-(q.headTilt??lean*.42),'YXZ');
+    else headMount.rotation.set(q.headPitch||0,(q.headYaw??.72)*.79,-(q.headTilt??lean*.42),'ZYX');
     for(const l of links){
       const s=l.side,f=s===1?'front':'back';
       const ankle=read(q[f+'Foot'],[s*.38,.10,-s*.14]);
       const footYaw=q[f+'FootYaw']??(s===1?1.48:.75);
-      const socket=v(s*.112*width,-.036,0).applyQuaternion(pelvis.quaternion).add(hip);
+      const socket=v(s*.107*width,-.052,0).applyQuaternion(pelvis.quaternion).add(hip);
       const knee=v(.7+Math.sin(footYaw)*.25,.04,.38*Math.cos(footYaw)-s*.52);
       if(Math.abs(lean)>1.0)knee.applyAxisAngle(zAxis,-lean*.64);
       limb(socket,ankle,knee,.489,.489,l.thigh,l.calf);

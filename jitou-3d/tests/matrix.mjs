@@ -29,7 +29,7 @@ try {
   });
   await p.goto(process.env.FILE||'https://game.test/jitou-3d/');
   await p.waitForFunction(()=>window.duel && document.querySelector('#loading').hidden,undefined,{polling:50});
-  const result=await p.evaluate(()=>{
+  const result=await p.evaluate(street=>{
     const api=window.duel, k=api.engine, $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
     const buttons=all('#players button'), levels=all('#levels button');
     const ids=buttons.map(el=>el.dataset.id), diff=['easy','normal','hard','expert'];
@@ -39,6 +39,7 @@ try {
     const clickText=text=>all('#dialog button').find(b=>b.textContent===text).click();
     const ready=()=>check($('#loading').hidden,'game error: '+$('#loadingtext').textContent);
     check(ids.length===8&&new Set(ids).size===8&&levels.length===4,'missing selectors');
+    $(street?'#streetmode':'#classic').click();
     $('#go').click(); ready();
     const w=api.world(), renderer=w.renderer, real=renderer.render.bind(renderer), gl=renderer.getContext();
     let raster=false, renders=0, transforms=0, sampled=0, meshCount=0, matches=0, setupChecks=0;
@@ -75,6 +76,7 @@ try {
             $('#go').click();ready();
             const state=api.state(),[player,cpu]=k.fighters;
             check(state.mode==='fight'&&!state.paused&&state.stage===stage&&state.diff===d&&k.difficulty===diff[d],'startup mismatch');
+            check(street===!!k.arena&&state.street===street,'wrong mode');
             check(k.phase==='intro'&&player.id===ids[a]&&cpu.id===ids[c]&&k.timeLeft===60,'identity mismatch');
             check($('#health0 strong').textContent===player.character.name&&$('#health1 strong').textContent===cpu.character.name,'HUD mismatch');
             check(all('#skillrow button').length===k.getSkills(player.id).length,'skill buttons mismatch');
@@ -83,7 +85,7 @@ try {
             nextFrame(); // establish timestamp
             key('KeyL',true);nextFrame();key('KeyL',false);
             check(player.guarding,'guard input');
-            const code=['KeyJ','KeyK','KeyU','KeyW'][d];
+            const code=['KeyJ','KeyK','KeyU',street?'KeyE':'KeyW'][d];
             key(code,true);key(code,false);
             const hz=[30,60,120][(a+c+d)%3];
             const ticks=hz===120?2:1;
@@ -108,7 +110,7 @@ try {
     k.random=()=>((rng=(Math.imul(rng,1664525)+1013904223)>>>0)/4294967296);
     let steps=0;
     for(;steps<18000&&k.phase!=='result';steps++){
-      const r=steps%420, forward=k.fighters[0].facing===1?'right':'left';
+      const r=steps%420, forward=street?'forward':k.fighters[0].facing===1?'right':'left';
       k.update(1/60,r<90?{charge:true}:r<130?{[forward]:true,jump:r===90}:r<185?{punch:true}:
         r<230?{special:r===185}:r<330?{[forward]:true,kick:true}:r<370?{super:r===330}:{guard:true});
       if(steps%30===0)w.draw(k,.05);
@@ -123,8 +125,8 @@ try {
     $('#pause').click();clickText('返回选人');
     check(api.state().mode==='home','menu reset');
     gl.finish();
-    return {matches,matrixDraws,transforms,maxTriangles:meshCount,steps,score,rematch:'ok'};
-  });
+    return {street,matches,matrixDraws,transforms,maxTriangles:meshCount,steps,score,rematch:'ok'};
+  },process.env.STREET==="1");
   assert.equal(result.matches,768);
   assert.deepEqual(errors,[]);
   console.log(result);

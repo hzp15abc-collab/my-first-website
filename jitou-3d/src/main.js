@@ -1,4 +1,6 @@
-import './core.js';
+import {Duel} from './arena.js';
+import {obstacles} from './plaza.js';
+import {fitViewport,monitorViewport} from './viewport.js';
 import {studio} from './studio.js';
 // Game shell uses original embedded media only. Material loader never executes remote HTML.
 const $=s=>document.getElementById(s);
@@ -8,7 +10,10 @@ const roster=window.KofCharacters.roster;
 const selected=['linghun','jiba'],char=id=>roster.find(h=>h.id===id),pic=id=>window.KofAssets['portrait_'+id];
 let sound,world,active=0,stage=0,diff=0,mode='home',paused=false,low=matchMedia('(prefers-reduced-motion: reduce)').matches,gamepad=false;
 const app=$('app');
-const engine=new window.KofEngine(roster,{onEvent:onBattle});
+const options=new URLSearchParams(location.search);
+let street=options.get('mode')==='street';
+if(['0','1','2'].includes(options.get('stage')))stage=Number(options.get('stage'));
+const engine=new Duel(roster,{onEvent:onBattle});
 function fail(err){
   console.error(err);
   $('loading').hidden=false;
@@ -29,14 +34,32 @@ async function boot(){
   sound=new window.ArcadeSound();
   sound.setScene('title');
   document.addEventListener('pointerdown',()=>{if(sound.enabled&&!paused&&mode==='home')unlock()},{once:true,capture:true});
+  const inspect=options.get('inspect');
+  if(char(inspect))selected[0]=inspect;
   setupHome();setupPad();refresh();
   await Promise.all([document.fonts.ready,...selected.map(id=>{const i=new Image();i.src=pic(id);return i.decode().catch(()=>{})})]);
   $('loading').hidden=true;
+  if(char(inspect)){
+    view(inspect,true);close=true;$('closer').textContent='全身'
+  }
  }catch(e){fail(e)}
 }
 function unlock(){if(sound.ctx?.state!=='running'||sound._suspended)sound.init()}
 function selectSound(){unlock();sound.setScene('select',{fighters:selected});sound.play('select')}
 function setupHome(){
+  function choose(st){
+    street=st;app.dataset.battle=st?'street':'classic';
+    $('classic').setAttribute('aria-pressed',String(!st));
+    $('streetmode').setAttribute('aria-pressed',String(st));
+  }
+  choose(street);
+  $('classic').onclick=()=>{choose(false);selectSound()};
+  $('streetmode').onclick=()=>{choose(true);selectSound()};
+  $('lock').onclick=()=>{
+    const s=engine.arena;if(!s)return;
+    if(s.free||s.linger)s.lock();else s.free=true;
+    tip(s.free?'自由视角 · 拖动画面转向':'已锁定对手')
+  };
   roster.forEach(c=>{
     const p=button('',()=>{selected[active]=c.id;selectSound();refresh()},'pick');
     p.dataset.id=c.id;p.setAttribute('aria-label',c.name);p.style.backgroundImage='url('+pic(c.id)+')';
@@ -63,7 +86,7 @@ function setupHome(){
 function refresh(){
  ['left','right'].forEach((s,i)=>{
     const c=char(selected[i]);
-    const p=by(s,'img');if(p.dataset.id!==c.id){p.src=pic(c.id);p.dataset.id=c.id}
+    const p=by(s,'img');if(p.dataset.id!==c.id){p.src=getWorld().bust(c.id);p.dataset.id=c.id}
     by(s,'strong').textContent=c.short;by(s,'span').textContent=c.specialName+' · '+c.superName;
     $('tab'+i).classList.toggle('on',active===i);
  });
@@ -86,14 +109,17 @@ let autoRotate=true,rotated=false,angle=-.6,spin=false,close=false,viewId,viewer
 let accum=0,last=0,until=0,moveEnd=0,fxIntensity=0;
 const step=1/60, reader=new window.KofMotionInput();
 let pending={},held=new Map(),stick=null;
+let layoutKey='';
 function syncLayout(){
+ const {width:innerWidth,height:innerHeight}=fitViewport($('viewport'));
  rotated=autoRotate&&mode==='fight'&&innerWidth<innerHeight;
  app.classList.toggle('rotated',rotated);
  const w=rotated?innerHeight:innerWidth,h=rotated?innerWidth:innerHeight;
  app.style.setProperty('--s',Math.min(h*.01,w*.0063)+'px');
  app.style.setProperty('--w',w+'px');app.style.setProperty('--h',h+'px');
  $('rotate').hidden=innerWidth>=innerHeight;
- if(mode!=='home')world?.resize();
+ const key=[mode,rotated,Math.round(w),Math.round(h)].join();
+ if(key!==layoutKey){layoutKey=key;clearInputs();if(mode!=='home')world?.resize()}
 }
 function change(next){
  mode=next;app.dataset.screen=next;
@@ -110,9 +136,11 @@ function start(){
    sound.reset();sound.init();sound.setScene('fight',{fighters:selected});
    change('fight');getWorld();
    engine.setDifficulty(levels[diff]);engine.reducedMotion=low;
+   engine.setArena(street?obstacles(stage):null);
    engine.start(...selected);world.setup(engine,stage);
    setupHealth();populateSkills();
    $('tip').textContent='';until=moveEnd=0;fxIntensity=0;
+   if(street)tip('摇杆走位 · 拖动转向',2.6);
    drawHUD();world.draw(engine,0,{low});
    last=0;
  }catch(e){fail(e)}
@@ -120,9 +148,9 @@ function start(){
 function home(){
  change('home');sound.reset();sound.init();sound.setScene('select');refresh()
 }
-function view(id){
+function view(id,silent=false){
  try{
-   selectSound();change('view');viewId=id;
+   if(!silent)selectSound();change('view');viewId=id;
    viewer=new window.KofEngine(roster);viewer.start(id,'linghun');
    viewer.phase='fight';
    getWorld().setup(viewer,stage,true);
@@ -134,9 +162,24 @@ function view(id){
 }
 function cycle(n){view(roster[(roster.findIndex(h=>h.id===viewId)+n+roster.length)%roster.length].id)}
 let drag=null;
-$('game').onpointerdown=e=>{if(mode==='view'){drag=e.clientX;spin=false;$('spin').classList.remove('bright');$('game').setPointerCapture(e.pointerId)}};
-$('game').onpointermove=e=>{if(drag!==null){angle+=(e.clientX-drag)*.013;drag=e.clientX}};
-$('game').onlostpointercapture=()=>drag=null;
+function axis(e){return rotated?e.clientY:e.clientX}
+$('game').onpointerdown=e=>{
+ if(drag||paused)return;
+ if(mode==='view'){spin=false;$('spin').classList.remove('bright')}
+ else if(mode==='fight'&&engine.arena)engine.arena.dragging=true;
+ else return;
+ drag={id:e.pointerId,last:axis(e)};$('game').setPointerCapture(e.pointerId)
+};
+$('game').onpointermove=e=>{
+ if(drag?.id!==e.pointerId||paused)return;
+ const d=axis(e)-drag.last;drag.last=axis(e);
+ if(mode==='view')angle+=d*.013;
+ else if(mode==='fight')engine.arena?.pan(-d*.009)
+};
+$('game').onlostpointercapture=e=>{
+ if(drag?.id!==e.pointerId)return;
+ drag=null;if(engine.arena)engine.arena.dragging=false
+};
 function tip(text,sec=1.75){$('tip').textContent=text;until=engine.elapsed+sec}
 function onBattle(e){
  sound.play(e.type,{...e,round:engine.round});
@@ -172,6 +215,11 @@ function drawHUD(){
    set($('combo'+i),f.combo>1?f.combo+' HIT':'');
  });
  by('keys','[data-act="super"]').classList.toggle('full',engine.fighters[0].power>=99.9);
+ if(engine.arena){
+   const s=engine.arena;
+   set($('lock'),s.free||s.linger?'回正':'自由视角');
+   set($('range'),s.dist.toFixed(1)+' m')
+ }
  const scene=engine.superScene;
  const msg=ph==='intro'?(pt<1.18?'ROUND '+engine.round:pt<1.72?'READY':'FIGHT!'):ph==='ko'?(engine.roundWinner<0?'DRAW':engine.timeLeft<=0?'TIME!':'K.O.'):scene?.phase==='prelude'?scene.name:'';
  const el=$('callout');
@@ -240,7 +288,7 @@ function settings(){
  const c=char(selected[0]);
  const content=document.createElement('div');
  const moves=(c.skills||[{name:c.specialName,description:window.KofCharacterProfiles[c.id]?.playstyle}]).map((x,i)=>'<p><b>'+(c.skills?i+1+'　':'')+x.name+'</b>　'+x.description+'</p>').join('');
- content.innerHTML='<div class="commands"><b>'+c.name+'　/　超杀 · '+c.superName+'</b>'+moves+'<p>移动方向键或 WASD。向上跳跃，向下蹲伏，后退可格挡。拳 J、腿 K、必杀 U、超杀 I、防御 L、蓄气 O、闪避空格。暂停 P。</p><p>面向右时，↓↘→＋拳 发招，↓↙←＋拳 反击，→↓↘＋拳 迎击。左右换边后方向反转。满气后按超杀，或 ↓↘→↓↘→＋拳。'+(c.skills?'数字 1–4 直接出招，反击和迎击分别使用第二、第三招。':'')+'</p></div>';
+ content.innerHTML='<div class="commands"><b>'+c.name+'　/　超杀 · '+c.superName+'</b>'+moves+'<p>'+(street?'摇杆或 WASD 前后左右走位，拖动画面可绕看。点自由视角保持方向，点回正锁定对手。跳 E、蹲 Q，后退格挡。':'移动方向键或 WASD。向上跳跃，向下蹲伏，后退可格挡。')+'拳 J、腿 K、必杀 U、超杀 I、防御 L、蓄气 O、闪避空格。暂停 P。</p><p>'+(street?'街战按摇杆方向输入，':'面向右时，')+'↓↘→＋拳 发招，↓↙←＋拳 反击，→↓↘＋拳 迎击。'+(street?'':'左右换边后方向反转。')+'满气后按超杀，或 ↓↘→↓↘→＋拳。'+(c.skills?'数字 1–4 直接出招，反击和迎击分别使用第二、第三招。':'')+'</p></div>';
  function setting(label,control){const line=document.createElement('label');line.append(label,control);content.append(line)}
  const list=document.createElement('select');
  sound.getMusicOptions().forEach(o=>list.add(new Option(o.title,o.id)));
@@ -259,7 +307,7 @@ function settings(){
 
 function heldState(){const out={};for(const keys of held.values())for(const k of keys)out[k]=true;return out}
 function sample(){
- const h=heldState();if(engine.fighters[0])reader.update({...h,up:h.jump},engine.fighters[0].facing,performance.now())
+ const h=heldState();if(engine.fighters[0])reader.update(street?{...h,up:h.forward,down:h.back||h.down}:{...h,up:h.jump},engine.fighters[0].facing,performance.now())
 }
 function inputDown(token,act){
  if(mode!=='fight'||paused)return;
@@ -276,6 +324,7 @@ function readInput(){
 }
 function inputUp(token){held.delete(token);sample();if(stick===token){stick=null;by('stick','b').style.transform=''}}
 function clearInputs(){
+ drag=null;if(engine.arena)engine.arena.dragging=false;
  held.clear();pending={};reader.reset();stick=null;
  by('stick','b').style.transform='';all('#pad .held').forEach(b=>b.classList.remove('held'));
 }
@@ -305,14 +354,14 @@ function setupPad(){
    if(len>.19){
      const cutoff=gamepad?.38:.48;
      if(Math.abs(x/len)>cutoff)keys.push(x<0?'left':'right');
-     if(Math.abs(y/len)>cutoff)keys.push(y<0?'jump':'down')
+     if(Math.abs(y/len)>cutoff)keys.push(street?(y<0?'forward':'back'):(y<0?'jump':'down'))
    }
    if(keys.includes('jump')&&!held.get(stick)?.includes('jump'))pending.jump=true;held.set(stick,keys);sample();
  }
  pad.onpointerdown=e=>{e.preventDefault();if(stick!==null)return;stick=e.pointerId;pad.setPointerCapture(stick);move(e)};
  pad.onpointermove=move;
  pad.onlostpointercapture=e=>inputUp(e.pointerId);
- all('#keys button').forEach(b=>{
+ all('#keys button,#extra button').forEach(b=>{
    b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('held');inputDown(e.pointerId,b.dataset.act)};
    b.onlostpointercapture=e=>{b.classList.remove('held');inputUp(e.pointerId)}
  });
@@ -326,17 +375,18 @@ function setupPad(){
    if(!$('shade').hidden)return;
    if(mode==='home'){if(e.code==='Enter'&&!e.repeat&&!e.target.matches('button')){e.preventDefault();start()}return}
    if(mode!=='fight'||paused)return;
-   const act=KofSettings.keyMap[e.code];if(act){e.preventDefault();if(!e.repeat)inputDown(e.code,act)}
+   const alt={KeyW:'forward',ArrowUp:'forward',KeyS:'back',ArrowDown:'back',KeyE:'jump',KeyQ:'down'};
+   const act=(street&&alt[e.code])||KofSettings.keyMap[e.code];if(act){e.preventDefault();if(!e.repeat)inputDown(e.code,act)}
    if(/^Digit[1-4]$/.test(e.code)&&!e.repeat)cast(+e.code.slice(-1)-1)
  });
  window.addEventListener('keyup',e=>inputUp(e.code));
- window.addEventListener('resize',()=>{clearInputs();syncLayout()});
+
  window.addEventListener('blur',()=>{clearInputs();if(mode==='fight'&&!paused)pausing()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode==='fight'&&!paused)pausing();else sound.suspend()}else if(!paused&&sound.ctx)unlock()});
  window.addEventListener('contextmenu',e=>e.preventDefault());
  window.addEventListener('kof-audio-error',e=>{if(mode==='fight')tip('声音加载未完成，请重新开启声音')});
- syncLayout();
- window.duel={engine,sound,start,view,home,world:()=>world,state:()=>({mode,paused,selected,stage,diff,rotated,angle}),reader};
+ monitorViewport(syncLayout);
+ window.duel={engine,sound,start,view,home,world:()=>world,state:()=>({mode,paused,selected,stage,diff,rotated,angle,street}),reader};
  requestAnimationFrame(loop)
 }
-boot()
+fitViewport($('viewport'));boot()

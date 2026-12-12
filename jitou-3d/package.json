@@ -1,11 +1,12 @@
 {
   "name": "guangzhou-duel-3d",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node tests/regression.cjs && node tests/matrix.mjs",
+    "test": "node tests/regression.cjs && node tests/arena.mjs && node tests/matrix.mjs && STREET=1 node tests/matrix.mjs",
     "mobile": "node tests/mobile.mjs",
-    "smoke": "node tests/smoke.mjs"
+    "smoke": "node tests/smoke.mjs",
+    "viewport": "node tests/viewport.mjs"
   },
   "type": "commonjs",
   "dependencies": {

@@ -15,7 +15,7 @@ function blend(q,k,w) {
   }
 }
 const rhythms={nansha:4.8,liangguan:3.9,linghun:4.25,jiba:4.5,chaoluoming:5.3,kun:6.8,maoshen:6.15,baolong:4.95};
-function stance(f,t) {
+function stance(f,t,arena=false) {
   const {id,state,stateTime:u}=f, p=t*(rhythms[id]||4.5)+(f.index||0)*1.5;
   const spring=id==='kun'||id==='maoshen', heavy=id==='jiba'||id==='liangguan';
   const bounce=(spring?.043:.024)*sin(p*2), sway=.036*sin(p), height=heavy?.954:.982;
@@ -35,7 +35,7 @@ function stance(f,t) {
   if(id==='maoshen'){q.hip[1]-=.06;q.frontHand=[.6+sway,1.45+bounce,-.16];q.yaw=.83+.09*cos(p)}
   if(id==='baolong'){q.headTilt=.08+.03*sin(p);q.backHand=[-.065,1.13+.035*sin(p),.27];q.frontHand=[.55+sway,1.42+bounce,-.05]}
   // Alternating heel lift and weight transfer; stance phase moves against world velocity.
-  if(state==='walk'){
+  if(state==='walk'&&!arena){
     const v=f.vx*f.facing/100, stride=.257, cycle=TAU*u*abs(v)/(4*stride);
     const dir=v<0?-1:1,w=s(0,.09,u);
     const foot=(a,x,z)=>{
@@ -184,8 +184,126 @@ function salute(q,id,t,win) {
   else if(id==='baolong')blend(q,{frontHand:win?[.41,2.11,.19]:[.66,1.61,.19],headTilt:.09},w);
   else if(id==='maoshen')blend(q,{frontHand:[.39,1.43,.11],backHand:[-.23,1.24,.23],headTilt:-.1},w)
 }
+// In the street fight the feet are planted in world space. Even on a curved
+// path the support ankle stays put until the other shoe touches down.
+function arenaPose(body,f,q,t,entry,engine){
+  const {position,rotation}=body.root;
+  const x=position.x,z=position.z,yaw=rotation.y,c=cos(yaw),d=sin(yaw);
+  const vx=f.arenaForward||0,vz=f.arenaSide||0;
+  const fwd=c*vx+d*vz,side=c*vz-d*vx;
+  const speed=Math.hypot(vx,vz),power=sat(speed/2.2);
+  const ready=(f.state==='idle'||f.state==='walk')&&f.onGround&&!f.attack&&engine.phase==='fight';
+  // Unlike the arcade pose, eyes point down the opponent axis, not at camera.
+  q.lookYaw=PI/2+.18*(q.headYaw-.75);
+  q.yaw+=.44*(1-s(.49,1.48,q.yaw));
+  if(!ready){
+    entry.steps=null;
+    if(f.state==='jump'){
+      q.hip[2]+=.035*vz;
+      q.frontFoot[2]+=.062*vz;q.backFoot[2]-=.033*vz;
+    }
+    if(f.state==='dodge'&&abs(vz)>abs(vx)){
+      const w=pulse(f.stateTime,0,.1,.22,.45);
+      q.hip[2]=.23*Math.sign(vz)*w;
+      q.lean*=.62;
+    }
+    return;
+  }
+  const toWorld=(a,b)=>({x:x+c*a+d*b,z:z-d*a+c*b});
+  const home=i=>toWorld(i* .228,i*-.195);
+  let g=entry.steps;
+  if(!g||entry.fighter!==f||t<g.t||t-g.t>.24||Math.hypot(g.x-x,g.z-z)>.71){
+    g=entry.steps={feet:[home(1),home(-1)],swing:null,t,x,z,yaw,effort:0,rate:0};
+  }
+  const dt=t-g.t,dyaw=Math.atan2(sin(yaw-g.yaw),cos(yaw-g.yaw));
+  const rate=dt?max(-4,min(4,dyaw/dt)):g.rate;
+  const gain=1-Math.exp(-dt*15);
+  g.rate+=(rate-g.rate)*gain;g.effort+=(power-g.effort)*gain;
+  g.t=t;g.x=x;g.z=z;g.yaw=yaw;
+  // Crossing the centre line starts a pivoting step even if velocity is zero.
+  const stepTarget=(i,lead)=>{
+    const sign=i===0?1:-1;
+    const a=sign*(.228-.105*sat(abs(vx)/2.2));
+    const b=-sign*(.195-.084*sat(abs(vz)/2.2));
+    const turn=lead*g.rate,cs=cos(turn),sn=sin(turn);
+    const target=toWorld(a*cs+b*sn,b*cs-a*sn);
+    target.x+=fwd*lead;target.z+=side*lead;
+    return target;
+  };
+  const miss=i=>{
+    const want=stepTarget(i,0),foot=g.feet[i];
+    return Math.hypot(foot.x-want.x,foot.z-want.z);
+  };
+  if(!g.swing){
+    const moving=speed>.15;
+    const e0=miss(0),e1=miss(1),rest=max(e0,e1);
+    if(moving||rest>.055){
+      const lead=vx*.22-vz*.19>0?0:1;
+      const i=moving?(g.next??lead):(e0>e1?0:1);
+      const duration=moving?(g.next==null?.116:.238-.075*power):.178;
+      g.swing={i,start:t-dt,duration,from:{...g.feet[i]},target:stepTarget(i,duration*1.38)};
+      g.next=1-i;
+    }else g.next=null;
+  }
+  let lift=0,weight=0,push=0;
+  if(g.swing){
+    const {i,start,duration,from,target}=g.swing;
+    const a=sat((t-start)/duration),k=s(0,1,a),foot=g.feet[i];
+    // Early swing can retarget a side step. At contact the sole is locked.
+    const next=stepTarget(i,duration*(1.38-a));
+    const steer=(1-s(.42,.9,a))*(1-Math.exp(-dt*26));
+    target.x+=(next.x-target.x)*steer;target.z+=(next.z-target.z)*steer;
+    foot.x=from.x+(target.x-from.x)*k;foot.z=from.z+(target.z-from.z)*k;
+    // A diagonal step can run directly up the line between the two ankles.
+    // Leave clearance in the lateral direction without moving the support foot.
+    const support=g.feet[1-i],sign=i===0?1:-1,
+      ax=sign*(.55*c-.835*d),az=sign*(-.835*c-.55*d);
+    const clearance=(foot.x-support.x)*ax+(foot.z-support.z)*az;
+    if(clearance<.246){
+      foot.x+=ax*(.246-clearance);foot.z+=az*(.246-clearance);
+    }
+    const travel=Math.hypot(target.x-from.x,target.z-from.z);
+    lift=sin(PI*a)**2*min(.126,.04+.14*travel);
+    weight=(i===0?1:-1)*sin(PI*a);
+    push=(1-a)*lift;
+    if(a>=1-1e-7)g.swing=null;
+  }
+  for(let i=0;i<2;i++){
+    const foot=g.feet[i],dx=foot.x-x,dz=foot.z-z,key=i?'back':'front';
+    const swing=i===g.swing?.i;
+    q[key+'Foot']=[c*dx-d*dz,.10+(swing?lift:0),d*dx+c*dz];
+    q[key+'Toe']=swing?push*2.1:0;
+  }
+  const w=g.effort;
+  q.hip[0]+=.026*vx-.024*weight;
+  q.hip[1]+=(.918+.22*lift-q.hip[1])*w;
+  q.hip[2]+=.037*weight+.026*vz;
+  // On hard reversals move the centre of gravity over the support leg.
+  // Lower the pelvis just enough to avoid stretching the shin at full reach.
+  for(const [key,sign] of [['frontFoot',1],['backFoot',-1]]){
+    const foot=q[key],dx=foot[0]-(q.hip[0]+.049*sign),dz=foot[2]-(q.hip[2]-.102*sign);
+    const distance=Math.hypot(dx,dz);
+    if(distance>.54){
+      const shift=min(.285,(distance-.54)*.79);
+      q.hip[0]+=dx*shift/distance;q.hip[2]+=dz*shift/distance;
+      q.hip[1]=min(q.hip[1],max(.772,foot[1]+.030+Math.sqrt(max(0,.974**2-(distance-shift)**2))));
+    }
+  }
+  q.yaw+=.09*w-.11*weight-.048*vz;
+  q.lean+=.047*vx;
+  q.headTilt-=.026*vz;
+  if(!f.guarding){
+    q.frontHand[0]-=.068*weight;q.backHand[0]+=.075*weight;
+    q.frontHand[1]+=.04*weight;q.backHand[1]-=.041*weight;
+    q.frontHand[2]+=.035*vz;q.backHand[2]+=.032*vz;
+    // Keep the low guard clear of the shoulder as the torso rolls forward.
+    if(f.id==='linghun'||f.id==='jiba')q.backHand[0]=max(q.backHand[0],q.hip[0]+.255);
+    q.frontElbowPole[2]=-.88;q.backElbowPole[2]=1.02;
+  }
+}
 export function animate(body,f,t,engine) {
-  const q=stance(f,t), scene=engine?.superScene;
+  const arena=!!engine?.arena;
+  const q=stance(f,t,arena), scene=engine?.superScene;
   if(f.attack)attack(q,f,f.attack,scene);
   else if(f.state==='win'||engine?.phase==='intro')salute(q,f.id,f.stateTime,f.state==='win');
 
@@ -197,10 +315,14 @@ export function animate(body,f,t,engine) {
   // Crossfade changing guard, locomotion and hit states without delaying a strike.
   // Keep hits frozen during the original engine's hitstop, including the wrist item.
   if(entry.fighter===f&&entry.time===f.stateTime&&entry.state===f.state&&engine?.hitstop>0)return;
-  const tag=f.state+'/'+!!f.guarding+'/'+!!f.crouching+'/'+!!f.onGround+'/'+(scene?.phase==='prelude');
+  if(arena)arenaPose(body,f,q,t,entry,engine);
+  else entry.steps=null;
+  const state=arena&&f.state==='walk'?'idle':f.state;
+  const tag=state+'/'+!!f.guarding+'/'+!!f.crouching+'/'+!!f.onGround+'/'+(scene?.phase==='prelude');
   if(entry.fighter!==f){entry.from=null}
   else if(entry.tag!==tag){
     entry.from=entry.last;
+    entry.lockFeet=arena&&entry.steps&&entry.walking;
     entry.start=t;
     entry.span=f.attack?.key==='punch'?.045:f.attack?.key==='kick'?.072:
       f.state==='hurt'||f.state==='block'?.024:f.state==='jump'?.078:.11;
@@ -211,10 +333,16 @@ export function animate(body,f,t,engine) {
     else {
       const mix=1-s(-.016,entry.span,dt);
       const spin=q.spin;
-      blend(q,entry.from,mix);
+      // An arm guard or release must not drag a planted foot with it.
+      if(entry.lockFeet){
+        const front=q.frontFoot.slice(),back=q.backFoot.slice();
+        blend(q,entry.from,mix);
+        q.frontFoot=front;q.backFoot=back;
+      }else blend(q,entry.from,mix);
       q.spin=spin+Math.atan2(sin(entry.from.spin-spin),cos(entry.from.spin-spin))*mix;
     }
   }
+  entry.walking=!!entry.steps;
   entry.fighter=f;entry.tag=tag;entry.last=q;entry.time=f.stateTime;entry.state=f.state;
   body.pose(q);
   syncProp(entry.prop,f,t,engine,q);

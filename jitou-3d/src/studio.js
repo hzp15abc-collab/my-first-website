@@ -3,10 +3,12 @@ import {makeBody} from './body.js';
 import {makeHead} from './heads.js';
 import {animate} from './motion.js';
 import {makeStreet} from './street.js';
+import {makePlaza} from './plaza.js';
+import {makeChase} from './chase.js';
 import {makeFX} from './fx.js';
 const clamp=T.MathUtils.clamp;
 export function studio(canvas) {
- const renderer=new T.WebGLRenderer({canvas,alpha:false,antialias:true,powerPreference:"high-performance"});
+ const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"high-performance"});
  renderer.setClearColor(0x10192d);
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(31,1.77,.06,52),fx=makeFX();
  const sky=new T.HemisphereLight(0xfff4eb,0x9890b5,1.62);
@@ -14,7 +16,27 @@ export function studio(canvas) {
  key.position.set(-1.3,3.1,4.9);rim.position.set(2.3,1.8,-3.5);
  const edge=new T.DirectionalLight(0xff6632,1.5);edge.position.set(-4,1.3,-4.5);scene.add(edge);
  const flicker=new T.PointLight(0xffffff,0,2.9,1.6);
- scene.add(sky,key,rim,fx.root,flicker);
+ scene.add(sky,key,rim,fx.root);fx.root.add(flicker);
+ const chase=makeChase(),plazas=[],portraits=new Map();
+ // Render the exact in-game mesh under studio lights; no flat image on the face.
+ function bust(id){
+    if(portraits.has(id))return portraits.get(id);
+    const bg=new T.Scene(),a=actor(id,0);
+    const light=new T.DirectionalLight(0xffe4cc,2.3),back=new T.DirectionalLight(0x7ebeff,6.5);
+    light.position.set(3.5,2.3,4);back.position.set(-2,1.6,-2.4);
+    const fill=new T.DirectionalLight(0xff9747,2.55);fill.position.set(2,1,-3);
+    bg.add(new T.HemisphereLight(0xfffafa,0xffcdaa,1.54),light,back,fill,a.root);
+    a.root.scale.x=1;a.root.position.set(0,0,0);a.root.rotation.y=0;
+    a.body.pose({hip:[0,1,0],yaw:.71,lean:.015,headTilt:-.04,lookYaw:.5,headPitch:.019,
+       frontHand:[.38,1.23,.32],backHand:[-.18,1.12,.26]});
+    const lens=new T.PerspectiveCamera(32,1.25,.06,8);
+    lens.position.set(0,1.84,1.31);lens.lookAt(0,1.75,0);
+    renderer.setSize(720,576,false);renderer.setClearColor(0x0,0);
+    renderer.render(bg,lens);
+    const png=canvas.toDataURL('image/png');
+    bg.remove(a.root);renderer.setClearColor(0x10192d,1);
+    portraits.set(id,png);return png;
+ }
  let actors=[],streets=[],current=null,isView=false,actorsCache=new Map(),stage=0;
  const disk=document.createElement('canvas');disk.width=disk.height=128;
  const pen=disk.getContext('2d'),grad=pen.createRadialGradient(64,64,0,64,64,64);
@@ -42,7 +64,9 @@ export function studio(canvas) {
    actors=e.fighters.slice(0,view?1:2).map((f,i)=>actor(f.id,i));
    actors.forEach(a=>scene.add(a.root,a.base,...a.soles.map(s=>s.sole)));
    if(current)scene.remove(current.root);
-   current=streets[street]??=makeStreet(street);
+   current=e.arena&&!view?(plazas[street]??=makePlaza(street)):(streets[street]??=makeStreet(street));
+   chase.reset();cam.fov=31;cam.updateProjectionMatrix();
+   fx.root.rotation.y=0;fx.root.position.set(0,0,0);
    scene.add(current.root);
    rim.color.setHex([0x79b8ff,0xffe0a8,0xff8f52][street]);sky.intensity=street===1?1.8:1.27;
    key.intensity=street===1?2.45:2.28;fx.root.visible=!view;fx.event({type:'round'});flicker.intensity=0;
@@ -69,15 +93,31 @@ export function studio(canvas) {
  }
  function draw(engine,dt,{angle=0,close=false,low=false}={}){
    if(!current)return;
+   // A resize clears the drawing buffer. Always resize before drawing a frame.
+   if(dt>0&&dt<.22){
+     avg+=(dt*1000-avg)*.06;
+     if(++samples>70){
+       const old=ratio;
+       if(avg>26&&ratio>.63)ratio=Math.max(.62,ratio-.13);
+       if(avg<18&&ratio<1)ratio=Math.min(1,ratio+.065);
+       samples=0;if(old!==ratio)resize();
+     }
+   }
    const t=engine.elapsed,ss=engine.superScene;
    const phaseTime=engine.phaseTime;
    const pre=ss?.phase==='prelude'&&!low;
    for(let i=0;i<actors.length;i++){
      const a=actors[i],f=engine.fighters[i],y=(442-f.y)*.01;
+     if(engine.arena){
+       const p=engine.arena.positions[i];
+       a.root.position.set(p.x,y,p.z);a.root.scale.x=1;
+       a.root.rotation.y=Math.PI/2-engine.arena.yaw+i*Math.PI;
+     }else{
      a.root.position.set(isView?0:(f.x-480)*.01,y,i?-.034:.034);
      a.root.scale.x=isView?1:f.facing;
      a.root.rotation.y=isView?angle:0;
-     a.base.position.set(a.root.position.x,.001,0);a.base.rotation.z=a.root.rotation.y;
+     }
+     a.base.position.set(a.root.position.x,.001,a.root.position.z);a.base.rotation.z=a.root.rotation.y;
      a.base.material.opacity=Math.max(.14,.79-y*.43);
      animate(a.body,f,t,engine);
      a.root.updateMatrixWorld(true);
@@ -91,6 +131,12 @@ export function studio(canvas) {
      const narrow=cam.aspect<1;
      const dist=close?(narrow?2.87:2.20):(narrow?6.24:5.81);
      cam.fov=31;cam.position.set(0,close?1.8:1.24,dist);cam.lookAt(0,close?1.61:.917,0);
+   }else if(engine.arena){
+     const s=engine.arena,[p,q]=s.positions;
+     chase.update(cam,engine,dt,low);cam.updateMatrixWorld();
+     fx.root.rotation.y=Math.PI/2-s.yaw;
+     fx.root.position.set((p.x+q.x)*.5,0,(p.z+q.z)*.5);
+     fx.update(t,engine,cam)
    }else{
      const [a,b]=actors.map(k=>k.root.position),span=Math.abs(a.x-b.x);
      const ease=hasDrawn?1-Math.exp(-dt*10):1;
@@ -119,15 +165,7 @@ export function studio(canvas) {
    }
    bump*=Math.exp(-dt*18);flash*=Math.exp(-dt*13);flicker.intensity=low?0:flash*3.8;
    current.update(t,engine,cam);renderer.render(scene,cam);hasDrawn=true;
-   if(dt>0&&dt<.22){
-     avg+=(dt*1000-avg)*.06;
-     if(++samples>70){
-       const old=ratio;
-       if(avg>26&&ratio>.63)ratio=Math.max(.62,ratio-.13);
-       if(avg<18&&ratio<1)ratio=Math.min(1,ratio+.065);
-       samples=0;if(old!==ratio)resize();
-     }
-   }
+
  }
- return {setup,resize,draw,event,renderer,scene,cam,diagnostics:()=>({draw:renderer.info.render.calls,triangles:renderer.info.render.triangles,avg,ratio})};
+ return {bust,setup,resize,draw,event,renderer,scene,cam,diagnostics:()=>({draw:renderer.info.render.calls,triangles:renderer.info.render.triangles,avg,ratio})};
 }
