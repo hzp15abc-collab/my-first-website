@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#041f23">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="老广篮球">
+<meta name="description" content="开波喇！和七星瓢虫、南沙仔、两罐、灵魂、鸡霸一起，打遍广州四大球场。">
+<meta property="og:image" content="https://hzp15abc-collab.github.io/my-first-website/guangzhou-hoops/assets/cover.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='18' fill='%23ff6e24'/%3E%3Cpath stroke='%23021f24' stroke-width='2' fill='none' d='M0 18H36M18 0V36M5 4Q19 18 5 32M31 4Q17 18 31 32'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="assets/cover.webp">
+<link rel="preload" as="image" href="assets/faces.webp">
+<link rel="preload" as="image" href="assets/rivals.webp">
+<title>开波喇！老广篮球 3D · GZ FIVE</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<div id="app">
+  <main id="stage">
+    <canvas id="world" aria-label="三维球场"></canvas>
+    <section id="home">
+      <div class="cover"></div><div class="shade"></div>
+      <div class="crest"><span data-i="logo"></span><b>GZ <em>FIVE</em></b></div>
+      <div class="utilities">
+        <button id="help" class="round" aria-label="玩法教学" data-i="help"></button>
+        <button id="sound" class="round" aria-label="声音" data-i="sound"></button>
+        <button id="settings" class="round" aria-label="设置" data-i="settings"></button>
+      </div>
+      <h1 class="title"><span>开波喇<i>!</i></span>
+        <small><svg viewBox="0 0 380 85" preserveAspectRatio="none"><path d="M24 9L148 4L136 0L379 3L358 13L375 12L342 26L372 24L350 34L362 37L332 47L355 46L332 54L376 54L318 65L335 65L297 73L92 76L121 82L0 78L21 71L0 68L19 61L3 57L33 48L13 40L0 39L43 25L12 27L38 16L0 21Z"/><path d="M104 80L350 74L302 78L61 85Z M1 8L132 1L86 7Z"/></svg>老广篮球</small>
+      </h1>
+      <div class="pick">
+        <nav class="modes" aria-label="比赛模式">
+          <button data-mode="1v1"><b>1<i>V</i>1</b><span>单挑</span></button>
+          <button data-mode="3v3"><b>3<i>V</i>3</b><span>街头</span></button>
+          <button data-mode="5v5"><b>5<i>V</i>5</b><span>全场</span></button>
+        </nav>
+        <button id="start" class="cta"><span data-i="ball"></span>即刻开波<span data-i="speed"></span></button>
+        <button id="venues"><span data-i="pin"></span><span id="courtName"></span><span data-i="right"></span></button>
+      </div>
+      <nav class="dock">
+        <button id="studio"><span data-i="tank"></span>更衣室</button>
+        <button id="challenges"><span data-i="cup"></span>挑战赛</button>
+        <button id="records"><span data-i="chart"></span>战绩</button>
+      </nav>
+    </section>
+    <section id="hud" hidden>
+      <div class="board">
+        <div id="topline"></div>
+        <div class="scores"><span id="homeName">够脚</span><b id="score0">0</b><span id="clock"></span><b id="score1">0</b><span id="awayName">黑潮</span></div>
+        <div id="under"><span id="shotclock"></span><span id="state"></span></div>
+      </div>
+      <div class="matchNav"><button id="sound2" class="round" aria-label="静音"></button><button id="pause" class="round" data-i="pause" aria-label="暂停"></button></div>
+      <div id="tag"></div><div id="target"></div><div id="meter" hidden><i></i><b></b></div>
+      <div id="flash"></div>
+      <div id="line"></div>
+      <div id="bottomnote"></div>
+      <div id="stickzone"><div id="stick"><div></div></div></div>
+      <div id="pad">
+        <button id="drive" data-key="L"></button>
+        <button id="pass" data-key="K"></button>
+        <button id="shoot" data-key="J"></button>
+      </div>
+      <div id="countdown" hidden></div>
+    </section>
+    <section id="panel" hidden></section>
+    <div id="toast" role="status"></div>
+  </main>
+</div>
+<noscript>请允许 JavaScript 运行游戏。</noscript>
+<script>/*GAME*/</script></body></html>
