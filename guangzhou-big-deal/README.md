@@ -87,6 +87,7 @@ npm run build
 npm test
 npm run test:city
 npm run test:audio
+npm run test:till
 node tests/cast.mjs
 npx playwright install webkit
 npm run test:mobile
