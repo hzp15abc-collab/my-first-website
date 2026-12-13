@@ -201,7 +201,7 @@ for (const engine of engines){
     await tap('close')
   }
   async function play(){
-    const result=await page.goto(base)
+    const result=await page.goto(base+'?classic=1')
     assert.ok(result.ok())
     await ready('menu')
     assert.equal(await page.evaluate(()=>!!window.lab),false,'Production page must not expose test controls')
@@ -257,7 +257,7 @@ for (const engine of engines){
     await dialog('log')
     await finances(first.cash)
     await tap('settings')
-    await tap('fast')
+    await tap('speed',2)
     await tap('close')
     await tap('move',0) // the first route always lands at one of three shop sites
     assert.equal((await ready('play')).choice,'buy')
@@ -330,7 +330,7 @@ for (const engine of engines){
       const file=path.resolve(root,decodeURIComponent(url.slice(base.length))||'index.html')
       return file.startsWith(root)&&fs.existsSync(file)?r.fulfill({path:file}):r.abort()
     })
-    await p.goto(base)
+    await p.goto(base+'?classic=1')
     const touch=(k,i)=>p.locator(selector(k,i)).first().tap()
     const status=()=>p.evaluate(()=>window.dealStatus())
     await touch('new')
@@ -343,6 +343,7 @@ for (const engine of engines){
     assert.match(await p.locator('#toast').innerText(),/存档/)
     await touch('move',0)
     await touch('choose',0)
+    await p.waitForFunction(()=>!window.dealStatus().busy)
     await touch('map')
     await touch('exitMap')
     assert.equal((await status()).day,2)

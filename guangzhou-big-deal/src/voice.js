@@ -5,6 +5,9 @@ export class Voice {
  constructor(band,prefs,cap,pose){
    this.band=band;this.prefs=prefs;this.cap=cap;this.pose=pose
    this.recent=[];this.playId=0
+   // A replaced or interrupted context must not leak speech into the next turn.
+   // Keep captions readable until their original expiry.
+   band.onAudioDrop=()=>this.silence()
    getLocal()
  }
  preload(){
@@ -12,10 +15,14 @@ export class Voice {
    if(!this.loading)this.loading=fetch(clips[0].src).then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()}).then(b=>this.band.ctx.decodeAudioData(b)).then(b=>this.buffer=b).catch(()=>{this.retryAt=Date.now()+12000;this.loading=null})
    return this.loading
  }
+ silence(){
+   this.playId++
+   if(this.speech){window.speechSynthesis?.cancel();this.speech=null}
+   if(this.src){try{this.src.stop()}catch{}this.release?.()}
+   if(this.ducked){this.ducked=false;this.band.duck(0)}
+ }
  stop(){
-   this.playId++;clearTimeout(this.hide)
-   if(this.speech)window.speechSynthesis?.cancel()
-   if(this.src){try{this.src.stop()}catch{}this.src=null}
+   this.silence();clearTimeout(this.hide)
    this.cap.classList.remove('on')
  }
  async say(topic,id=-1,custom=''){
@@ -36,17 +43,20 @@ export class Voice {
      this.hide=setTimeout(()=>this.cap.classList.remove('on'),Math.max(2300,sec*1000+550))
    }
    this.pose(who,sec)
-   if(!this.prefs.voice)return
+   if(!this.prefs.voice||this.band.paused||this.band.blocked||this.band.closed)return
    const ctx=this.band.ctx
    if(v&&ctx){
      if(!this.buffer)await Promise.race([this.preload(),new Promise(r=>setTimeout(r,750))])
-     if(n!==this.playId||!this.prefs.voice)return
+     if(n!==this.playId||!this.prefs.voice||ctx!==this.band.ctx||this.band.paused||this.band.blocked)return
      if(this.buffer){
        const s=this.src=ctx.createBufferSource()
        const vol=ctx.createGain();vol.gain.value=.86
        s.buffer=this.buffer;s.connect(vol);vol.connect(this.band.output||ctx.destination)
-       this.band.duck(sec+.2)
-       s.onended=()=>{s.disconnect();vol.disconnect()}
+       this.ducked=true;this.band.duck(sec+.2)
+       s.onended=this.release=()=>{
+         s.onended=null;s.disconnect();vol.disconnect()
+         if(this.src===s){this.src=null;this.release=null}
+       }
        s.start(0,v.start,v.duration)
        return
      }
@@ -54,7 +64,8 @@ export class Voice {
    const local=getLocal()
    if(local){
      let u=new SpeechSynthesisUtterance(text);u.lang=local.lang;u.voice=local;u.rate=1.02
-     this.speech=u;this.band.duck(sec)
+     this.speech=u;this.ducked=true;this.band.duck(sec)
+     u.onend=u.onerror=()=>{if(this.speech===u)this.speech=null}
      window.speechSynthesis.speak(u)
    }
  }

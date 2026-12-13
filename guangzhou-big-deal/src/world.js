@@ -3,11 +3,12 @@ import {weather,reaction} from './theatre.js'
 import {createPieces} from './cityPieces.js'
 import {createCity} from './city.js'
 import {createActor} from './cast.js'
-import {people,tiles,areas} from './data.js'
-import {cost,rent} from './econ.js'
+import {people,tiles,areas,bigCity} from './data.js'
+import {cost,rent,diceRoute} from './econ.js'
 const {sin,cos,PI,abs,min,max,round}=Math, clamp=(x,l,h)=>max(l,min(h,x))
 // Ease the view over several tiles at corners rather than switching sides.
 const dir=i=>{
+ if(bigCity)return tiles[i].yaw
  const a=(i-5)/9+.5,n=Math.floor(a),k=clamp((a-n-.29)/.42,0,1)
  return -(n+k*k*(3-2*k))*PI/2-.275
 }
@@ -23,7 +24,8 @@ function light(s,studio=false){
  if(!studio){
    sun.castShadow=true
    Object.assign(sun.shadow.camera,{left:-23,right:23,bottom:-22,top:22,near:.5,far:59})
-   sun.position.multiplyScalar(1.34)
+   sun.position.multiplyScalar(bigCity?2.3:1.34)
+   if(bigCity){Object.assign(sun.shadow.camera,{left:-50,right:50,top:48,bottom:-48,far:118});sun.shadow.camera.updateProjectionMatrix()}
    sun.shadow.camera.updateProjectionMatrix()
    sun.shadow.mapSize.set(1024,1024)
    sun.shadow.normalBias=.042;sun.shadow.bias=-.0002;sun.shadow.intensity=.69
@@ -32,7 +34,8 @@ function light(s,studio=false){
  }
 }
 function table(scene){
- const {ctx:c,map}=tex(1536,1536);map.anisotropy=2
+ const cells=bigCity?10:6,unit=bigCity?192:256
+ const {ctx:c,map}=tex(cells*unit,cells*unit);map.anisotropy=2
  const pos=[],uv=[],idx=[]
  for(const t of tiles){
    const {x,z,id}=t,l=1.207
@@ -44,7 +47,7 @@ function table(scene){
  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
  geo.setAttribute('uv',UV);geo.setIndex(idx)
  const top=new T.Mesh(geo,new T.MeshBasicMaterial({map,alphaTest:.48}))
- const base=new T.InstancedMesh(new T.BoxGeometry(2.38,.19,2.38),new T.MeshStandardMaterial({color:0xffd690}),36)
+ const base=new T.InstancedMesh(new T.BoxGeometry(2.38,.19,2.38),new T.MeshStandardMaterial({color:0xffd690}),tiles.length)
  tiles.forEach(t=>base.setMatrixAt(t.id,new T.Matrix4().makeTranslation(t.x,.148,t.z)))
  scene.add(base,top)
  let facing=99
@@ -52,11 +55,11 @@ function table(scene){
   const r=round(ang/(PI/2))
   if(facing===r)return
   facing=r
-  for(let i=0;i<36;i++){
-   let x=i%6,y=Math.floor(i/6)
+  for(let i=0;i<tiles.length;i++){
+   let x=i%cells,y=Math.floor(i/cells)
    for(let j=0;j<4;j++){
      const k=(j-r%4+4)%4
-     UV.setXY(i*4+j,(x+(k<2?.007:.993))/6,1-(y+(k===1||k===2?.993:.007))/6)
+     UV.setXY(i*4+j,(x+(k<2?.007:.993))/cells,1-(y+(k===1||k===2?.993:.007))/cells)
    }
   }
   UV.needsUpdate=true
@@ -71,7 +74,7 @@ function table(scene){
    const special=!t.price, value=special?0:o?rent(g,i):cost(g,i),token=[l.owner,l.level,value].join()
    if(last[i]===token)return
    last[i]=token;dirty=true
-   c.save();c.translate((i%6)*256,Math.floor(i/6)*256)
+   c.save();c.translate((i%cells)*unit,Math.floor(i/cells)*unit);c.scale(unit/256,unit/256)
    c.clearRect(0,0,256,256)
    const glaze=c.createLinearGradient(0,0,0,250)
    glaze.addColorStop(0,'#ffffff');glaze.addColorStop(.6,special?'#e3ffef':'#fffbeb')
@@ -84,8 +87,11 @@ function table(scene){
    c.fillText(o?o.nick+' '+'★'.repeat(l.level):a.name,128,42,225)
    if(!o)for(const x of [24,232]){c.fillStyle='#ffe59d';c.beginPath();c.arc(x,40,5,0,PI*2);c.fill()}
    c.fillStyle='#1a3036';c.font='900 62px sans-serif';c.fillText(t.name,128,127,231)
-   const note=special?({start:'起 点',card:'抽 牌',luck:'机 会',metro:'转 乘',market:'股 市',bank:'周 转'}[t.type]):(o?'租 ':'售 ')+value+' 万'
-   c.font='900 48px sans-serif';c.fillStyle=special?'#075f5a':o?'#ad331a':'#774021';c.fillText(note,128,209,223)
+   if(bigCity&&[10,34,58].includes(i)){
+     c.fillStyle='#764821'; c.font='900 40px sans-serif';c.fillText('岔路口',128,209,219)
+   }else{
+   const note=special?({start:'起 点',card:'抽 牌',luck:'机 会',metro:'转 乘',market:'股 市',workshop:'买 卡',bank:'周 转'}[t.type]):(o?'租 ':'售 ')+value+' 万'
+   c.font='900 48px sans-serif';c.fillStyle=special?'#075f5a':o?'#ad331a':'#774021';c.fillText(note,128,209,223)}
    c.restore()
   })
   if(dirty)map.needsUpdate=true
@@ -140,7 +146,7 @@ export class World{
     down=null
   }
   el.onpointerdown=e=>{
-    if(this.anim)return
+    if(this.anim||this.shot)return
     el.setPointerCapture(e.pointerId)
     const p={x:e.clientX,y:e.clientY}
     pts.set(e.pointerId,p);down=pts.size===1?p:null
@@ -154,8 +160,8 @@ export class World{
     else if(d>10)this.setZoom(this.zoom*dist()/d)
     else if(this.wide){
       const k=this.distance*.7/(this.stage.clientHeight||1)
-      this.goal.x=clamp(this.goal.x-(dx*cos(this.angle)+dy*sin(this.angle))*k,-15,15)
-      this.goal.z=clamp(this.goal.z-(-dx*sin(this.angle)+dy*cos(this.angle))*k,-15,15)
+      this.goal.x=clamp(this.goal.x-(dx*cos(this.angle)+dy*sin(this.angle))*k,bigCity?-29:-15,bigCity?29:15)
+      this.goal.z=clamp(this.goal.z-(-dx*sin(this.angle)+dy*cos(this.angle))*k,bigCity?-34:-15,bigCity?34:15)
     }else{
       this.yaw-=dx*.009
       if(abs(dy)>abs(dx))this.setZoom(this.zoom*Math.exp(-dy*.005))
@@ -164,7 +170,10 @@ export class World{
   el.onpointerup=el.onpointercancel=el.onlostpointercapture=up
   el.onwheel=e=>{e.preventDefault();this.setZoom(this.zoom*Math.exp(-e.deltaY*.001))}
  }
- setZoom(q){this.zoom=clamp(q,this.wide?.78:.65,this.wide?5:2.15)}
+ setZoom(q){if(this.shot)return
+   this.zoom=clamp(q,this.wide?.78:.8,this.wide?(bigCity?10:5):2.3)
+   if(!this.wide&&this.type==='play'){this.prefs.streetZoom=this.zoom;this.onZoom?.()}
+ }
  hide(){this.type='';this.stage.hidden=true;this.marks.innerHTML=''}
  portrait(id,body){
    this.type='studio';this.body=body;this.marks.innerHTML=''
@@ -191,11 +200,44 @@ export class World{
    this.actors=people.map((p,i)=>{const a=createActor(i,false);this.city.add(a.root);return a})
  }
  focus(i,wide=false,snap=false){
-   this.wide=wide;this.zoom=1
+   this.wide=wide;this.zoom=wide?1:(Number(this.prefs.streetZoom)||1.34)
    const t=tiles[i]
    this.yaw=wide?-.018:dir(i)
-   this.goal.set(wide?0:t.x*.9,.38,wide?0:t.z*.9)
+   if(wide)this.goal.set(0,.38,0)
+   else this.aim(t,t.x,t.z)
    if(snap){this.pivot.copy(this.goal);this.angle=this.yaw;this.distance=0}
+ }
+ aim(tile,x,z){
+   // Bias a tracking shot towards the frontage instead of the city centre.
+   this.goal.set(x+(tile.bx-tile.x)*.28,.73,z+(tile.bz-tile.z)*.28)
+ }
+ updateProperties(){
+   if(!this.three||!this.pieces)return
+   this.table.paint(this.g)
+   this.pieces.reset(this.g,false,this.elapsed)
+ }
+ sceneAt(event){
+   if(!this.three||!this.pieces||!tiles[event.tile])return
+   const t=tiles[event.tile],work=!!t.price&&(['buy','sell','upgrade','restore','demolish'].includes(event.type)||(event.type==='auction'&&event.winner>=0&&!event.festival))
+   this.shot={event,work,t,p:0}
+   if(work)this.pieces.showWork?.(event,0)
+   this.marks.hidden=true
+   if(t.price){
+     this.yaw=t.angle-.25
+     this.goal.set(t.bx+sin(t.angle)*(work?.59:1.15),work?1.73:1.05,t.bz+cos(t.angle)*(work?.59:1.15))
+   }else{this.yaw=dir(t.id);this.aim(t,t.x,t.z)}
+   if(this.pivot.distanceTo(this.goal)>6){this.pivot.copy(this.goal);this.angle=this.yaw;this.distance=0}
+ }
+ sceneProgress(p){
+   const shot=this.shot;if(!shot)return
+   shot.p=p
+   if(shot.work)this.pieces.showWork?.(shot.event,p)
+ }
+ endScene(){
+   if(!this.shot)return
+   this.shot=null;this.marks.hidden=false;this.pieces?.clearWork?.()
+   const target=tiles[this.g.players[this.g.hero].pos]
+   this.focus(target.id,false,this.pivot.distanceTo(new V(target.x,0,target.z))>7)
  }
  board(g,wide=false,animate=false){
    const fresh=this.type!=='play'||this.g!==g
@@ -245,14 +287,14 @@ export class World{
        for(const e of moves.filter(x=>x.id===i&&self===(i===h))){
          if(e.jump)path.push({p:new V(tiles[e.to].x,.4,tiles[e.to].z),to:e.to,jump:true})
          else for(let j=1;j<=abs(e.steps);j++){
-           const t=tiles[(e.from+j*Math.sign(e.steps)+36)%36]
+           const t=tiles[e.path?.[j-1]??((e.from+j*Math.sign(e.steps)+36)%36)]
            path.push({p:new V(t.x,.4,t.z),to:t.id})
          }
        }
        const moving=path.length>1
        if(!moving)path.push({})
        path.at(-1).p=position(after,i)
-       const ride=events.find(e=>e.id===i&&e.type==='roll')?.ride||0
+       const ride=events.find(e=>e.id===i&&e.type==='roll')?.ride??moves.find(m=>m.id===i)?.ride??0
        return {path,ride,moving,fromSize:pieceSize(before,i),toSize:pieceSize(after,i)}
      })
      const steps=self?routes[h].path.length-1:0,jump=self&&routes[h].path.some(v=>v.jump)
@@ -273,7 +315,7 @@ export class World{
        }
      }
      const quick=this.prefs.fast||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-     const duration=quick?120:self?(jump?610:min(3180,steps*219))+225:1050
+     const duration=quick?150:(self?(jump?900:380*min(steps,7)+235*max(0,steps-7))+350:2180)*(this.prefs.slow?1.35:1)
      stages.push({who,routes,before,after,self,duration,quick,steps,step:0})
    }
    if(main)plan('hero',this.visible,middle)
@@ -347,12 +389,14 @@ export class World{
      if(this.type!=='play')return
    }
    const elapsed=leg?max(0,now-leg.start):0
-   const f=leg?min(1,elapsed/(leg.duration-(leg.quick?0:leg.self?225:86))):0
+   const u0=leg?min(1,elapsed/(leg.duration-(leg.quick?0:leg.self?300:160))):0
+   const f=leg?.self&&!leg.quick?u0+.114*Math.sin(Math.PI*u0)*u0:u0
    if(leg)this.arrived(leg,f)
    const shown=this.visible
    const phase=leg?.self&&f<1?(f*leg.steps)%1:null
    const sign=shown.players[hero].reverse?-1:1
-   this.pieces.begin(t,this.lit,phase,sign,this.wide,shown.weather==='夜风')
+   const next=leg?.self?leg.routes[hero].path[leg.step+1]?.to:(bigCity&&g.mode==='dice'?diceRoute(g,hero,1).to:null)
+   this.pieces.begin(t,this.lit,phase,sign,this.wide,shown.weather==='夜风',next)
    for(const [i,actor] of this.actors.entries()){
      const p=actor.root.position,route=leg?.routes[i]
      let size=pieceSize(shown,i),walking=false,ride=0,phase=0
@@ -381,7 +425,10 @@ export class World{
          actor.root.rotation.y+=delta(actor.root.rotation.y,target)*min(dt*23,1)
        }
      }
-     if(this.wide)size*=1.06
+     if(this.wide)size*=1.12
+     else if(i===hero)size*=1.1
+     const shot=this.shot
+     if(shot?.work&&Math.hypot(p.x-shot.t.bx,p.z-shot.t.bz)<4)size=.001
      actor.root.scale.setScalar(size)
      if(!walking)actor.root.rotation.y+=delta(actor.root.rotation.y,this.angle+(i%2?.22:-.16))*min(dt*9,1)
      actor.pose(t*(walking?1.75:1)+i*.29,walking?(ride?'idle':'walk'):pose(i))
@@ -390,14 +437,14 @@ export class World{
    this.pieces.finish()
    if(leg?.self){
      const p=this.actors[hero].root.position
-     this.goal.set(p.x*.9,.38,p.z*.9)
+     this.aim(tiles[this.lit],p.x,p.z)
      const path=leg.routes[hero].path,u=f*leg.steps,j=min(Math.floor(u),leg.steps-1)
      this.yaw=dir(path[j].to)+delta(dir(path[j].to),dir(path[j+1].to))*(u-j)
    }
    this.pivot.lerp(this.goal,1-Math.exp(-dt*12))
    this.angle+=delta(this.angle,this.yaw)*(1-Math.exp(-dt*8))
-   const pitch=this.wide?1.405:.842+.317*(1-max(0,cos(this.angle)))
-   const radius=(this.wide?max(51,48/aspect):max(12.9,15.6/aspect))/this.zoom
+   const pitch=this.wide?1.49:this.shot?.work?((bigCity?[7,9,40,43]:[31]).includes(this.shot.t.id)?.85:.62):this.shot?.t.price?.665:bigCity?.823:.842+.317*(1-max(0,cos(this.angle)))
+   const radius=this.shot?.work?max(9.2,7.1/aspect):this.shot?max(9.4,8.45/aspect):(this.wide?(bigCity?max(106,87/aspect):max(51,48/aspect)):max(12.9,15.6/aspect))/this.zoom
    this.distance=this.distance?this.distance+(radius-this.distance)*(1-Math.exp(-dt*11)):radius
    const d=this.distance
    cam.fov=39;cam.updateProjectionMatrix()
@@ -407,7 +454,7 @@ export class World{
    this.citySet.update(t);this.weather(t,shown.weather,this.wide,this.prefs.eco)
    this.r.shadowMap.enabled=!this.prefs.eco
    this.r.render(this.city,cam)
-   if(!this.paused&&!leg&&!this.wide&&this.talkEnd>now&&this.speaker===hero&&!this.prefs.eco&&h>185){
+   if(!this.paused&&!leg&&!this.shot&&!this.wide&&this.talkEnd>now&&this.speaker===hero&&!this.prefs.eco&&h>185){
      this.needActor(hero)
      const k=clamp(min((this.talkEnd-now)*.007,(now-this.talkStart)*.007),0,1)
      this.reply.paint(t,round(min(148,w*.29,h*.33)*ratio*k))

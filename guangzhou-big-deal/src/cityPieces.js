@@ -2,7 +2,9 @@
 // number draws or mutations of the game model occur in this file.
 import * as T from 'three'
 import {Batch,Frame,surface} from './cityGeometry.js'
-import {tiles,people} from './data.js'
+import {tiles,people,bigCity} from './data.js'
+import {createCrew,addition,bandHeight,storeyHeight} from './crew.js'
+import {junctions} from './econCity.js'
 const {PI,sin,cos,min,max}=Math
 const gold='#ffc349', ivory='#fff2b3', navy='#143f50'
 const inks=people.map(p=>new T.Color(p.color))
@@ -27,6 +29,37 @@ function shape(paint){
   const proto=b.mount(new T.Group(),'原型')
   proto.material.dispose()
   return proto.geometry
+}
+// An owner-coloured enamel strip with enamel stars on both faces and
+// the top. The roof silhouette remains legible when the camera swings.
+function crest(f){
+  for(const d of [-1,1]){
+    f.box(0,.205*d,0,1.17,.052,.383,gold)
+    f.box(.582*d,0,0,.059,.403,.381,gold)
+    f.box(.383*d,-.362,0,.084,.342,.108,navy)
+    f.box(.383*d,-.282,0,.128,.081,.154,gold)
+    f.blob(.59*d,.195,0,.077,.071,.207,ivory)
+  }
+}
+function star(f){
+  for(let j=0;j<10;j++){
+    const v=i=>{const a=i*PI/5,r=i%2?.076:.16;return [r*sin(a),r*cos(a)]}
+    const [x,y]=v(j),[u,w]=v(j+1)
+    for(const d of [-1,1]){
+      const front=f.child(0,0,0,d>0?0:PI)
+      f.b.face([front.at(0,0,.224),front.at(u,w,.181),front.at(x,y,.181)],ivory)
+    }
+    f.b.face([f.at(0,.242,0),f.at(u,.191,-w),f.at(x,.191,-y)],gold)
+  }
+}
+function guardBadge(f){
+  const face=[[0,.199],[-.185,.125],[-.14,-.103],[0,-.229],[.14,-.103],[.185,.125]]
+  for(const k of [1,.78]){
+    const pts=face.map(([x,y])=>f.at(x*k,y*k,k===1?0:.018))
+    for(let j=1;j<pts.length-1;j++)f.b.face([pts[0],pts[j],pts[j+1]],k===1?ivory:'#009a98')
+  }
+  f.rod([-.084,-.006,.037],[-.015,-.077,.037],.022,ivory,6)
+  f.rod([-.015,-.077,.037],[.098,.065,.037],.022,ivory,6)
 }
 function makeFloor(f){
   f.box(0,.5,0,1,1,1,'#ffdea1')
@@ -169,7 +202,7 @@ function water(scene){
   // Extend the edge texels into the distance for ultrawide and panned views.
   const plane=new T.PlaneGeometry(460,460)
   const uv=plane.attributes.uv
-  for(let i=0;i<uv.count;i++)uv.setXY(i,.5+(uv.getX(i)-.5)*460/64,.5+(uv.getY(i)-.5)*460/64)
+  for(let i=0;i<uv.count;i++)uv.setXY(i,.5+(uv.getX(i)-.5)*460/(bigCity?86:64),.5+(uv.getY(i)-.5)*460/(bigCity?86:64))
   const sea=new T.Mesh(plane,new T.MeshBasicMaterial({map:texture,fog:false}))
   sea.rotation.x=-PI/2;sea.position.y=-1.28;sea.name='江心沙洲';scene.add(sea)
   return sea
@@ -179,11 +212,18 @@ export function createPieces(scene,roofs){
     new T.MeshBasicMaterial({vertexColors:true}):new T.MeshLambertMaterial({vertexColors:true}))
   const sea=water(scene)
   const cycles=props('街坊单车',5,shape(bike)),taxis=props('羊城专车',5,shape(cab))
-  const floors=props('骑楼加层',48,shape(makeFloor)),cornices=instances(scene,'掌柜招牌',24,new T.BoxGeometry(),new T.MeshBasicMaterial())
-  const enamel=instances(scene,'屋顶徽章',24,new T.BoxGeometry(),new T.MeshBasicMaterial())
-  const levels=instances(scene,'铺头星级',72,new T.OctahedronGeometry(.147),new T.MeshBasicMaterial({color:ivory}))
-  const barricades=props('街坊路障',36,shape(makeBarrier))
-  const ownership=instances(scene,'路障归属',36,new T.BoxGeometry(),new T.MeshBasicMaterial())
+  const count=max(1,roofs.length)
+  const plain=(name,n,geometry=new T.BoxGeometry())=>instances(scene,name,n,geometry,new T.MeshBasicMaterial())
+  const floors=props('骑楼加层',count*2,shape(makeFloor)),cornices=plain('掌柜招牌',count)
+  const enamel=plain('屋顶徽章',count),levels=props('铺头星级',count*3,shape(star),true)
+  const edging=props('金边匾额',count,shape(crest),true)
+  const lamps=plain('连街灯串',count*9,new T.IcosahedronGeometry(.073,0))
+  const board=props('工程围挡',count,shape(makeBarrier))
+  const badges=props('街坊护铺',count,shape(guardBadge),true)
+  const barricades=props('街坊路障',tiles.length,shape(makeBarrier))
+  const ownership=plain('路障归属',tiles.length)
+  const pearl=new T.Color(ivory),honey=new T.Color('#ffcc26'),litUp=new T.Color('#fffed6')
+  const burnt=new T.Color('#f46730'),cool=new T.Color('#5bf2de')
   const metal=props('黄铜底座',5,shape(makeRim)),pegs=instances(scene,'棋子',5,new T.CylinderGeometry(.49,.53,.021,32),new T.MeshBasicMaterial())
   const shadow=surface(64),c=shadow.ctx
   const grad=c.createRadialGradient(32,32,5,32,32,32)
@@ -194,8 +234,10 @@ export function createPieces(scene,roofs){
   const edge=new T.Mesh(ground,new T.MeshBasicMaterial({map:borders(),transparent:true,depthWrite:false}))
   const ahead=new T.Mesh(ground,new T.MeshBasicMaterial({map:arrow(),transparent:true,depthWrite:false}))
   edge.name='脚下光圈';ahead.name='下一步';scene.add(edge,ahead)
-  const roofSet=[floors,cornices,enamel,levels]
+  const roofSet=[floors,cornices,enamel,edging,levels,lamps,board,badges]
+  let crew,active,clock=0
   function reset(g,animate,now){
+    clock=now
     barricades.count=ownership.count=0
     for(const {tile,owner} of g.blocks||[]){
       const t=tiles[tile],angle=t.angle+.1,x=t.x-.89*sin(t.angle),z=t.z-.89*cos(t.angle)
@@ -203,26 +245,77 @@ export function createPieces(scene,roofs){
       put(ownership,x,.855,z,angle,1.12,.085,.16,inks[owner])
     }
     flush(barricades);flush(ownership)
+    const totals=new Map()
+    for(const {id} of roofs){
+      const owner=g.lots[id].owner
+      if(owner<0)continue
+      const k=tiles[id].area*people.length+owner
+      totals.set(k,1+(totals.get(k)||0))
+    }
     for(const r of roofs){
-      const {owner,level}=g.lots[r.id]
-      if(owner===r.owner&&level===r.level)continue
+      const l=g.lots[r.id],owner=l.owner,closed=l.closedUntil>=g.day
+      const level=closed?max(1,l.level-1):l.level
+      const linked=totals.get(tiles[r.id].area*people.length+owner)>1
+      const status=closed?'closed':l.notice?'pending':l.shield||l.safeUntil>=g.day?'safe':''
+      if(owner===r.owner&&level===r.level&&status===r.status&&linked===r.linked&&l.style===r.style)continue
+      r.oldStatus=r.status;r.oldStyle=r.style;r.oldLinked=r.linked
+      r.status=status;r.style=l.style;r.linked=linked
+      r.oldOwner=r.owner??-1;r.oldLevel=r.level??0
       r.from=r.amount||0;r.target=level;r.owner=owner;r.level=level
-      r.start=animate&&owner>=0?now:now-1
+      r.start=animate&&owner>=0&&r!==active?.roof?now:now-1
       r.appear=r.from===0||r.from===r.target
       r.moving=true
     }
     updateRoofs(now)
   }
-  function updateRoofs(now){
-    if(!roofs.some(r=>r.moving))return
+  function showWork(e,progress){
+    if(!e||e.festival||e.winner===-1)return clearWork()
+    const p=max(0,min(1,progress))
+    if(active?.event!==e){
+      if(active)clearWork()
+      const r=roofs.find(x=>x.id===e.tile)
+      if(!r)return
+      crew??=createCrew(scene,makeFloor)
+      const sale=e.type==='sell',purchase=e.type==='buy'||e.type==='auction'
+      // Classic buy events predate the seller field. Retain the previous
+      // owner's colour on takeover until the handover itself.
+      const transfer=sale?e.other:e.seller??e.other??(!bigCity&&purchase?r.oldOwner:-1)
+      const to=sale?(transfer>=0?1:0):e.level??(purchase?1:r.level)
+      const from=purchase?(transfer>=0?1:0):
+        e.fromLevel??(sale?r.oldLevel||1:e.type==='demolish'?to+1:max(0,to-1))
+      const before=purchase?transfer??-1:e.id
+      const after=sale?transfer??-1:e.winner??e.id
+      active={event:e,roof:r,type:e.type,from,to,before,after}
+      r.amount=r.target;r.moving=false
+    }
+    const r=active.roof
+    active.progress=p
+    active.frame=crew.pose(tiles[r.id],r,active,p)
+    updateRoofs(clock,true)
+  }
+  // On skip, backgrounding, or replacement resolve directly to the latest
+  // real game snapshot. No deferred tweens or timers can change it later.
+  function clearWork(){
+    if(!active)return
+    crew.hide()
+    const r=active.roof
+    r.moving=false;r.amount=r.target
+    active=null
+    updateRoofs(clock,true)
+  }
+  function updateRoofs(now,force=false){
+    if(!force&&!roofs.some(r=>r.moving))return
     roofSet.forEach(m=>m.count=0)
     for(const r of roofs){
-      const {id,width,cornice,level,owner}=r, t=tiles[id],angle=t.angle
-      const q=min(1,max(0,(now-r.start)*1.85))
-      const k=1-(1-q)**3+sin(q*PI)*.13
+      const {id,width,cornice}=r,t=tiles[id],angle=t.angle
+      const q=r.moving?min(1,max(0,(now-r.start)*1.85)):1
+      const k=1-(1-q)**3+sin(q*PI)*.095
       r.moving=q<1
       r.amount=r.from+(r.target-r.from)*k
-      const h=min(1,r.amount)*.138+max(0,r.amount-1)*.414
+      const shown=r===active?.roof?active.frame:null
+      const owner=shown?.owner??r.owner,level=shown?.level??r.level
+      const amount=shown?.amount??r.amount
+      const h=shown?.roofHeight??addition(amount)
       if(h!==r.last){
         r.last=h
         for(const {lo,hi,vertices,baseline} of r.parts){
@@ -230,32 +323,66 @@ export function createPieces(scene,roofs){
           vertices.addUpdateRange(3*lo,(hi-lo)*3);vertices.needsUpdate=true
         }
       }
-      if(owner<0)continue
       const x=t.bx,z=t.bz,dy=cos(angle),dx=sin(angle)
-      const band=min(.14,h)
-      put(cornices,x,cornice+band*.5,z,angle,width+.09,band,1.57,inks[owner])
-      for(let j=0;j<2;j++){
-        const y=band+.414*j,thickness=min(h-y,j===1?.67:.414)
-        if(thickness>0)put(floors,x,cornice+y+thickness*.5,z,angle,width-.066,thickness,1.422)
+      const band=min(bandHeight,addition(amount))
+      if(amount>0){
+        const ink=inks[owner]||inks[active?.before]||pearl
+        put(cornices,x,cornice+band*.5,z,angle,width+.09,band,1.57,ink)
+        for(let j=0;j<2;j++){
+          const y=band+storeyHeight*j,thickness=min(addition(amount)-y,storeyHeight)
+          // makeFloor uses the sill, not the centre of the storey, as y=0.
+          if(thickness>0)put(floors,x,cornice+y,z,angle,width-.063,thickness,1.422)
+        }
       }
-      // Raised gold studs on the enamel crest remain visible from both sides.
-      const s=r.appear?max(.001,k):1
-      const y=cornice+h+.49+(1-q)*.35
-      put(enamel,x,y,z,angle,1.14*s,.32*s,.52*s,inks[owner])
+      if(owner<0)continue
+      const s=shown?max(.001,shown.sign):r.appear?max(.001,k):1
+      const y=cornice+h+.784+(1-q)*.35
+      put(enamel,x,y,z,angle,1.153*s,.387*s,.355*s,inks[owner])
+      put(edging,x,y,z,angle,s,s,s)
       for(let j=0;j<level;j++){
-        const u=(j-(level-1)*.5)*.306*s
-        put(levels,x+u*dy,y+.15*s,z-u*dx,angle,s,s,1.24*s)
+        const u=(j-(level-1)*.5)*.314*s
+        put(levels,x+u*dy,y,z-u*dx,angle,s,s,s)
+      }
+      const starting=shown&&active.progress<.082
+      if(!shown||shown.finished||starting){
+        const status=starting?r.oldStatus:r.status
+        if(status==='safe')put(badges,x+.718*dy+.273*dx,y+.041,z-.718*dx+.273*dy,angle,1.19,1.19,1.19)
+        else if(status)put(board,x+1.32*dx,status==='closed'?.264:.297,z+1.32*dy,angle,.954,status==='closed'?1.243:.773,.782)
+      }
+      let glow=shown?.shine||0
+      if(r.linked&&!shown&&active?.after===owner&&t.area===tiles[active.roof.id].area){
+        // Chase the opening light along the other doors in this district.
+        const beat=(active.progress-.704-.038*(id%4))/.158
+        glow=sin(PI*min(1,max(0,beat)))
+      }
+      const prior=shown&&active.progress<.545
+      const style=prior?r.oldStyle:r.style,linked=prior?r.oldLinked:r.linked
+      const accent=style==='steady'?cool:style==='street'?burnt:honey
+      const bulbs=linked||glow>0?9:style?5:0
+      if(bulbs&&s>.094)for(let j=0;j<bulbs;j++){
+        const u=(j/(bulbs-1)-.5)*width*.905
+        const scale=s*(.703+.927*glow+(linked?.222:0))
+        put(lamps,x+u*dy+.804*dx,cornice+band*.49,z-u*dx+.804*dy,angle,scale,scale,scale,
+          glow>.488?litUp:j%2?pearl:accent)
       }
     }
     roofSet.forEach(flush)
   }
-  function begin(now,tile,phase,sign,wide,night){
+  function begin(now,tile,phase,sign,wide,night,nextIndex){
+    clock=now
     updateRoofs(now)
     cycles.count=taxis.count=metal.count=pegs.count=shadows.count=0
-    const t=tiles[tile],next=tiles[(tile+36+sign)%36]
+    const t=tiles[tile],n=bigCity?junctions[0].first:tiles.length
+    let next=tiles[nextIndex]
+    if(!next&&tile>=n){
+      const f=junctions.find(j=>tile>=j.first&&tile<=j.end)
+      next=tiles[sign>0&&tile===f.end?f.merge:sign<0&&tile===f.first?f.tile:tile+sign]
+    }
+    next??=tiles[(tile+n+sign)%n]
     const k=phase===null?.5+.5*sin(now*4.8):1-phase
     edge.position.set(t.x,.259,t.z);edge.scale.setScalar(2.485+k*.084);edge.material.opacity=.83+.17*k
-    ahead.visible=!wide
+    edge.visible=!active
+    ahead.visible=!wide&&!active&&next!==t&&Math.hypot(next.x-t.x,next.z-t.z)<3.65
     if(ahead.visible){
       ahead.position.set(t.x+(next.x-t.x)*.5,.287,t.z+(next.z-t.z)*.5)
       ahead.rotation.y=Math.atan2(next.x-t.x,next.z-t.z)
@@ -278,5 +405,5 @@ export function createPieces(scene,roofs){
     put(shadows,p.x+.1,.254,p.z-.052,0,scale,1,scale)
   }
   function finish(){flush(metal);flush(pegs);flush(shadows);flush(cycles);flush(taxis)}
-  return {reset,begin,actor,finish}
+  return {reset,begin,actor,finish,showWork,clearWork}
 }

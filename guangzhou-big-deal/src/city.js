@@ -1,3 +1,5 @@
+import {bigCity} from './data.js'
+import {createGrandCity} from './city3.js'
 // The playing surface, characters and camera are supplied by the board renderer.
 import * as T from 'three';
 import {Batch,Frame} from './cityGeometry.js';
@@ -8,6 +10,7 @@ import {landmarks} from './cityLandmarks.js';
 import {movement} from './cityMotion.js';
 
 export function createCity() {
+  if(bigCity)return createGrandCity()
   let seed=510101;
   const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const root=new T.Group();

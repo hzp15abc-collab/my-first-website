@@ -1,4 +1,4 @@
-import {people,tiles,areas} from './data.js'
+import {people,tiles,areas,bigCity} from './data.js'
 import {rides,diceRoute,preview,cardsFor,rent,income,canCard} from './econ.js'
 import {icon as I,btn as B,face as F} from './icons.js'
 
@@ -38,18 +38,19 @@ const vehicle=i=>'<svg class="vehicle" viewBox="0 0 56 37" stroke="#253d3d" stro
 const spots=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]]
 export const pip=v=>'<i aria-hidden="true" class="littleDie d'+v+'">'+spots[v].map(n=>'<u style="grid-area:'+(1+Math.floor(n/3))+' / '+(n%3+1)+'"></u>').join('')+'</i>'
 const rideSwitch=(g,index,compact=false)=>'<div class="fleet'+(compact?' compact':'')+'">'+rides.map((r,i)=>B('ride',vehicle(i)+'<b>'+r.name+'</b><small>'+r.count+'骰'+(r.fee?' · '+r.fee+'万':' · 免费')+'</small>',(i===index?'selected':''),i,g.players[g.hero].cash<r.fee,r.name+'，掷'+r.count+'颗骰子，'+(r.fee?r.fee+'万':'免费'))).join('')+'</div>'
-export function rollBar(g,index,nav){
+export function rollBar(g,index,nav,pocket){
  const p=g.players[g.hero],s=outlook(g,index),r=rides[index],stop=s.rows.find(x=>x.block),risk=s.charge
  const msg=p.reverse?'调头中 · 本次倒走':stop?'前方有桩 · 最远 '+Math.abs(stop.steps)+' 格':p.shield?'街坊罩 · 免租一次':g.usedCard?'今日已出牌':g.day===1?'手牌有遥控骰，可以自选点数':'空铺 '+pct(s.free,s.total)+'　付租 '+pct(risk,s.total)
  const tray='<span class="handDice">'+[5,4,2].slice(0,r.count).map(pip).join('')+'</span>'
  return '<section class="dock throwDock">'+
-   '<div class="approach">'+B('odds','<span>'+msg+'</span><b>看落点 '+I('next')+'</b>','readRoad')+'</div>'+
+   pocket+'<div class="approach">'+B('odds','<span>'+msg+'</span><b>看落点 '+I('next')+'</b>','readRoad')+'</div>'+
    '<div class="rideRow">'+rideSwitch(g,index)+B('roll',tray+'<strong>掷骰子</strong><small>'+(p.reverse?'倒走 ':'')+r.count+'–'+(r.count*6)+' 点</small>','rollKey',g.day,false,'掷骰子，'+r.name+'，共'+r.count+'颗')+'</div>'+nav+'</section>'
 }
 export function oddsSheet(g,index){
  const s=outlook(g,index),p=g.players[g.hero]
+ const crossing=bigCity&&s.rows.some(r=>r.fork)
  const projected={...g,players:g.players.map(q=>q===p?{...p,cash:q.cash-rides[index].fee}:q)}
- return rideSwitch(g,index,true)+'<div class="spectrum">'+[['空铺',s.free],['付租',s.charge],['自家',s.own],['特殊格',s.other],['免租',s.shielded]].filter(v=>v[1]||v[0]==='付租').map(([k,v])=>'<span>'+k+'<b>'+pct(v,s.total)+'</b></span>').join('')+'</div>'+
+ return rideSwitch(g,index,true)+(crossing?B('roadPrefs',p.branch==null?'岔口暂按主路算 · 比较两条路':p.branch?'已选支路 · 比较落点':'已选主路 · 比较落点','compareFork'):'')+'<div class="spectrum">'+[['空铺',s.free],['付租',s.charge],['自家',s.own],['特殊格',s.other],['免租',s.shielded]].filter(v=>v[1]||v[0]==='付租').map(([k,v])=>'<span>'+k+'<b>'+pct(v,s.total)+'</b></span>').join('')+'</div>'+
  '<p class="hint">'+(p.reverse?'这次调头倒走。':'')+'按 '+s.total+' 种等可能点数组合计算。遇到别人的路桩会提前停下。点地名看详情。</p>'+
  '<div class="stops">'+s.rows.map(r=>{
    const tile=tiles[r.to],l=g.lots[r.to],danger=l.owner>=0&&l.owner!==g.hero&&!p.shield
@@ -57,8 +58,10 @@ export function oddsSheet(g,index){
    return B('tile','<b>'+r.first+(r.last>r.first?'–'+r.last:'')+' 点</b><span>'+tile.name+' '+note+'<small>'+preview(r.lap?{...projected,players:projected.players.map(q=>q.id===g.hero?{...q,cash:q.cash+(q.id===1?38:26)}:q)}:projected,r.to)+'</small></span><strong>'+pct(r.weight,s.total)+'</strong><i style="width:'+r.weight/s.total*100+'%"></i>','item '+(danger?'risk':''),r.to)
  }).join('')+'</div>'
 }
-const cardArt=['dice','shield','shop','ticket','gong','order','gift','key','stop','reverse']
+const cardArt=['dice','shield','shop','ticket','gong','order','gift','key','stop','reverse','works','guard']
 const lineArt={
+ works:'M3 12h26v9H3z M7 12l6 9m2-9 6 9m2-9 6 9M6 22v5m20-5v5',
+ guard:'M4 7l12-4 12 4v9Q27 25 16 29Q5 25 4 16zM10 16l4 4 8-9',
  shield:'M16 3l11 4v9c-1 7-6 11-11 13C11 27 6 23 5 16V7zM10 15l4 4 8-9',
  ticket:'M3 7h26v6q-5 3 0 6v6H3v-6q5-3 0-6zM21 7v3m0 5v2m0 5v3M9 16h8m-3-3 3 3-3 3',
  gong:'M12 5h8l3 5v9l4 5H5l4-5v-9zM14 28h4M6 5 3 10M26 5l3 5',
@@ -68,7 +71,7 @@ const lineArt={
  stop:'M5 25h22M7 25v-5m18 5v-5M4 9h24v10H4zM6 18l5-8m2 8 5-8m2 8 5-8',
  reverse:'M7 26V13a9 9 0 1118 0v9m-6-6 6 6 5-6'
 }
-function art(id){
+export function art(id){
  const k=cardArt[id]
  return k==='dice'?pip(4):k==='shop'?I('shop'):'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+lineArt[k]+'"/></svg>'
 }
@@ -97,8 +100,8 @@ export function rivals(g,events){
 export function travelView(g,events,leg){
  const hero=g.hero,action=events.find(e=>e.id===hero&&e.type==='move'),r=events.find(e=>e.id===hero&&e.type==='roll')
  if(leg==='rivals')return '<b class="screenCall">老友出招</b>'+rivals(g,events)
+ if(leg==='roll')return '<b class="screenCall">'+(r.controlled?'遥控骰':rides[r.ride].name+(r.fee?' −'+r.fee+'万':''))+' · '+r.faces.length+' 颗骰子</b><div class="comeOn">'+['发','围','喇','！'].map((t,n)=>'<i style="--i:'+n+'">'+t+'</i>').join('')+'</div>'
  if(!action)return ''
- if(leg==='roll')return '<b class="screenCall">'+(r.controlled?'遥控骰':rides[r.ride].name)+' · '+r.faces.length+' 颗骰子</b><div class="comeOn">'+['发','围','喇','！'].map((t,n)=>'<i style="--i:'+n+'">'+t+'</i>').join('')+'</div>'
  return '<b class="screenCall">'+(r?r.faces.map(pip).join('')+'　':'')+(action.jump?'直达':action.steps<0?'调头倒走':'沿街出发')+'</b><div class="odometer"><strong>'+tiles[action.to].name+'</strong><b id="remaining">'+(action.jump?'转乘中':'余 '+Math.abs(action.steps)+' 格')+'</b></div>'+(action.stoppedBy!=null?'<small>撞上'+people[action.stoppedBy].nick+'的拦路桩</small>':'')
 }
 export function deed(g,c,quip){

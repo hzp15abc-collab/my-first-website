@@ -154,7 +154,7 @@ function toss(c,face,index,count,ms,eco){
   }
 }
 
-export function castDice(host,faces,{fast=false,eco=false,fx,steps}={}){
+export function castDice(host,faces,{fast=false,eco=false,fx,steps,slow=false}={}){
   if(!host||!Array.isArray(faces)||!faces.length||faces.length>3||faces.some(n=>!Number.isInteger(n)||n<1||n>6))return {finish(){},finished:Promise.resolve()}
   const root=document.createElement('div')
   root.className='gz-cast'
@@ -172,7 +172,7 @@ export function castDice(host,faces,{fast=false,eco=false,fx,steps}={}){
     root.remove();resolve()
   }
   const result={finish,finished}
-  const duration=fast?300:1450
+  const duration=fast?325:slow?2520:1890
   timer=setTimeout(finish,duration+55)
   host.append(root)
   const cue=name=>{try{fx?.(name)}catch{}}

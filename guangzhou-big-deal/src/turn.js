@@ -42,7 +42,7 @@ export function turnPlayer(world,opts,fx){
        if(move&&bar()&&job.dice){
          bar().innerHTML=travelView(g,events,'hero')
          world.onStep(0,move.to)
-         job.timer=setTimeout(finish,opts.fast?40:500)
+         job.timer=setTimeout(finish,opts.fast?90:1160)
        }else finish()
        return
      }
@@ -53,7 +53,7 @@ export function turnPlayer(world,opts,fx){
    if(roll){
      if(bar())bar().innerHTML=travelView(g,events,'roll')
      try{
-       job.cast=castDice(document.querySelector('#space'),roll.faces,{steps:move?.steps,eco:opts.eco,fast:opts.fast||matchMedia('(prefers-reduced-motion: reduce)').matches,fx})
+       job.cast=castDice(document.querySelector('#space'),roll.faces,{steps:move?.steps,eco:opts.eco,slow:opts.slow,fast:opts.fast||matchMedia('(prefers-reduced-motion: reduce)').matches,fx})
        job.cast.finished.then(walk,walk)
      }catch{walk()}
    }else walk()

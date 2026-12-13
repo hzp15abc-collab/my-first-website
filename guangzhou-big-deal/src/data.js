@@ -1,3 +1,5 @@
+import { grandTiles,extraAreas } from "./city3Data.js"
+export const bigCity=typeof location!=="undefined"?new URLSearchParams(location.search).get("classic")!=="1":typeof process!=="undefined"&&process.env.GZ3==="1"
 export const people=[
  ['七星瓢虫','#ee5a4f','七星高照','每逢第 7 天收 37 万，开局多一张牌','七仔','数口精，慢慢嚟，一铺赚返晒。'],
  ['南沙仔','#1987ff','码头折扣','直接买铺省 8%，每圈多收 12 万','阿沙','你哋慢慢拣，我去码头攞货先。'],
@@ -17,6 +19,7 @@ export const areas=[
  ['宝业路','海珠','#d5702e','夜宵一条街，等位的人比凳仔还多。'],
  ['南沙港','南沙','#367a9e','快船靠岸，第一批鲜果等紧人嚟接货。']
 ].map(([name,tag,color,desc],id)=>({name,tag,color,desc,id}))
+if(bigCity)areas.push(...extraAreas)
 const city=[
  ['榕树头','start'],['市桥白卖',44,11,0],['糖水铺',58,14,0],['醒狮社',54,13,2],
  ['打铜铺',58,14,1],['骑楼奇遇','luck'],['恩宁茶楼',78,18,0],['广彩坊',72,16,2],
@@ -28,7 +31,7 @@ const city=[
  ['夜市礼','card'],['湿辣牛河',64,16,0],['炭烧生蚝',83,21,0],['大排档',88,22,0],
  ['港口银行','bank'],['果蔬冷库',66,15,1],['滨海乐园',76,17,2],['码头礼','card']
 ]
-export const tiles=city.map(([name,p,rent=0,sector=0],id)=>{
+export const tiles=bigCity?grandTiles:city.map(([name,p,rent=0,sector=0],id)=>{
  const side=Math.floor(((id+4)%36)/9),k=((id+4)%9)*2.5-11.25
  let [x,z]=[[-k,11.25],[-11.25,-k],[k,-11.25],[11.25,k]][side]
  const sign=side===1?-1:1

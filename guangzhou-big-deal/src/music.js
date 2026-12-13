@@ -93,6 +93,13 @@ const recipes={
   sweep:[.325,(t,p,h,m,l)=>(1.65*l+.72*m+.088*h)*sin(t*9.666)**2],
   coin:[.59,(t,p,h,m)=>(.51*sin(3.49*p)+.38*sin(5.2*p)+.26*sin(7.81*p)+.26*sin(10.17*p))
     *exp(-13*t)+(.32*h+.39*m)*exp(-108*t)],
+  // Short steel ring on wood, then the sliding rubble of a shop sign coming down.
+  mallet:[.26,(t,p,h,m,l)=>(.71*sin(.47*p)+.3*sin(.71*p)+1.2*l+.43*m)*exp(-37*t)
+    +(.26*sin(3.12*p)+.18*sin(4.72*p)+.42*h)*exp(-21*t),.00045],
+  rubble:[.55,(t,p,h,m,l,n)=>{
+    const chips=.55+.22*sin(149*t)+.18*sin(431*t)+.16*sin(197*t);
+    return (1.8*l+.87*m+.17*h+.18*n)*chips*exp(-5*t)+.37*sin(.28*p-142*t*t)*exp(-13*t);
+  }],
   // Small, infrequent exterior sounds. No recorded voices or asset fetches.
   ferry:[2.3,(t,p,h,m,l)=>{
     const q=.304*p+.57*sin(11*t);
@@ -323,23 +330,30 @@ function arrange(band,i,at){
 }
 
 const intervals={tap:.055,step:.078,deal:.22,buy:.26,upgrade:.34,negative:.47,rent:.25,cash:.19,
+  pay:.27,stamp:.16,hammer:.105,tear:.36,open:.33,
   news:.49,auction:.53,bid:.15,card:.17,turn:.35,win:1.5,lose:1.5,select:.081,whoosh:.19,dice:.42};
+// Hold the score down until the last physical accent. Release is independent
+// of voice ducking, so cancelling a line cannot mask a closing till.
+const foregroundSeconds={pay:.61,rent:.69,cash:.42,stamp:.26,hammer:.18,tear:.48,open:.62,buy:.47,upgrade:.56};
 const quiet=p=>p?.catch?.(()=>{});
 const areas=['old','city','river'];
 // Offset the difference between the sparse acoustic trio and the full city mix.
 const trim={menu:.89,old:1.27,city:.77,river:1,bid:1.05,victory:.96,loss:1.04};
 export class Band{
   constructor(){
-    this.scene='menu';this.opts={music:true,fx:true};
+    this.scene='menu';this.opts={music:true,fx:true,voice:true};
     this.ctx=null;this.clock=null;this.closed=false;
     this.nodes=new Set();this.bank={};this.fired={};this.cursors={};
     this.hidden=!!globalThis.document?.hidden;
+    this.recoveryNeeded=false;this.blocked=false;
     this.visibility=()=>this.hide(!!document.hidden);
     this.pageHide=()=>this.hide(true);
     this.pageShow=()=>this.hide(!!globalThis.document?.hidden);
+    this.focus=()=>{if(this.active&&this.ctx)this.checkDevice()};
     globalThis.document?.addEventListener('visibilitychange',this.visibility);
     globalThis.addEventListener?.('pagehide',this.pageHide);
     globalThis.addEventListener?.('pageshow',this.pageShow);
+    globalThis.addEventListener?.('focus',this.focus);
     // A gesture may arrive before priming finishes. Only missing instruments
     // are then made on demand. Never open an audio device during warm-up.
     if(globalThis.AudioBuffer){
@@ -357,25 +371,30 @@ export class Band{
     }
   }
   get paused(){return this.hidden||this.scene==='pause'}
+  get enabled(){return this.opts.music||this.opts.fx||this.opts.voice}
+  get active(){return !this.closed&&!this.paused&&this.enabled}
   gain(to,v){
     const g=this.ctx.createGain();g.gain.value=v;g.connect(to);return g;
   }
   unlock(){
     if(this.closed)return;
+    this.gesture=true;
+    if(!this.active)return;
     if(this.ctx){
-      if(!this.paused&&this.ctx.state!=='running')this.wake();
+      if(this.ctx.state==='closed'){this.reconnect();return}
+      // A tap can resume a session even if a previous, non-gesture resume is pending.
+      if(this.ctx.state!=='running')this.wake();
       return;
     }
     const AC=globalThis.AudioContext||globalThis.webkitAudioContext;
-    if(!AC)return;
+    if(!AC){this.notify(true);return}
     try{
       const c=this.ctx=new AC();
       // Warm the device synchronously inside pointerdown for mobile Safari.
       const sample=c.createBufferSource();
       sample.buffer=c.createBuffer(1,1,c.sampleRate);
       sample.connect(c.destination);sample.start();
-      if(!this.paused)this.wake();
-      const ceiling=c.createWaveShaper(),curve=new Float32Array(2049);
+      const ceiling=this.ceiling=c.createWaveShaper(),curve=new Float32Array(2049);
       for(let j=0;j<curve.length;j++){
         const x=(j-1024)/1024,a=abs(x);
         curve[j]=a<=.53?x:Math.sign(x)*(.53+.24*Math.tanh((a-.53)/.24));
@@ -386,6 +405,7 @@ export class Band{
       this.master=this.gain(this.output,1.18);
       this.music=this.gain(this.master,1);
       this.effects=this.gain(this.master,1);
+      this.actions=this.gain(this.master,1);
       this.track=this.gain(this.music,1);
       // Two damped stereo reflections. No feedback or unbounded reverb.
       for(const [dt,pan,v] of [[.071,-.64,.091],[.143,.68,.078]]){
@@ -394,14 +414,116 @@ export class Band{
         this.track.connect(d);d.connect(lp);
         lp.connect(this.pan(this.gain(this.music,v),pan));
       }
-      if(this.paused)this.sleep();
-      else this.startMusic();
+      this.stateChange=()=>{if(this.ctx===c&&this.active)this.checkDevice()};
+      c.addEventListener?.('statechange',this.stateChange);
+      this.watch();
+      this.wake();
+      this.startMusic();
     }catch{
-      try{quiet(this.ctx?.close())}catch{}
-      this.ctx=null;
+      this.detachDevice();
+      this.notify(true);
     }
   }
-  wake(){try{quiet(this.ctx?.resume())}catch{}}
+  notify(needed){
+    needed=!!(this.active&&needed);
+    if(this.recoveryNeeded===needed)return;
+    this.recoveryNeeded=needed;
+    this.onRecovery?.(needed);
+  }
+  settle(ok){
+    const pending=this.pending;
+    this.pending=null;
+    pending?.resolve(ok);
+  }
+  // Must construct and prime the replacement in the click stack. Awaiting
+  // close() or an earlier resume() here can lose iOS user activation.
+  reconnect(){
+    if(!this.active)return Promise.resolve(false);
+    if(this.pending)return this.pending.promise;
+    this.detachDevice();
+    let resolve;
+    const promise=new Promise(r=>{resolve=r});
+    this.pending={resolve,promise};
+    this.unlock();
+    if(!this.ctx)this.settle(false);
+    return promise;
+  }
+  detachDevice(){
+    const c=this.ctx;
+    if(!c)return;
+    c.removeEventListener?.('statechange',this.stateChange);
+    this.unwatch();
+    this.quietGraph();
+    // Disconnect even if the native close() promise hangs. Never leave the old
+    // graph audible alongside a freshly unlocked one.
+    try{this.ceiling?.disconnect()}catch{}
+    try{quiet(c.close())}catch{}
+    this.ctx=this.output=this.master=this.ceiling=null;
+    this.music=this.effects=this.actions=this.track=null;
+    this.blocked=false;
+  }
+  quietGraph(){
+    this.onAudioDrop?.();
+    this.stopMusic(true);
+    this.stop('fx',true);
+    this.duck(0);
+  }
+  unwatch(){
+    clearTimeout(this.probe);
+    this.probe=null;
+    this.settle(false);
+  }
+  watch(){
+    if(!this.active||!this.ctx)return;
+    this.mark=this.ctx.currentTime;
+    this.stalls=0;
+    this.scheduleProbe(240);
+  }
+  scheduleProbe(ms){
+    clearTimeout(this.probe);
+    const c=this.ctx;
+    this.probe=setTimeout(()=>{
+      if(this.ctx!==c||!this.active)return;
+      // A running state alone is insufficient on WebKit. Use progression of
+      // the render clock, without opening a microphone or probing output IDs.
+      if(c.state==='running'&&c.currentTime>this.mark){
+        this.stalls=0;
+        if(this.blocked){this.blocked=false;this.startMusic()}
+        this.notify(false);
+        this.settle(true);
+      }else{
+        ++this.stalls;
+        if(this.stalls===1)this.checkDevice(true);
+        if(this.stalls>=4||c.state==='closed'){
+          this.notify(true);
+          this.settle(false);
+        }
+      }
+      this.mark=c.currentTime;
+      if(this.active&&this.ctx===c)this.scheduleProbe(this.stalls&&this.stalls<4?240:1000);
+    },ms);
+  }
+  checkDevice(stalled=false){
+    const c=this.ctx;
+    if(!c||!this.active)return;
+    if(c.state==='running'&&!stalled){
+      // A suspend event can arrive after the page was already shown again.
+      // Resume its scheduler promptly, but never trust this event on a frozen clock.
+      if(this.blocked&&!this.stalls){this.blocked=false;this.startMusic()}
+      return;
+    }
+    if(!this.blocked){
+      this.blocked=true;
+      this.quietGraph();
+      if(!stalled)this.watch();
+      // One automatic retry per interruption. Queue resume immediately, even
+      // when suspend never resolves. Stay quiet on failure until the clock runs.
+      if(c.state==='running')this.sleep();
+      if(c.state!=='closed')this.wake();
+    }
+    if(c.state==='closed'){this.notify(true);this.settle(false)}
+  }
+  wake(){if(this.active)try{quiet(this.ctx?.resume())}catch{}}
   sleep(){try{quiet(this.ctx?.suspend())}catch{}}
   hide(value){
     if(this.hidden===value||this.closed)return;
@@ -409,11 +531,17 @@ export class Band{
     if(this.ctx)this.refresh();
   }
   refresh(){
-    this.stopMusic();
-    if(this.paused){
-      this.stop('fx',true);this.fired={};this.duck(0);this.sleep();
+    if(!this.active){
+      this.unwatch();
+      this.blocked=false;
+      this.quietGraph();
+      this.notify(false);
+      this.sleep();
     }else{
-      if(this.ctx.state!=='running')this.wake();
+      if(this.probe==null){
+        this.watch();
+        this.wake();
+      }else if(this.ctx.state!=='running')this.wake();
       this.startMusic();
     }
   }
@@ -425,8 +553,10 @@ export class Band{
     if(this.ctx)this.refresh();
   }
   set(values={}){
-    const {music,fx}=values;
+    const {music,fx,voice}=values;
     if(this.closed)return;
+    const wasEnabled=this.enabled;
+    if(typeof voice==='boolean')this.opts.voice=voice;
     if(typeof fx==='boolean'&&this.opts.fx!==fx){
       this.opts.fx=fx;
       if(!fx){this.stop('fx');this.fired={}}
@@ -435,17 +565,30 @@ export class Band{
       this.opts.music=music;
       if(music)this.startMusic();else this.stopMusic();
     }
+    if(wasEnabled!==this.enabled){
+      if(this.ctx)this.refresh();
+      else if(this.enabled&&this.gesture)this.unlock();
+      else this.notify(false);
+    }
   }
   duck(seconds=0){
-    if(!this.ctx||this.closed)return;
+    if(!this.ctx||!this.actions||this.closed)return;
     const t=this.ctx.currentTime;
     this.until=seconds>0?max(this.until||0,t+min(60,seconds)):0;
-    for(const [bus,depth] of [[this.music,.235],[this.effects,.52]]){
+    for(const [bus,depth] of [[this.music,.235],[this.effects,.52],[this.actions,.84]]){
       const g=bus.gain;
       g.cancelScheduledValues(t);
       g.setTargetAtTime(this.until?depth:1,t,this.until ? .014 : .076);
       if(this.until)g.setTargetAtTime(1,this.until,.105);
     }
+  }
+  spotlight(duration=0){
+    if(!this.track)return;
+    const t=this.ctx.currentTime,g=this.track.gain;
+    this.actionUntil=duration?max(t+duration,this.actionUntil||0):0;
+    g.cancelScheduledValues(t);
+    g.setTargetAtTime(duration ? .55 : 1,t,duration ? .016 : .06);
+    if(duration)g.setTargetAtTime(1,this.actionUntil,.12);
   }
   pan(to,amount){
     if(!amount||!this.ctx.createStereoPanner)return to;
@@ -485,6 +628,10 @@ export class Band{
     }
   }
   stop(kind,immediate=false){
+    if(kind==='fx'){
+      if(immediate)this.fired={};
+      this.spotlight();
+    }
     if(!this.ctx)return;
     const t=this.ctx.currentTime;
     for(const node of this.nodes){
@@ -501,7 +648,7 @@ export class Band{
     }
   }
   startMusic(){
-    if(!this.ctx||this.paused||this.closed||!this.opts.music||this.clock!=null)return;
+    if(!this.ctx||this.blocked||this.paused||this.closed||!this.opts.music||this.clock!=null)return;
     this.index=this.cursors[this.scene]||0;
     const result=this.scene==='victory'||this.scene==='loss';
     this.next=this.ctx.currentTime+(!this.index&&result ? .92 : .033);
@@ -532,18 +679,24 @@ export class Band{
     }
   }
   cue(name){
-    if(!this.ctx||!this.opts.fx||this.closed||this.paused||!Object.prototype.hasOwnProperty.call(intervals,name))return;
+    if(!this.ctx||this.blocked||!this.opts.fx||this.closed||this.paused||!Object.prototype.hasOwnProperty.call(intervals,name))return;
     const t=this.ctx.currentTime;
     if(t-this.fired[name]<intervals[name])return;
     this.fired[name]=t;
     const key=scores[this.scene].key;
-    const hit=(id,v,r=1,d=0,pan=0,gate=0)=>this.play(this.effects,id,t+d,v,r,pan,gate);
+    const foreground=foregroundSeconds[name];
+    if(foreground)this.spotlight(foreground);
+    const bus=foreground?this.actions:this.effects;
+    const hit=(id,v,r=1,d=0,pan=0,gate=0)=>this.play(bus,id,t+d,v,r,pan,gate);
     const tune=(voice,notes,v,spacing=.07,delay=0,tonic=key,gate=0)=>{
       notes.forEach((n,i)=>hit(voice,v*(i===notes.length-1?1 : .88),
         rate(n+tonic-9),delay+spacing*i,i%2 ? .17:-.13,gate));
     };
-    const money=amount=>{
-      for(let j=0;j<amount;j++)hit('coin',.105,.82+Math.random()*.31,.036*j,j%2 ? .35:-.3);
+    const money=(amount,direction)=>{
+      for(let j=0;j<amount;j++){
+        const x=direction*(j/(amount-1)-.5);
+        hit('coin',.147,.985+.51*x,.05+.115*j,.56*x,.23);
+      }
     };
     const jitter=()=>.94+Math.random()*.115;
     switch(name){
@@ -574,10 +727,28 @@ export class Band{
         tune('yangqin',[0,4,7,14,16,19],.176,.057,.071);
         hit('gong',.099,1.22,.39,.22);break;
       case 'cash':
-        money(3);tune('bell',[7,16],.111,.068,.043);break;
+        money(3,1);tune('bell',[7,16],.148,.134,.17,key,.23);break;
       case 'rent':
-        hit('stamp',.179,1.59);money(5);
-        tune('ep',[4,7,12],.129,.057,.108);tune('bell',[19],.09,0,.23);break;
+        hit('stamp',.205,1.41);money(5,1);
+        tune('yangqin',[4,7,12],.143,.123,.165,key,.29);
+        tune('bell',[19],.149,0,.523,key,.27);break;
+      case 'pay':
+        hit('paper',.155,.95);money(4,-1);
+        tune('ep',[12,7,2],.17,.128,.074,key,.235);
+        hit('stamp',.274,.94,.48);hit('drum',.126,.74,.48,0,.18);break;
+      case 'stamp':
+        hit('paper',.188,1.4);hit('stamp',.334,.96,.086);
+        hit('block',.133,.79,.121,.09);break;
+      case 'hammer':
+        hit('mallet',.302,jitter(),0,this.rail?-.13:.13,.159);
+        this.rail=!this.rail;break;
+      case 'tear':
+        hit('gavel',.216,.82);hit('rubble',.305,1.04,.03);
+        hit('block',.142,.62,.186,.24);hit('die',.157,.74,.322,-.28);break;
+      case 'open':
+        hit('gong',.164,1.23,0,0,.45);
+        tune('lute',[0,4,7,12],.18,.091,.063,key,.28);
+        tune('bell',[16,19],.136,.109,.374,key,.24);break;
       case 'negative':
         hit('drum',.168,.81);hit('wah',.184,rate(key-5),.048,-.16);
         hit('block',.106,.71,.429,.23);break;
@@ -612,9 +783,11 @@ export class Band{
     globalThis.document?.removeEventListener('visibilitychange',this.visibility);
     globalThis.removeEventListener?.('pagehide',this.pageHide);
     globalThis.removeEventListener?.('pageshow',this.pageShow);
+    globalThis.removeEventListener?.('focus',this.focus);
     if(globalThis.cancelIdleCallback)cancelIdleCallback(this.idle);else clearTimeout(this.idle);
-    this.stopMusic(true);this.stop('fx',true);
-    try{quiet(this.ctx?.close())}catch{}
-    this.bank={};this.ctx=this.output=null;
+    this.detachDevice();
+    this.notify(false);
+    this.onAudioDrop=this.onRecovery=null;
+    this.bank={};
   }
 }

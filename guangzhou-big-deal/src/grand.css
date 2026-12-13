@@ -1,0 +1,148 @@
+/* Lacquered wood, enamel signs and gold-foil numbers. */
+#app{--jade:#10473f;--lacquer:#a43522;--rail:clamp(317px,39vw,448px)}
+#app .wake{position:absolute;z-index:80;left:50%;top:calc(var(--T) + 7px);transform:translateX(-50%);color:#532808;background:#fff2bd;border:2px solid #df7e29;box-shadow:0 3px 14px #48231255;white-space:nowrap;min-height:49px;padding:0 20px}
+#app .hud{padding:calc(var(--T) + 6px) 10px 0;background:radial-gradient(ellipse at 50% -40%,#327967,#0c4743 57%,#083233);z-index:3}
+#app .headinfo{margin:0 auto 5px;gap:4px}
+#app .player{font-size:15px;gap:8px}
+#app .player .face{width:44px;box-shadow:0 0 0 2px #ffc75b,0 0 0 4px #511d144d}
+#app .cash{background:linear-gradient(#052d2dd9,#0b3b35);border:1px solid #94be9d75;border-bottom-color:#6a9d7c;border-radius:12px;padding:0 10px 4px;min-width:89px;min-height:49px}
+#app .cash span{font-size:32px;color:#ffdf87;text-shadow:0 2px #622915}
+#app .cash em{top:31px;letter-spacing:2px;font-size:12px}
+#app .day strong{font-size:31px}
+#app .headinfo .round{width:46px;height:46px;min-height:46px}
+#app .flash{width:calc(100% + 20px);margin:0 -10px;min-height:32px;gap:6px;color:#f7f0cf;font-size:14px;box-shadow:inset 0 -2px #9a613a,inset 0 -4px #ffdb84;background:linear-gradient(90deg,#692b24,#9f3621 40%,#812921);padding:0 12px 3px}
+#app .flash em{font-size:13px}
+.bossLine{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:5px}
+.rival{white-space:nowrap;text-align:left;line-height:1.2;padding:2px 0;gap:5px;font-size:12px;font-weight:600;color:#d6efdb;border-radius:9px;background:#011f237d}
+.rival b{display:block;color:#ffdda1;font-size:13px;line-height:1.15}
+.rival .face{width:32px}
+.rivalDetail{display:flex;align-items:center;gap:14px;margin:6px 0 14px}
+.rivalDetail .face{width:64px}
+#app .zoneTag{position:absolute;top:10px;left:10px;display:grid;gap:5px;justify-items:start}
+#app .zoneTag .location{position:relative;top:auto;left:auto;font-size:15px;padding:6px 12px;background:#07352fed;border-radius:11px;box-shadow:0 2px 0 #66371359}
+#app .routePref{font-size:13px;gap:2px;font-weight:800;padding:0 8px 0 11px;background:#fff4cf;color:#5e3c18;border:1.5px solid #99602c;min-height:37px;box-shadow:0 2px 0 #60351480}
+#app .routePref.near{background:linear-gradient(#ffea9c,#ffc860);color:#662a16}
+.routePref .ico{width:17px;height:17px}
+#app .camtools{top:10px;right:10px;gap:5px}
+#app .camtools .round{height:45px;width:45px;min-height:45px;border:2px solid #ffdf92bf;box-shadow:0 2px 0 #48251966;background:#063b38ef}
+.streetMini{position:absolute;bottom:11px;right:11px;width:76px;aspect-ratio:1;padding:3px;border:2px solid #f7d397;border-radius:14px;background:#083833e6;box-shadow:0 2px 5px #021d1e61}
+.streetMini svg,.mini svg{width:100%;height:auto}
+#app.rolling .camtools,#app.rolling .streetMini,#app.rolling .routePref,.playingShot .zoneTag,.playingShot .skip,.playingShot .paperScenic section{display:none}
+#app .marker{font-size:13px;padding:5px 7px;background:linear-gradient(#163d39,#072626);box-shadow:0 3px 0 #14322688;border-color:var(--pc)}
+#app .marker.self{font-size:15px;border-color:#fff1d4;background:var(--pc);padding:6px 10px;text-shadow:0 2px 3px #391600b0}
+#app .dock{border-color:#f4c86f}
+#app #ui .throwDock,#app #ui .liveDock,#app #ui .choice:not(.auction){background:radial-gradient(ellipse at 50% -40%,#227968 0,#0b4b43 58%,#062d31)}
+#app .throwDock{padding-left:10px;padding-right:10px}
+.pocket{display:flex;gap:6px;overflow-x:auto;touch-action:pan-x;pointer-events:auto;scrollbar-width:none;padding:8px 2px 4px;min-height:50px}
+.pocket::-webkit-scrollbar{display:none}
+.pocketCard{flex:none;gap:5px;min-height:42px;padding:3px 9px 3px 4px;background:linear-gradient(160deg,#fff6dd,#ffd47f);color:#69351b;border-radius:10px;border:1px solid #ffe9a3;box-shadow:inset 0 -3px #d59041,0 3px #4a351e;font-size:15px;white-space:nowrap}
+#app .pocketCard .cardArt{display:flex;align-items:center;justify-content:center;width:30px;height:31px;min-height:0;aspect-ratio:auto;transform:none;border-radius:7px}
+#app .pocketCard .cardArt svg{width:24px;height:24px}
+#app .pocketCard .littleDie{width:22px;height:22px}
+#app .pocketCard .art10,#app .art10{background:#af3a24;color:#fff0c7}
+#app .pocketCard .art11,#app .art11{background:#11685b;color:#fff0c7}
+#app .readRoad{font-size:14px;min-height:35px}
+#app .fleet button{padding:6px 0;min-height:86px;gap:2px;border-radius:15px;background:linear-gradient(#2a7667,#11483c);border-color:#72b398}
+#app .fleet button.selected{background:linear-gradient(150deg,#fffdeb,#ffdf95);border:2px solid #ffbd4c}
+#app .fleet b{font-size:16px}
+#app .fleet small,#app .rollKey small{font-size:13px}
+#app .rollKey{background:radial-gradient(ellipse at 40% 0%,#ffad54,#f05730 42%,#b72517 92%);border-radius:21px;border:3px solid #ffdc80;box-shadow:inset 0 -5px #951b18,0 3px 0 #4d2d1b}
+#app nav{margin-top:8px;padding:0}
+#app nav button{min-height:49px;font-size:15px;font-weight:800}
+#app .offer{min-height:65px;font-size:17px}
+#app .offer small{font-size:14px}
+#app .deed h3{font-size:25px}
+#app .deedInfo b{font:800 24px Num,sans-serif}
+#app .deed+.quip,#app .decision p,#app .deedInfo span{font-size:14px}
+#app .sheet p{font-size:15px}
+#app .sheet .rowBtns button{font-size:14px;padding:3px 5px}
+#app .sheet .rowBtns .ico{width:17px}
+#app .decision{min-width:0}
+#app .shopline{flex-wrap:wrap}
+#app .targetGrid{margin-bottom:4px}
+#app .wayTabs{display:flex;gap:7px;flex-wrap:wrap}
+#app .wayTabs button{flex:1;min-height:48px;white-space:nowrap}
+#app .wayTabs .checked{color:#5b2a13;background:#ffd579}
+.crossing{display:flex;align-items:center;gap:10px;margin:9px 0 16px}
+.crossing svg{width:35%;max-width:145px;flex:none}
+.crossing p{margin:0}
+.riskTable{display:grid;grid-template-columns:46px 1fr 1fr}
+.riskTable>*{padding:8px 1px;border-bottom:1px solid var(--rule)}
+.riskTable small{display:block}
+#app .film{width:100%;padding:7px 1px;display:grid;gap:7px;font-size:16px}
+.film>div{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.film>div>b{color:#ffdc83;font-size:18px}
+#app .film p{font-weight:650;text-align:left;line-height:1.38;color:#fffbdb}
+.film button{min-height:46px;padding:0 14px;font-size:15px;border-radius:12px}
+.film .advance{background:#ffde93;color:#69381d}
+.film .hold{background:#256f60;border:1px solid #fff2d483;flex:1}
+#app #liveTurn:has(.film){height:auto;min-height:145px;gap:0}
+#app .skip{min-height:46px;padding:0 16px}
+#app .districts{grid-template-columns:repeat(4,1fr);gap:5px}
+#app .districts button{min-width:0;grid-column:auto;font-size:14px;padding:0 3px}
+#app .districts button:nth-child(n){grid-column:auto}
+#app .footlinks{gap:6px;width:100%;justify-content:center}
+#app .footlinks button{padding:0 5px;gap:4px;font-size:14px;letter-spacing:0}
+#app .footlinks button .ico{width:18px}
+#app .paperScenic,#app .paperAtlas{position:absolute;inset:0;pointer-events:auto;touch-action:pan-y;overflow:auto;background:radial-gradient(ellipse at 50% 5%,#399e89,#15534b 74%);padding:86px 10px 15px}
+#app .paperScenic section{display:flex;align-items:center;justify-content:space-around;margin-bottom:10px}
+#app .paperScenic section .face{width:58px}
+#app .paperScenic section b{display:block;font-size:20px;color:#ffe89d}
+#app .paperScenic section .mini{width:65px;padding:0}
+#app .paperScenic>div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#app .paperScenic .paperTile{background:#fff0c7;color:#14352e;display:grid;gap:1px;font-size:15px;box-shadow:0 3px 0 #c38045;min-height:57px;padding:4px 1px}
+#app .paperScenic .paperTile.active{background:#fdbb5c}
+#app .paperAtlas{display:flex;align-items:center;flex-direction:column;justify-content:center;padding:34px 12px 4px}
+.paperAtlas svg{width:85%;height:85%}
+#app .mapSpace:has(.paperScenic) .streetMini{display:none}
+#app .playingShot .paperScenic{opacity:.42}
+#app.side .bossLine,#app.tiny .bossLine{display:none}
+#app.side .flash{margin:0 -10px 0 calc(-1 * var(--L) - 10px);width:calc(100% + 20px + var(--L))}
+#app.side #ui .dock{justify-content:safe center}
+#app.side .pocket{min-height:56px;flex:none}
+#app.side .streetMini{width:62px}
+#app.side.short .zoneTag .location{font-size:13px}
+#app.side.short .routePref{min-height:32px}
+#app.tiny .streetMini{width:54px}
+#app.tiny .flash{font-size:13px}
+#app.tiny .pocket{display:none}
+#app.tiny .fleet button{min-height:73px}
+#app.tiny .marker.self{font-size:13px}
+#app.tiny #ui .camtools button.round{width:38px;height:38px;min-height:38px}
+#app.tiny .film p{font-size:14px}
+#app.tiny #liveTurn:has(.film){min-height:116px}
+#app.tiny .film{gap:4px}
+#app.tiny .targetDock,#app.tiny .choice,#app.tiny .wideBar{max-height:56%;overflow:auto;touch-action:pan-y}
+#app.side .targetDock,#app.side .choice,#app.side .wideBar{max-height:100%}
+#app.tiny .rivalGrid{gap:4px}
+#app.tiny .routePref{font-size:12px}
+#app.tiny .camtools{gap:3px}
+@media(max-width:359px){
+ #app .player{font-size:13px}#app .player .face{width:34px}#app .cash{min-width:70px;padding:0 5px 4px}
+ #app .headinfo .round{width:40px;min-height:40px;height:40px}#app nav button{font-size:13px}
+ #app .footlinks button{font-size:12px}#app .fleet small,#app .rollKey small{font-size:11px}
+ #app .sheet .rowBtns .ico{display:none}
+}
+#app.side .hud,#app.side.short .hud{padding-left:calc(var(--L) + 10px);padding-right:10px}
+#app.side .hud .flash{margin-left:calc(0px - var(--L) - 10px);margin-right:-10px;width:calc(100% + 20px + var(--L));padding-left:calc(var(--L) + 10px)}
+#app .compareFork{width:100%;margin-top:8px;min-height:44px;background:#ffdb87;color:#5b3315}
+#app .zoneTag:has(.routePref){bottom:12px;align-content:space-between;pointer-events:none}
+#app .zoneTag .routePref{pointer-events:auto;min-height:41px;font-size:14px}
+#app .mapSpace:has(.paperScenic) .zoneTag{top:5px;bottom:auto;gap:3px}
+@media(max-width:650px){
+ #app.side .headinfo .player>span{display:none}
+ #app.side .headinfo .player .face{width:35px}
+ #app.side .cash{min-width:64px;padding:0 4px 4px}
+ #app.side .headinfo .round{width:39px;height:39px;min-height:39px}
+ #app.side .day strong{font-size:23px}
+ #app.side .headinfo .cash .num{font-size:26px}
+ #app.side .flash{gap:3px;padding-right:4px}
+ #app.side .flash .ico{display:none}
+ #app.side .zoneTag .routePref{font-size:12px;min-height:34px;padding:0 6px}
+}
+
+#app .posting{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:10px 0;padding:7px 0 11px;border-bottom:1px solid #ffebbf44;font-size:15px;line-height:1.45}
+#app .posting small{grid-column:1/-1;font-weight:500;color:#a9ddcd;font-size:14px}
+#app .posting b{font-size:18px;white-space:nowrap}
+#app .hud button:disabled,#app .mapSpace button:disabled{opacity:1;filter:none}
+#app .sheet .tabs button{padding-left:3px;padding-right:3px}

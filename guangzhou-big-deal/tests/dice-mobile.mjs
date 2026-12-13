@@ -41,7 +41,7 @@ for(const engine of engines){
         window.seenDice.push(Number(node.querySelector('.gz-score b')?.textContent))
       }
     }).observe(document,{childList:true,subtree:true})
-    if(location.search!=='?paper')return
+    if(!new URLSearchParams(location.search).has('paper'))return
     const ctx=HTMLCanvasElement.prototype.getContext
     HTMLCanvasElement.prototype.getContext=function(name,...args){
       return name.startsWith('webgl')?null:ctx.call(this,name,...args)
@@ -72,7 +72,7 @@ for(const engine of engines){
     await p.locator(btn(key,i)+':visible').first().tap()
   }
   async function load(suffix=''){
-    await p.goto(origin+suffix)
+    await p.goto(origin+(suffix==='?old'?suffix:'?classic=1'+(suffix?'&'+suffix.slice(1):'')))
     await settle('menu')
     assert.ok(await p.evaluate(()=>!window.lab),'expected production HTML')
   }
@@ -199,7 +199,7 @@ for(const engine of engines){
     assert.deepEqual(await p.evaluate(()=>window.seenDice),[roll.total],'animated total should match the recorded dice')
     await resume(inFlight)
     await tap('settings')
-    await tap('fast')
+    await tap('speed',2)
     await tap('close')
     console.log(engine,'skipping and reloading preserved committed outcomes')
     let resumedAuction=false
