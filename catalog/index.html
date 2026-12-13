@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#192bbb">
+<meta name="robots" content="noindex">
+<meta name="description" content="广州老友系列、街机冒险、亲子体感和实用工具。点名称直接进入，星标收藏常玩的游戏。">
+<title>老友游戏厅 · 游戏与网页工具</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23192bbb'/%3E%3Cpath d='M8 10h16v3h3v11h-5v-3H10v3H5V13h3z' fill='%23ffdf60'/%3E%3Cpath d='M9 16h6m-3-3v6m7-2h2m1-3h2' stroke='%23192bbb' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#151c3e;--blue:#192bbb;--muted:#54607a;--line:#dbe0ec;--bg:#f6f7fb;--paper:#fff}
+*{box-sizing:border-box}body,h1,h2,h3,p{margin:0}
+html{color:var(--ink);background:var(--bg);font:16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+a,button,input{color:inherit;font:inherit;-webkit-tap-highlight-color:transparent}
+a{text-decoration:none}button{border:none;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+a:focus-visible,button:focus-visible{outline:3px solid #e9790c;outline-offset:2px}
+.wrap{width:min(1100px,100%);margin:auto;padding-inline:max(18px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-right))}
+[hidden]{display:none!important}
+svg{display:block;flex:none}
+header{background:var(--blue);color:white;overflow:hidden}
+.hero{display:flex;align-items:center;position:relative;padding-top:calc(25px + env(safe-area-inset-top));padding-bottom:27px;isolation:isolate}
+.city{position:absolute;right:0;bottom:0;height:100%;width:auto;pointer-events:none;z-index:-1}
+.kicker{color:#ffdf60;font:800 12px/1.3 ui-monospace,monospace;letter-spacing:.13em;display:flex;align-items:center;gap:9px}
+h1{font-size:clamp(34px,6vw,54px);font-weight:950;line-height:1.2;letter-spacing:.02em;margin:9px 0 10px}
+.hero p{color:#e7edff;font-size:15px;letter-spacing:.04em;font-weight:500}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.controls{display:flex;gap:20px;align-items:center;justify-content:space-between;padding-block:12px}
+.search{display:flex;align-items:center;gap:10px;height:44px;padding-inline:13px;border:1px solid #cad0e3;background:#fff;border-radius:12px;min-width:0;width:360px;color:var(--muted)}
+.search:focus-within{border-color:var(--blue);box-shadow:0 0 0 2px #243ef820}
+input{width:100%;min-width:0;border:0;outline:none;padding:0;background:none;color:var(--ink);font-size:16px}
+input::placeholder{color:#68718a;font-size:14px}
+nav{display:flex;gap:4px;align-items:center}
+nav button{font-weight:650;color:var(--muted);font-size:15px;border-radius:11px;min-height:42px;white-space:nowrap;padding:0 15px;display:flex;align-items:center;justify-content:center;gap:4px}
+nav button[aria-pressed=true]{background:var(--ink);color:#fff}
+#status{margin-top:20px;color:var(--muted);font-size:14px}
+section{margin:31px 0 37px}
+.heading{display:flex;align-items:center;gap:9px;margin-bottom:14px}
+h2{font-size:22px;letter-spacing:.02em;line-height:1.25;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:6px;height:20px;background:var(--accent);border-radius:3px}
+.count{font:600 13px/1 ui-monospace,monospace;color:#64708b}
+.note{font-size:14px;color:var(--muted);margin:-4px 0 14px}
+.direct{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 15px}
+.direct a,.variant,footer a,#reset{font-size:14px;color:var(--blue);font-weight:650}
+.direct a,.variant{display:inline-flex;align-items:center;min-height:36px;gap:4px}
+.direct a{padding:0 12px;border-radius:9px;background:#e8ecff}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+article{background:var(--paper);position:relative;border:1px solid var(--line);border-radius:18px;box-shadow:0 2px 4px #151c3e05;display:flex;flex-direction:column;min-width:0}
+.open{display:flex;flex-direction:column;flex:1;border-radius:inherit}
+.cover{height:clamp(130px,15vw,172px);width:100%;object-fit:cover;object-position:center 46%;background:var(--ink);border-radius:17px 17px 0 0}
+.body{display:flex;flex-direction:column;flex:1;padding:17px}
+.badge{display:flex;align-items:center;gap:9px;padding-right:34px;min-height:36px;color:var(--muted);font-size:13px;font-weight:600}
+.icon{font-size:23px;line-height:1;display:grid;place-items:center;width:38px;height:38px;background:var(--tint);border-radius:12px}
+h3{font-size:18px;line-height:1.45;letter-spacing:-.02em;margin:10px 0 6px;font-weight:780;overflow-wrap:anywhere}
+.desc{color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:16px}
+.cta{display:flex;align-items:center;gap:5px;font-size:14px;color:var(--blue);font-weight:750;margin-top:auto;min-height:26px;align-self:flex-start}
+.mark{position:absolute;top:10px;right:10px;width:44px;height:44px;display:grid;place-items:center;color:#667396;border-radius:50%}
+.feature .mark{background:#fffffff5;box-shadow:0 2px 8px #09122744}
+.mark[aria-pressed=true] svg,#favorites[aria-pressed=true] svg{color:#935400;fill:#ffcf40}
+#favorites[aria-pressed=true] svg{stroke:#ffcf40}
+.variant{position:absolute;right:14px;bottom:12px;font-size:13px;min-height:38px;padding:0 4px}
+#empty{text-align:center;padding:55px 0 30px;color:var(--muted)}
+#reset{margin-top:16px;padding:10px 18px;background:#e6eaff;border-radius:12px}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:21px 0 calc(36px + env(safe-area-inset-bottom));border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+footer span{flex-basis:100%}
+@media(hover:hover){article:has(.open:hover){border-color:#8394ea;box-shadow:0 4px 14px #24358510}.open:hover h3,.mark:hover{color:var(--blue)}.variant:hover,footer a:hover,.direct a:hover{text-decoration:underline}nav button[aria-pressed=false]:hover{background:#e4e8f5}}
+@media(max-width:870px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.feature .grid{grid-template-columns:repeat(3,minmax(0,1fr))}.feature .body{padding:14px}.variant{right:10px;bottom:9px}nav button{padding:0 9px}.hero .city{right:-45px}.controls{gap:12px}}
+@media(max-width:740px){.controls{flex-direction:column;gap:9px;align-items:stretch;padding-block:11px 8px}.search{width:100%}nav button{flex:1;padding:0 3px;font-size:14px}nav button:last-child{flex:1.28}.city{height:82%}.feature .grid{grid-template-columns:1fr}.feature article{min-height:150px}.feature .open{display:grid;grid-template-columns:32% 1fr}.feature .cover{position:absolute;left:0;top:0;width:32%;height:100%;border-radius:17px 0 0 17px}.feature .body{grid-column:2}.feature .mark{top:6px;right:4px;box-shadow:none;background:transparent}.feature h3{margin:2px 0 6px}.feature .badge{min-height:26px;margin-bottom:4px}.feature .icon{display:none}.variant{font-size:12px}h3{font-size:17px}.feature .desc{margin-bottom:9px}.hero .city{right:-26px}section{margin-block:24px 30px}}
+@media(max-width:600px){.grid{grid-template-columns:1fr;gap:11px}.wrap{padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right))}.hero{padding-top:calc(22px + env(safe-area-inset-top));padding-bottom:23px}.hero .city{height:auto;max-width:60%;right:-6%;bottom:0}.hero p{font-size:13px;letter-spacing:0}.kicker{font-size:10px}.hero h1{margin:7px 0 8px}h2{font-size:20px}.body{padding:14px 15px}.desc{line-height:1.6;margin-bottom:8px}.mark{top:9px;right:7px}.icon{width:32px;height:32px;font-size:20px;border-radius:9px}.badge{min-height:32px}.direct{gap:8px}.direct a{font-size:13px}.heading{margin-bottom:12px}h3{margin:6px 0 5px}.feature .body{padding:12px}.feature .variant{right:8px;bottom:6px}.feature .desc{font-size:13px}.feature h3{font-size:16px}.feature .badge{font-size:12px}.feature article{min-height:174px}.feature .cover{object-position:center center}.feature .cta{font-size:13px}}
+@media(max-width:365px){.feature .open{grid-template-columns:25% 1fr}.feature .cover{width:25%}.feature .body{padding-inline:10px}.feature .variant{font-size:11px;right:5px}.feature .cta{font-size:12px}.hero h1{font-size:30px}.hero p{font-size:12px}.hero .city{right:-10%}.kicker{letter-spacing:.04em}nav{gap:2px}nav button{font-size:13px}}
+@media(max-height:525px){.bar{position:static}}
+@media(prefers-reduced-motion:no-preference){article,.mark{transition:box-shadow .15s,border-color .15s,color .15s}.mark:active{transform:scale(.9)}}
+</style>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+ <symbol id="star" viewBox="0 0 24 24"><path d="m12 2.8 2.89 5.94 6.57.95-4.78 4.65 1.15 6.56L12 17.78 6.17 20.9l1.15-6.56-4.78-4.65 6.57-.95Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<header>
+ <div class="wrap hero">
+  <div>
+   <div class="kicker"><svg width="31" height="20" viewBox="0 0 31 20" aria-hidden="true"><path d="M6 1h19v3h3v5h2v10h-6v-2h-3v-3H10v3H7v2H1V9h2V4h3Z" fill="currentColor"/><path d="M6 8h8M10 4v8m9-2h3m1-4h3" stroke="#192bbb" stroke-width="2.7"/></svg>GUANGZHOU ARCADE</div>
+   <h1>老友游戏厅</h1>
+   <p>28 款游戏　/　2 个实用工具</p>
+  </div>
+  <svg class="city" viewBox="0 0 420 166" width="420" height="166" fill="none" aria-hidden="true">
+   <defs>
+    <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffec87"/><stop offset="1" stop-color="#ff725e"/></linearGradient>
+    <pattern id="lights" width="12" height="10" patternUnits="userSpaceOnUse"><path d="M1 2h5" stroke="#96baff" stroke-width="3"/></pattern>
+    <path id="spark" d="M-3-3v-5h6v5h5v6H3v5h-6V3h-5v-6Z" fill="#fff2af"/>
+   </defs>
+   <g shape-rendering="crispEdges">
+    <circle cx="258" cy="92" r="65" fill="url(#sun)"/>
+    <path d="M173 81h172m-172 10h172m-172 11h172m-172 12h172" stroke="#192bbb" stroke-width="3"/>
+    <path d="M45 140v-15h36v-9h13V87h23v34h7V77h8v-8h15v9h6v32h23V93h15v25h39V99h32v12h37V93h16V71h14V58h7v-5h12v5h7v53h12V82h28v33h13v23" fill="#596ef9"/>
+    <path d="M85 135v-20h25v-9h18V90h18v45m193 0V67h13v53h21v-11h17v26" fill="url(#lights)"/>
+    <path d="M30 148v-6h26v-8h24v-10h38v-8h23v-9h26v18h21v-14h21v23h24v-14h27v-4h27v10h19V96h18v29h23v-14h9V99h22v28h24v14h18v8H30" fill="#091464"/>
+    <path d="M122 124h13m-12 7h13m14-14h12m30 1h9m110-15h8m-8 7h8m43-2h11m-11 9h11" stroke="#ffe190" stroke-width="3"/>
+    <path fill="#0a165d" d="M246 143c24-62 23-80 16-103h31c-7 23-6 41 16 103Z"/>
+    <path d="M256 141q31-68 12-100m30 100q-32-68-11-100M277 38V7" stroke="#a8e3ff" stroke-width="3"/>
+    <path d="M260 38h35v7h-35zM270 26h15v12h-15z" fill="#0a165d"/>
+    <path d="M265 41h24m-15-10h7" stroke="#ffeca1" stroke-width="3"/>
+    <path d="M23 149h397" stroke="#93beff" stroke-width="3"/>
+    <path d="M84 156h24m12 5h33m35-6h46m-29 6h18m115-5h50m7 4h21" stroke="#697ffc" stroke-width="3"/>
+    <path d="M247 155h55m-43 6h30" stroke="#ffbd83" stroke-width="3"/>
+    <use href="#spark" x="167" y="41"/><use href="#spark" x="315" y="21"/>
+    <path d="M80 59h6m119-38h5m169 29h6m-47-15h4M127 51h4" stroke="#a7ddff" stroke-width="5"/>
+   </g>
+  </svg>
+ </div>
+</header>
+<div class="bar" hidden>
+ <div class="wrap controls">
+  <label class="search">
+   <svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5" stroke-linecap="round"/></svg>
+   <input type="search" id="search" placeholder="搜游戏、玩法或工具" aria-label="搜索当前分类" autocomplete="off" enterkeyhint="search">
+  </label>
+  <nav aria-label="筛选目录">
+   <button data-filter="all" aria-pressed="true">全部</button>
+   <button data-filter="play" aria-pressed="false">电玩</button>
+   <button data-filter="motion" aria-pressed="false">体感</button>
+   <button data-filter="tools" aria-pressed="false">工具</button>
+   <button data-filter="more" aria-pressed="false">幕后</button>
+   <button data-filter="saved" id="favorites" aria-pressed="false"><svg width="16" height="16" fill="none" aria-hidden="true"><use href="#star"/></svg>收藏</button>
+  </nav>
+ </div>
+</div>
+<main class="wrap">
+ <p id="status" role="status" hidden></p>
+ <div id="empty" hidden><p></p><button id="reset">查看全部</button></div>
+ <section data-category="play" data-tags="电玩 游戏" style="--accent:#344bea;--tint:#344bea12" class="feature">
+  <div class="heading"><h2>老广开局</h2><span class="count">03</span></div>
+  <div class="grid">
+   <article data-search="大富翁 骰仔 广州大富翁 经典地图">
+    <a class="open" href="../guangzhou-big-deal/?v=3.0.0">
+     <img class="cover" src="../guangzhou-big-deal/preview/grand-board.jpg" alt="" decoding="async">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🎲</span>经营棋盘</span>
+      <h3>发围喇！广州大生意 3.0</h3>
+      <p class="desc">从市桥出发，掷骰子、买铺、收租。跑遍广州 12 个片区，最后比谁的净资产多。</p>
+      <span class="cta">开玩 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <a class="variant" href="../guangzhou-big-deal/?classic=1&amp;v=3.0.0">经典地图 ↗</a>
+    <button hidden class="mark" aria-label="收藏发围喇！广州大生意 3.0"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+   <article data-search="赛车 卡丁车 市桥 江南西 2.0">
+    <a class="open" href="../guangzhou-kart/">
+     <img class="cover" src="../guangzhou-kart/preview/jump.jpg" alt="" decoding="async">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🏎️</span>横屏竞速</span>
+      <h3>就到喇！老广飞车</h3>
+      <p class="desc">四个老友约好食饭，包尾埋单。选一条广州赛道，漂移过弯，抢虾饺加速。</p>
+      <span class="cta">开玩 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <a class="variant" href="../guangzhou-kart/?route=4&amp;mode=3">江南西道具赛 ↗</a>
+    <button hidden class="mark" aria-label="收藏就到喇！老广飞车"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+   <article data-search="篮球 3v3 5v5 1v1 珠江夜场">
+    <a class="open" href="../guangzhou-hoops/">
+     <img class="cover" src="../guangzhou-hoops/preview/river.jpg" alt="" decoding="async">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🏀</span>横屏球赛</span>
+      <h3>开波喇！老广篮球 3D</h3>
+      <p class="desc">约老友单挑，或组队打 3 对 3、5 对 5。按住投篮，指针进绿区再松手。</p>
+      <span class="cta">开玩 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <a class="variant" href="../guangzhou-hoops/?mode=3v3&amp;court=1">珠江夜场 3V3 ↗</a>
+    <button hidden class="mark" aria-label="收藏开波喇！老广篮球 3D"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+  </div>
+ </section>
+ <section data-category="play" data-tags="电玩 游戏" style="--accent:#c63d62;--tint:#c63d6212">
+  <div class="heading"><h2>街机格斗</h2><span class="count">03</span></div>
+  <div class="grid">
+   <article data-search="街头 格斗 广州老友版 第三人称">
+    <a class="open" href="../jitou-3d/">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🥊</span>双视角</span>
+      <h3>鸡头霸王 3D</h3>
+      <p class="desc">八位广州老友轮番上阵。横版对打，或把镜头移到身后，在街上绕到对手侧面。</p>
+      <span class="cta">开玩 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <a class="variant" href="../jitou-3d/?mode=street&amp;v=2">第三人称街战 ↗</a>
+    <button hidden class="mark" aria-label="收藏鸡头霸王 3D"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+   <article data-search="拳皇 格斗 老版 原版 95">
+    <a class="open" href="../kof95-guangzhou/">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🕹️</span>Turbo Mix</span>
+      <h3>鸡头霸王 · 广州老友版</h3>
+      <p class="desc">在三处广州街场挑对手，用八方向摇杆搓招。电脑难度有四档。</p>
+      <span class="cta">开玩 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <button hidden class="mark" aria-label="收藏鸡头霸王 · 广州老友版"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+   <article data-search="格斗 蒲天光 95">
+    <a class="open" href="../linghun-jiba-95/">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🌃</span>像素格斗</span>
+      <h3>灵魂 × 鸡霸 · 蒲天光夜战</h3>
+      <p class="desc">在灵魂和鸡霸之间选一位，用触屏或键盘来一场像素街机对决。</p>
+      <span class="cta">开玩 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <button hidden class="mark" aria-label="收藏灵魂 × 鸡霸 · 蒲天光夜战"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+  </div>
+ </section>
+ <section data-category="play" data-tags="电玩 游戏" style="--accent:#6553c6;--tint:#6553c612">
+  <div class="heading"><h2>冒险与生存</h2><span class="count">04</span></div>
+  <div class="grid">
+   <article data-search="清朝 皇宫 吃鸡 僵尸 3D">
+    <a class="open" href="../forbidden-night/">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🏯</span>横屏生存</span>
+      <h3>紫禁夜魇</h3>
+      <p class="desc">在紫禁城躲过红雾和僵尸，与 15 名电脑对手争第一。也可以独自守住三波尸潮。</p>
+      <span class="cta">开玩 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <button hidden class="mark" aria-label="收藏紫禁夜魇"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+   <article data-search="香港 九龙 港岛 吃鸡 3D 維港突圍">
+    <a class="open" href="../harbor-royale/">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🌉</span>横屏生存</span>
+      <h3>维港突围</h3>
+      <p class="desc">从尖沙咀、中环等地空降，踩滑板横渡维港，在不断缩小的安全区里坚持到最后。</p>
+      <span class="cta">开玩 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <button hidden class="mark" aria-label="收藏维港突围"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+   <article data-search="潮刃2 横屏 海底 沉海之冠">
+    <a class="open" href="../tideblade-3d/">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🐚</span>3D 闯关</span>
+      <h3>潮刃 II · 沉海之冠</h3>
+      <p class="desc">转动镜头找落脚点，二段跳越过断桥，沿途搜集珍珠，最后挑战蟹王。</p>
+      <span class="cta">开玩 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <button hidden class="mark" aria-label="收藏潮刃 II · 沉海之冠"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+   <article data-search="2D 横屏 原版 海底">
+    <a class="open" href="../tideblade/">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🌊</span>横版闯关</span>
+      <h3>潮刃 · Tideblade</h3>
+      <p class="desc">穿过三座海底神殿，点亮潮灯存档。想直接见蟹王，可以选「王座试炼」。</p>
+      <span class="cta">开玩 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <button hidden class="mark" aria-label="收藏潮刃 · Tideblade"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+  </div>
+ </section>
+ <section data-category="play" data-tags="电玩 游戏" style="--accent:#c06220;--tint:#c0622012">
+  <div class="heading"><h2>轻松一局</h2><span class="count">02</span></div>
+  <div class="grid">
+   <article data-search="飞机 射击 南沙仔 boss">
+    <a class="open" href="../Flat/">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🛩️</span>竖屏街机</span>
+      <h3>灵魂头打飞机</h3>
+      <p class="desc">竖屏拖动战机躲避来袭的南沙仔，点「爆发」清屏。也可以直接挑战首领。</p>
+      <span class="cta">开玩 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <button hidden class="mark" aria-label="收藏灵魂头打飞机"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+   <article data-search="恶搞 整蛊">
+    <a class="open" href="../ai-prank-kingdom/">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🤖</span>休闲解压</span>
+      <h3>AI 整蛊解压机</h3>
+      <p class="desc">从四位虚构 AI 员工里选一位，试试 12 种玩具道具，看看各自的漫画反应。</p>
+      <span class="cta">开玩 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <a class="variant" href="../ai-prank-kingdom/lite.html">轻量模式 ↗</a>
+    <button hidden class="mark" aria-label="收藏AI 整蛊解压机"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+  </div>
+ </section>
+ <section data-category="motion" data-tags="体感 亲子 触屏练习 触摸" style="--accent:#128565;--tint:#12856512">
+  <div class="heading"><h2>果果星球</h2><span class="count">04</span></div>
+  <p class="note">这四款都可以选触屏练习，无需开相机。</p>
+  <div class="direct"><a href="../fruit-motion/">果果星球大厅 ↗</a></div>
+  <div class="grid">
+   <article data-search="水果忍者 亲子 果汁街机">
+    <a class="open" href="../fruit-motion/fruit.html">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🍉</span>切水果</span>
+      <h3>水果大冒险</h3>
+      <p class="desc">挥手切开抛起的水果，避开炸弹，连切得高分。每局 3 分钟，可选舒缓节奏。</p>
+      <span class="cta">开玩 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <button hidden class="mark" aria-label="收藏水果大冒险"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+   <article data-search="切怪兽 英雄 亲子">
+    <a class="open" href="../fruit-motion/monster/">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🦖</span>反应挑战</span>
+      <h3>怪兽世界</h3>
+      <p class="desc">从抛起的 24 个角色里认出怪兽，挥手击中它们，记得放过守护者。</p>
+      <span class="cta">开玩 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <button hidden class="mark" aria-label="收藏怪兽世界"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+   <article data-search="小火车 跑酷 亲子 试玩">
+    <a class="open" href="../fruit-motion/rail/app/">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🚃</span>森林探险</span>
+      <h3>奇幻轨道大冒险</h3>
+      <p class="desc">坐上森林小车，左右移动换道、轻蹲避障，再伸手摘沿途的星星。</p>
+      <span class="cta">开玩 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <button hidden class="mark" aria-label="收藏奇幻轨道大冒险"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+   <article data-search="英语 学习 单词 儿童 亲子 试玩">
+    <a class="open" href="../fruit-motion/english/">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🔤</span>英语启蒙</span>
+      <h3>英语单词星球</h3>
+      <p class="desc">碰一碰物品听英文，或听到单词后找出对应的图。分三级，每局 75 秒。</p>
+      <span class="cta">开玩 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <button hidden class="mark" aria-label="收藏英语单词星球"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+  </div>
+ </section>
+ <section data-category="motion" data-tags="体感 亲子 镜像 摄像头" style="--accent:#128565;--tint:#12856512">
+  <div class="heading"><h2>真人镜像运动馆</h2><span class="count">12</span></div>
+  <p class="note">这 12 款需要前置相机。建议横放并固定 iPad，留出活动空间。</p>
+  <div class="direct"><a href="../fruit-motion/open-arcade/">镜像运动馆大厅 ↗</a><a href="../fruit-motion/open-arcade/body-pack/">轻松动起来 · 4 款 ↗</a></div>
+  <div class="grid">
+   <article data-search="">
+    <a class="open" href="../fruit-motion/open-arcade/body-pack/index.html?game=bubble-mirror">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🫧</span>约 30 秒</span>
+      <h3>真人拍泡泡</h3>
+      <p class="desc">看着屏幕里的自己，伸手拍破飘到身边的彩色泡泡。</p>
+      <span class="cta">开玩 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <button hidden class="mark" aria-label="收藏真人拍泡泡"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+   <article data-search="">
+    <a class="open" href="../fruit-motion/open-arcade/body-pack/index.html?game=mole-air">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">⭐</span>约 18 秒</span>
+      <h3>真人打星星</h3>
+      <p class="desc">盯住九宫格，哪一格亮起星星，就伸手去碰哪一格。</p>
+      <span class="cta">开玩 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <button hidden class="mark" aria-label="收藏真人打星星"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+   <article data-search="">
+    <a class="open" href="../fruit-motion/open-arcade/pose-pack/star-chase/index.html">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🌟</span>共 5 关</span>
+      <h3>追逐闪亮星</h3>
+      <p class="desc">伸手碰来回弹跳的星星。每过一关，星星就跑得更快。</p>
+      <span class="cta">开玩 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <button hidden class="mark" aria-label="收藏追逐闪亮星"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+   <article data-search="">
+    <a class="open" href="../fruit-motion/open-arcade/action-pack/air-juggler/index.html">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🤹</span>手眼协调</span>
+      <h3>双手托球</h3>
+      <p class="desc">把手移到小球下面，左右手轮流往上托，看看能坚持多久。</p>
+      <span class="cta">开玩 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <button hidden class="mark" aria-label="收藏双手托球"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+   <article data-search="">
+    <a class="open" href="../fruit-motion/open-arcade/action-pack/fruit-catch/index.html">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🍓</span>30 秒</span>
+      <h3>空中接水果</h3>
+      <p class="desc">移动双手去接落下的水果，时间到之前尽量多接几个。</p>
+      <span class="cta">开玩 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <button hidden class="mark" aria-label="收藏空中接水果"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+   <article data-search="">
+    <a class="open" href="../fruit-motion/open-arcade/action-pack/body-pong/index.html">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🏓</span>人机对打</span>
+      <h3>挥手乒乓球</h3>
+      <p class="desc">手臂带动绿色球拍，跟电脑控制的红色球拍来回对打。</p>
+      <span class="cta">开玩 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <button hidden class="mark" aria-label="收藏挥手乒乓球"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+   <article data-search="">
+    <a class="open" href="../fruit-motion/open-arcade/body-pack/index.html?game=lane-dodger">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">☄️</span>约 36 秒</span>
+      <h3>镜像躲陨石</h3>
+      <p class="desc">看清陨石从哪里落下，向左或向右挪一小步躲开它。</p>
+      <span class="cta">开玩 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <button hidden class="mark" aria-label="收藏镜像躲陨石"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+   <article data-search="亲子 双人">
+    <a class="open" href="../fruit-motion/open-arcade/body-pack/index.html?game=multi-lane">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🏁</span>单人或双人</span>
+      <h3>镜像挥手赛</h3>
+      <p class="desc">轻轻挥手，让自己的标志冲过终点。可以一个人玩，也可以两人同场比赛。</p>
+      <span class="cta">开玩 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <button hidden class="mark" aria-label="收藏镜像挥手赛"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+   <article data-search="">
+    <a class="open" href="../fruit-motion/open-arcade/pose-pack/pose-wall/index.html">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🙆</span>模仿动作</span>
+      <h3>穿越动作墙</h3>
+      <p class="desc">动作墙靠近时，照着轮廓摆好上半身姿势，穿过墙收集星星。</p>
+      <span class="cta">开玩 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <button hidden class="mark" aria-label="收藏穿越动作墙"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+   <article data-search="">
+    <a class="open" href="../fruit-motion/open-arcade/pose-pack/animal-move/index.html">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🐧</span>模仿动作</span>
+      <h3>动物运动派对</h3>
+      <p class="desc">跟企鹅踏步、学小猴举手，再像小鸟一样张开翅膀。</p>
+      <span class="cta">开玩 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <button hidden class="mark" aria-label="收藏动物运动派对"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+   <article data-search="">
+    <a class="open" href="../fruit-motion/open-arcade/more-pack/flight-pack/flight-game.html">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">✈️</span>45 秒</span>
+      <h3>小飞机穿圈</h3>
+      <p class="desc">张开双臂当机翼，身体轻轻左右倾斜，带小飞机穿过彩环。</p>
+      <span class="cta">开玩 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <button hidden class="mark" aria-label="收藏小飞机穿圈"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+   <article data-search="">
+    <a class="open" href="../fruit-motion/open-arcade/more-pack/face-ball/index.html">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🎈</span>40 秒</span>
+      <h3>软球顶顶乐</h3>
+      <p class="desc">左右小步移动，让虚拟软球落在头顶再弹起来，试试能连顶几次。</p>
+      <span class="cta">开玩 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <button hidden class="mark" aria-label="收藏软球顶顶乐"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+  </div>
+ </section>
+ <section data-category="tools" data-tags="工具" style="--accent:#1b63ab;--tint:#1b63ab12">
+  <div class="heading"><h2>实用工具</h2><span class="count">02</span></div>
+  <div class="grid">
+   <article data-search="澳洲NS 微岩石 MR01 MR02 SR 罩面 底漆 涂料 施工">
+    <a class="open" href="../">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🪨</span>Natural Surface</span>
+      <h3>NS 微岩石用量计算器</h3>
+      <p class="desc">选施工工序，输入面积，查看单层材料用量、配比和搅拌方式。</p>
+      <span class="cta">打开 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <button hidden class="mark" aria-label="收藏NS 微岩石用量计算器"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+   <article data-search="学车 广州 模拟 驾考 自动挡 科二 停车">
+    <a class="open" href="../c2-driving/">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🚘</span>科目二</span>
+      <h3>驾驶位 · 广州 C2 看点练习</h3>
+      <p class="desc">练左右倒库、侧方停车、曲线和直角转弯。暂停对照驾驶位视线和俯视车轮位置。</p>
+      <span class="cta">打开 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <button hidden class="mark" aria-label="收藏驾驶位 · 广州 C2 看点练习"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+  </div>
+ </section>
+ <section data-category="more" data-tags="幕后" style="--accent:#7350bc;--tint:#7350bc12">
+  <div class="heading"><h2>制作手记</h2><span class="count">02</span></div>
+  <div class="grid">
+   <article data-search="发围喇 幕后 演出">
+    <a class="open" href="../guangzhou-big-deal/studio.html?v=3.0.0">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🎞️</span>广州大生意</span>
+      <h3>恩宁茶楼开张了</h3>
+      <p class="desc">用六段回放看广州大生意里怎么买铺、扩建和收租。可以慢放，也能试听音效。</p>
+      <span class="cta">查看 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <button hidden class="mark" aria-label="收藏恩宁茶楼开张了"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+   <article data-search="幕后 复盘">
+    <a class="open" href="../jitou-3d/review.html">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🎬</span>鸡头霸王</span>
+      <h3>鸡头霸王 3D 开发记录</h3>
+      <p class="desc">对照两版游戏画面，看看人物、街景和第三人称镜头改了哪些地方。</p>
+      <span class="cta">查看 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <button hidden class="mark" aria-label="收藏鸡头霸王 3D 开发记录"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+  </div>
+ </section>
+ <section data-category="more" data-tags="幕后" style="--accent:#7350bc;--tint:#7350bc12">
+  <div class="heading"><h2>设备实验</h2><span class="count">02</span></div>
+  <p class="note">以下是技术测试页，仅用于设备验证。</p>
+  <div class="grid">
+   <article data-search="ultral-man 实验 性能">
+    <a class="open" href="../ultral-man/g1b/">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🧪</span>G1b</span>
+      <h3>光之巨人 3D 体感实验室</h3>
+      <p class="desc">对比两种 3D 引擎的渲染和动作识别表现。摄像头测试仅限成年人自愿参与。</p>
+      <span class="cta">查看 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <button hidden class="mark" aria-label="收藏光之巨人 3D 体感实验室"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+   <article data-search="ultral-man 实验 性能">
+    <a class="open" href="../ultral-man/diagnostics/w63/">
+     <div class="body">
+      <span class="badge"><span class="icon" aria-hidden="true">🖥️</span>W63</span>
+      <h3>浏览器图形能力检测</h3>
+      <p class="desc">检测当前浏览器的 WebGL 2 和 WebGPU 支持情况，无需摄像头。</p>
+      <span class="cta">查看 <svg width="17" height="17" aria-hidden="true"><use href="#arrow"/></svg></span>
+     </div>
+    </a>
+    <button hidden class="mark" aria-label="收藏浏览器图形能力检测"><svg width="22" height="22" fill="none" aria-hidden="true"><use href="#star"/></svg></button>
+   </article>
+  </div>
+ </section>
+</main>
+<footer class="wrap">
+ <a href="https://github.com/hzp15abc-collab/my-first-website#readme">GitHub 仓库目录 ↗</a>
+ <a href="#top" id="back">回到顶部 ↑</a>
+ <span id="storage">点星标即可收藏，记录只保存在当前浏览器。</span>
+</footer>
+<script>
+(() => {
+  const $ = selector => document.querySelector(selector);
+  const all = selector => [...document.querySelectorAll(selector)];
+  const sections = all('main section');
+  const tabs = all('[data-filter]');
+  const search = $('#search');
+  const key = 'my-first-website.catalog.saved.v1';
+  const valid = name => tabs.some(b => b.dataset.filter === name);
+  const normalize = s => s.toLowerCase().normalize('NFKC').replace(/[\s·！!×_-]/g,'');
+  let filter = 'all', saved = new Set();
+  const memoryOnly = () => {
+    $('#storage').textContent = '浏览器存储不可用，收藏仅在本次打开期间有效。';
+  };
+  function restoreSaved() {
+    try {
+      const list = JSON.parse(localStorage.getItem(key) || '[]');
+      if (Array.isArray(list)) saved = new Set(list);
+    } catch { memoryOnly(); }
+  }
+  restoreSaved();
+  const cards = all('article').map(el => {
+    const link = el.querySelector('.open');
+    const id = link.getAttribute('href').replace(/[?&]v=[^&]+$/, '');
+    const mark = el.querySelector('button');
+    const name = el.querySelector('h3').textContent;
+    const section = el.closest('section');
+    const text = normalize([el.textContent, el.dataset.search, section.querySelector('h2').textContent,
+        section.dataset.tags, link.getAttribute('href')].join(' '));
+    mark.hidden = false;
+    mark.addEventListener('click', () => {
+      if (saved.has(id)) saved.delete(id); else saved.add(id);
+      try { localStorage.setItem(key, JSON.stringify([...saved])); } catch { memoryOnly(); }
+      render();
+      if (el.hidden) $('#favorites').focus({preventScroll:true});
+    });
+    return {el, id, name, mark, section, text};
+  });
+  function render() {
+    const query = search.value.trim();
+    const terms = query.split(/\s+/).map(normalize).filter(Boolean);
+    for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.filter === filter));
+    let total = 0;
+    for (const {el, id, name, mark, section, text} of cards) {
+      const pinned = saved.has(id);
+      mark.setAttribute('aria-pressed', String(pinned));
+      mark.title = (pinned ? '取消收藏' : '收藏') + '「' + name + '」';
+      mark.setAttribute('aria-label', mark.title);
+      const match = filter === 'saved' ? pinned : (filter === 'all' || filter === section.dataset.category);
+      el.hidden = !(match && terms.every(t => text.includes(t)));
+      if (!el.hidden) total++;
+    }
+    for (const section of sections) {
+      const n = section.querySelectorAll('article:not([hidden])').length;
+      section.hidden = !n;
+      section.querySelector('.count').textContent = String(n).padStart(2,'0');
+      for (const item of section.querySelectorAll('.direct,.note')) item.hidden = filter === 'saved' || !!query;
+    }
+    $('#empty').hidden = !!total;
+    $('#empty p').textContent = filter === 'saved' && !query ? '还没有收藏。点游戏或工具旁的星标，就能在这里找到它。' : '当前分类里没有匹配的项目。';
+    $('#status').hidden = !total || (!query && filter !== 'saved');
+    $('#status').textContent = query ? '找到 ' + total + ' 项' : '已收藏 ' + total + ' 项。';
+  }
+  function choose(next) {
+    filter = valid(next) ? next : 'all';
+    search.value = '';
+    history.replaceState({filter}, '', location.pathname + location.search + (filter === 'all' ? '' : '#' + filter));
+    render();
+    window.scrollTo(0,0);
+  }
+  for (const tab of tabs) tab.addEventListener('click', () => choose(tab.dataset.filter));
+  $('#reset').addEventListener('click', () => {choose('all'); search.focus({preventScroll:true});});
+  $('#back').addEventListener('click', e => {e.preventDefault();window.scrollTo(0,0);tabs.find(b=>b.dataset.filter===filter).focus({preventScroll:true});});
+  search.addEventListener('input',render);
+  search.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)search.blur();});
+  window.addEventListener('hashchange',()=>choose(location.hash.slice(1)));
+  window.addEventListener('storage',e=>{if(!e.key||e.key===key){restoreSaved();render();}});
+  window.addEventListener('pageshow',e=>{if(e.persisted){restoreSaved();render();}});
+  if(valid(location.hash.slice(1))) filter=location.hash.slice(1);
+  $('.bar').hidden = false;
+  render();
+})();
+</script>
+</body>
+</html>
