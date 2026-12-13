@@ -576,7 +576,7 @@ footer span{flex-basis:100%}
   const search = $('#search');
   const key = 'my-first-website.catalog.saved.v1';
   const valid = name => tabs.some(b => b.dataset.filter === name);
-  const normalize = s => s.toLowerCase().normalize('NFKC').replace(/[\s·！!×_-]/g,'');
+  const normalize = s => s.toLowerCase().normalize('NFKC').replace(/[\s·！!×]/g,'');
   let filter = 'all', saved = new Set();
   const memoryOnly = () => {
     $('#storage').textContent = '浏览器存储不可用，收藏仅在本次打开期间有效。';
@@ -640,12 +640,18 @@ footer span{flex-basis:100%}
   for (const tab of tabs) tab.addEventListener('click', () => choose(tab.dataset.filter));
   $('#reset').addEventListener('click', () => {choose('all'); search.focus({preventScroll:true});});
   $('#back').addEventListener('click', e => {e.preventDefault();window.scrollTo(0,0);tabs.find(b=>b.dataset.filter===filter).focus({preventScroll:true});});
-  search.addEventListener('input',render);
+  search.addEventListener('input', () => {
+    history.replaceState({filter, query:search.value}, '');
+    render();
+  });
   search.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)search.blur();});
   window.addEventListener('hashchange',()=>choose(location.hash.slice(1)));
   window.addEventListener('storage',e=>{if(!e.key||e.key===key){restoreSaved();render();}});
   window.addEventListener('pageshow',e=>{if(e.persisted){restoreSaved();render();}});
   if(valid(location.hash.slice(1))) filter=location.hash.slice(1);
+  if (history.state?.filter === filter && typeof history.state.query === 'string') {
+    search.value = history.state.query;
+  }
   $('.bar').hidden = false;
   render();
 })();
