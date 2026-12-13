@@ -1,12 +1,12 @@
 {
   "name": "guangzhou-big-deal",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node tests/econ.mjs",
-    "test:mobile":"node tests/mobile.mjs"
+    "test": "node tests/econ.mjs && node tests/dice.mjs && node tests/outlook.mjs",
+    "test:mobile": "node tests/mobile.mjs && node tests/dice-mobile.mjs"
   },
   "dependencies": { "three":"0.174.0" },
   "devDependencies": {

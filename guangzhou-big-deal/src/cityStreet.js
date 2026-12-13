@@ -230,6 +230,9 @@ function shopHouse(f,shop,paint,shade,people) {
     g.panel(paint.signs,side*(width*.5-.065),y,.868,.299,.851,paint.blade(signs[id],id%3?'#ffcc46':'#db362b',id%3?'#9e2825':cream));
     g.box(side*(width*.5-.065),y+.449,.797,.36,.054,.178,cream);
   }
+  // Keep a compact list of just the roof vertices. When a shop gains a
+  // storey the entire original roof travels with it, including the signs.
+  const roofParts=shop.price?[g.b,paint.signs,paint.walls].map(batch=>[batch,batch.size]):[];
   g.box(0,cornice+.04,-.03,width+.098,.097,1.576,cream,.8,roofer[area]);
   if(ornate||brick||id===1) {
     roof(g,width+.105,1.596,cornice+.09,roofer[area],ornate);
@@ -268,6 +271,11 @@ function shopHouse(f,shop,paint,shade,people) {
       for(let k=0;k<6;k++)lantern(g,-.69+k*.276,1.58,.49,.526);
       g.box(0,1.694,.49,1.677,.029,.025,wood);
     }
+  }
+  if(shop.price){
+    paint.roofs.push({id,width,cornice,parts:roofParts.filter(([b,lo])=>b.size>lo).map(([batch,lo])=>({
+      batch,lo,hi:batch.size,baseline:batch.p.slice(lo*3,batch.size*3)
+    }))});
   }
   const [x,,z]=g.at(-.41+.175*(id%4),0,1.046);
   people.person(x,z,.931);

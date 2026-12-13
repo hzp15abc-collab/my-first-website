@@ -16,6 +16,32 @@ export const cards = [
   ['顶手帖','付原主估值的 110%，接手一家过夜的对手一级铺。','换']
 ].map(([name,desc,icon],id)=>({id,name,desc,icon}))
 
+// Route mode keeps its original deck and random streams for old saved games.
+const diceCards=[
+  {id:0,name:'遥控骰',desc:'指定 1 至 6 点，立即步行。仍受调头和路桩影响。',icon:'点'},
+  ...cards.slice(1),
+  {id:8,name:'拦路桩',desc:'顺行方向 6 格内放一根桩。首位经过的对手停下结算，重放会移走旧桩。',icon:'停'},
+  {id:9,name:'调头令',desc:'让一位对手下次掷骰倒走。飞站可绕开，调头留到下次。',icon:'转'}
+]
+const isDice=g=>g?.mode==='dice'
+export const cardsFor=g=>isDice(g)?diceCards:cards
+export const rides=[
+  {name:'步行',count:1,fee:0},
+  {name:'单车',count:2,fee:3},
+  {name:'专车',count:3,fee:7}
+]
+const faces=[1,2,3,4,5,6]
+// Relative frequencies of totals, by ride. The AI sees these odds, never a future throw.
+const odds=rides.map(({count})=>{
+  let weights=[1]
+  for(let d=0;d<count;d++){
+    const next=Array(weights.length+6).fill(0)
+    weights.forEach((w,i)=>faces.forEach(f=>next[i+f]+=w/6))
+    weights=next
+  }
+  return weights
+})
+
 const shops = tiles.filter(t=>t.type==='shop').map(t=>t.id)
 const N = tiles.length, HAND = 5
 const lapBonus = id => id===1 ? 38 : 26
@@ -139,7 +165,7 @@ function openDay(g){
     p.hype=false
     if(!p.id && g.day%7===0) add(g,p.id,37,'七星高照！七仔收 37 万利是')
     if(g.day>1 && g.day%4===1) give(g,p.id)
-    p.routes=routes(g,p.id)
+    p.routes=isDice(g)?[]:routes(g,p.id)
   }
   g.usedCard=false
   g.moves=g.players[g.hero].routes
@@ -171,11 +197,11 @@ function express(g,id){
   return chosen.concat(sample(g,sights,3-chosen.length)).map(to=>({to,steps:0,jump:true,lap:false,label:'直达'}))
 }
 
-function give(g,id,c=draw(g,cards).id){
+function give(g,id,c=draw(g,cardsFor(g)).id){
   const p=g.players[id]
   if(p.cards.length>=HAND) return add(g,id,12,nick(id)+'手牌已满，折现 12 万')
   p.cards.push(c)
-  emit(g,'draw',id,nick(id)+'拿到「'+cards[c].name+'」',{card:c})
+  emit(g,'draw',id,nick(id)+'拿到「'+cardsFor(g)[c].name+'」',{card:c})
 }
 function loan(g,id,n){
   const p=g.players[id]
@@ -248,6 +274,32 @@ function targets(g,id,c){
     return l.level===1 && g.opened[i]<g.day && l.owner!==id && round(price(i)*1.1)<=g.players[id].cash
   }).sort((a,b)=>countHere(g,b,id)-countHere(g,a,id) || price(b)-price(a)).slice(0,3)
 }
+const forward=(pos,n)=>(pos+n+N)%N
+const specialTarget=(g,c)=>isDice(g)&&(c===0||c===8||c===9)
+const blockSites=(g,id)=>faces.map(n=>forward(g.players[id].pos,n))
+const occupied=(g,tile)=>g.blocks.some(b=>b.tile===tile)
+
+// This is also used by the UI to draw the reachable cells before a roll.
+export function diceRoute(g,id,points){
+  if(!num(points)||points<1||points>18) return null
+  const p=g.players[id], direction=p.reverse?-1:1
+  for(let n=1;n<=points;n++){
+    const steps=n*direction, to=forward(p.pos,steps)
+    const block=g.blocks?.find(b=>b.tile===to&&b.owner!==id)
+    if(block||n===points) return {to,steps,lap:p.lap+steps>=N,direction,block}
+  }
+}
+function roll(g,id,ride,control){
+  const p=g.players[id], {fee,count,name}=rides[ride]
+  const values=control?[control]:Array.from({length:count},()=>draw(g,faces,'route'+id))
+  const total=sum(values), m=diceRoute(g,id,total)
+  p.cash-=fee
+  p.reverse=false
+  const label=control?'遥控骰':name+(fee?'花 '+fee+' 万':'')
+  emit(g,'roll',id,nick(id)+label+'，掷出 '+values.join(' + ')+' 点'+(m.direction<0?'，调头倒走':''),
+    {ride,fee,amount:0-fee,faces:values,total,direction:m.direction,controlled:!!control})
+  return m
+}
 function usable(g,id,c){
   const p=g.players[id]
   if(p.usedCard) return false
@@ -255,7 +307,9 @@ function usable(g,id,c){
   if(c===2 || c===7) return targets(g,id,c).length>0
   if(c===4) return mine(g,id).length>0
   if(c===5) return g.players.some(q=>q.id!==id && q.cash>0)
-  return num(c) && !!cards[c]
+  if(isDice(g)&&c===8) return blockSites(g,id).some(i=>!occupied(g,i))
+  if(isDice(g)&&c===9) return g.players.some(q=>q.id!==id&&!q.reverse)
+  return num(c) && !!cardsFor(g)[c]
 }
 export const canCard=(g,i)=>g.phase==='plan' && num(i) && usable(g,g.hero,g.players[g.hero].cards[i])
 function useCard(g,id,k,target){
@@ -263,9 +317,17 @@ function useCard(g,id,k,target){
   p.usedCard=true
   p.stats.cards++
   if(id===g.hero) g.usedCard=true
-  emit(g,'card',id,nick(id)+'打出「'+cards[c].name+'」',{card:c,tile:target??p.pos})
+  const detail={card:c,tile:target??p.pos}
+  let suffix=''
+  if(c===8) suffix='，在'+shopName(target)+'设桩'
+  if(c===9){
+    detail.other=target
+    detail.tile=g.players[target].pos
+    suffix='，'+nick(target)+'下次掷骰要倒走'
+  }
+  emit(g,'card',id,nick(id)+'打出「'+cardsFor(g)[c].name+'」'+suffix,detail)
   switch(c){
-    case 0: p.routes=routes(g,id,true); break
+    case 0: if(!isDice(g)) p.routes=routes(g,id,true); break
     case 1: p.shield=true; break
     case 2: upgrade(g,id,target,0); break
     case 3: p.routes=express(g,id); break
@@ -282,6 +344,11 @@ function useCard(g,id,k,target){
       sellDirect(g,other,id,target,v)
       break
     }
+    case 8:
+      g.blocks=g.blocks.filter(b=>b.owner!==id)
+      g.blocks.push({tile:target,owner:id})
+      break
+    case 9: g.players[target].reverse=true; break
   }
   if(id===g.hero) g.moves=p.routes
 }
@@ -310,18 +377,38 @@ function best(g,list,score){
   }
   return pick
 }
+function aimOptions(g,id,c){
+  if(c===0) return faces.map(points=>{
+    const m=diceRoute(g,id,points)
+    const hint=(m.block?'遇桩 · ':m.lap?'过圈 · ':'')+preview(g,m.to,id)
+    const label=(m.direction<0?'倒走 ':'')+points+' 点 · '+shopName(m.to)
+    return option(label,hint,routeScore(g,id,m),{points,tile:m.to})
+  })
+  if(c===8) return blockSites(g,id).map((tile,i)=>{
+    const owner=g.lots[tile].owner, blocked=occupied(g,tile)
+    const hint=blocked?'这里已有路桩':owner===id?'自家铺 · 租 '+rent(g,tile)+' 万':
+      owner>=0?nick(owner)+'的铺头':price(tile)?'空铺 · 售 '+price(tile)+' 万':labels[tiles[tile].type]
+    const score=owner===id?rent(g,tile)+30:owner>=0?-10:price(tile)?0:1
+    return option('前 '+(i+1)+' 格 · '+shopName(tile),hint,score,{tile},blocked)
+  })
+  return g.players.filter(p=>p.id!==id).map(p=>
+    option(people[p.id].name,p.reverse?'已有调头令':shopName(p.pos)+' · '+worth(g,p.id)+' 万',worth(g,p.id),
+      {other:p.id,tile:p.pos},p.reverse))
+}
 function chooseCard(g,i){
   const id=g.hero, p=g.players[id], c=p.cards[i]
-  if(c!==2 && c!==7) return useCard(g,id,i)
-  const options=targets(g,id,c).map(tile=>{
+  const aimed=specialTarget(g,c)
+  if(c!==2 && c!==7 && !aimed) return useCard(g,id,i)
+  const options=aimed?aimOptions(g,id,c):targets(g,id,c).map(tile=>{
     const owner=g.lots[tile].owner
     const hint=c===2?'升至 '+(g.lots[tile].level+1)+' 级，省 '+upgradeCost(g,tile)+' 万':
       '付给'+nick(owner)+' '+round(price(tile)*1.1)+' 万'
     return option(shopName(tile),hint,1,{tile})
   })
   options.push(option('再谂下','不消耗手牌',0,{cancel:true}))
-  emit(g,'target',id,nick(id)+'正在为「'+cards[c].name+'」拣铺',{card:c})
-  makeChoice(g,id,'card',p.pos,cards[c].name,cards[c].desc,options,{hand:i})
+  const {name,desc}=cardsFor(g)[c]
+  emit(g,'target',id,nick(id)+'正在为「'+name+'」'+(aimed?'拣目标':'拣铺'),{card:c})
+  makeChoice(g,id,'card',p.pos,name,desc,options,aimed?{hand:i,card:c}:{hand:i})
 }
 const stories={
   5:[
@@ -339,6 +426,11 @@ const stories={
     ['布行开仓','布匹现货清仓，识拣就有着数。','帮手搬货','批发一车布'],
     ['师傅有桥','工坊师傅想试试新花样。','接零活','合伙出新衫']
   ]
+}
+const streetStories={
+  5:['落雨大，水浸街','骑楼下排起长龙，你带了六把花伞。','租伞收钱','召集街坊送客'],
+  14:['窗前有只猫','花窗上趴了只橘猫，游客争相打卡。','卖张明信片','印一批猫仔衫'],
+  26:['隔篱档缺布','街尾舞狮队要赶做一批新狮被。','送布去祠堂','包起全队订单']
 }
 function buyScore(g,id,i){
   const p=g.players[id], v=cost(g,i,id), horizon=g.days+1-g.day
@@ -381,7 +473,8 @@ function land(g,id,i){
     add(g,id,15,nick(id)+'到榕树头收 15 万利是')
     give(g,id)
   } else if(t.type==='luck'){
-    const [title,text,safe,risky]=draw(g,stories[i]), stake=draw(g,[10,15,20]), gross=stake+30
+    const pool=isDice(g)?[...stories[i],streetStories[i]]:stories[i]
+    const [title,text,safe,risky]=draw(g,pool), stake=draw(g,[10,15,20]), gross=stake+30
     const odds=stake===10?60:stake===15?65:70
     choice('luck',title,text,[
       take(14,safe),
@@ -389,7 +482,7 @@ function land(g,id,i){
       option('换个人情','抽一张战术牌',p.cards.length<2?15:10,{draw:true})
     ])
   } else if(t.type==='card'){
-    const offers=sample(g,cards,2)
+    const offers=sample(g,cardsFor(g),2)
     choice('card',t.name,'街坊撑场，挑一张带走。手牌满五张时折现 12 万。',[
       ...offers.map(c=>option(c.name,c.desc,usable(g,id,c.id)?18:12,{pick:c.id})),
       take(13,'拎利是')
@@ -420,7 +513,10 @@ function land(g,id,i){
 function apply(g,id,c,o){
   const p=g.players[id], i=c.tile
   if(c.hand!==undefined){
-    if(!o.cancel) useCard(g,id,c.hand,o.tile)
+    if(!o.cancel){
+      useCard(g,id,c.hand,o.other??o.tile)
+      if(c.card===0) move(g,id,roll(g,id,0,o.points))
+    }
     else emit(g,'cancel',id,nick(id)+'收起手牌')
   } else if(c.kind==='auction') finishAuction(g,c,o.bid)
   else if(o.buy) acquire(g,id,i,o.buy)
@@ -451,7 +547,14 @@ function move(g,id,m){
   const p=g.players[id], from=p.pos
   p.pos=m.to
   p.lap+=m.steps
-  emit(g,'move',id,nick(id)+(m.jump?'直达':'到咗')+shopName(m.to),{from,to:m.to,steps:m.steps,jump:!!m.jump})
+  const note=isDice(g)&&m.jump?'（直达不触桩，不计里程）':''
+  emit(g,'move',id,nick(id)+(m.jump?'直达':'到咗')+shopName(m.to)+note,
+    {from,to:m.to,steps:m.steps,jump:!!m.jump,...(m.block?{stoppedBy:m.block.owner}:{})})
+  if(m.block){
+    g.blocks=g.blocks.filter(b=>b.tile!==m.to)
+    emit(g,'blocked',id,nick(id)+'撞上'+nick(m.block.owner)+'的路桩，走了 '+Math.abs(m.steps)+' 格，停在'+shopName(m.to),
+      {tile:m.to,other:m.block.owner})
+  }
   if(p.lap>=N){
     p.lap-=N
     add(g,id,lapBonus(id),nick(id)+'行完一圈，收 '+lapBonus(id)+' 万','pass')
@@ -469,11 +572,42 @@ function routeScore(g,id,m){
   }
   return v+(m.lap?lapBonus(id):Math.max(-4,m.steps||0)*.72)
 }
+function diceBotCard(g,id){
+  const p=g.players[id]
+  const risk=faces.some(n=>{
+    const tile=diceRoute(g,id,n).to
+    return g.lots[tile].owner>=0 && g.lots[tile].owner!==id && due(g,tile,id)>=24
+  })
+  // Only public positions, balances and visible shops affect card targeting.
+  const priority=risk?[1,3,0,2,5,6,4,7,8,9]:[2,5,6,4,1,7,0,3,8,9]
+  for(const c of priority){
+    const k=p.cards.indexOf(c)
+    if(k<0||!usable(g,id,c)) continue
+    if(c===7&&(g.days-g.day<3||p.cash<100)) continue
+    if(c===9&&g.day===g.days) continue
+    if(specialTarget(g,c)){
+      const o=best(g,aimOptions(g,id,c).filter(x=>!x.disabled),x=>x.score)
+      useCard(g,id,k,o.other??o.tile)
+      return o.points
+    }
+    useCard(g,id,k,c===2||c===7?targets(g,id,c)[0]:undefined)
+    break
+  }
+}
+function chooseRide(g,id,aimlessly){
+  const available=rides.map((r,i)=>i).filter(i=>rides[i].fee<=g.players[id].cash)
+  if(aimlessly) return draw(g,available,'bot')
+  const values=Array.from({length:19},(_,n)=>n?routeScore(g,id,diceRoute(g,id,n)):0)
+  return best(g,available,i=>sum(odds[i].map((w,n)=>w*values[n]))-rides[i].fee)
+}
 function botPlan(g,id){
   const p=g.players[id], smart=g.difficulty, days=g.days-g.day
   const able=c=>p.cards.includes(c) && usable(g,id,c)
   const spend=c=>useCard(g,id,p.cards.indexOf(c),(c===2||c===7)?targets(g,id,c)[0]:undefined)
-  if(random(g,'bot')<[.19,.83,1][smart]){
+  let control
+  if(isDice(g)){
+    if(random(g,'bot')<[.22,.68,.96][smart]) control=diceBotCard(g,id)
+  } else if(random(g,'bot')<[.19,.83,1][smart]){
     const risky=p.routes.every(m=>routeScore(g,id,m)<5)
     const priority=risky?[1,3,0,6,2,5,4]:[2,5,6,4,1,7,3,0]
     for(const c of priority){
@@ -501,6 +635,7 @@ function botPlan(g,id){
     if(g.prices[s]<=18 && n) trade(g,id,s,n)
   }
   const aimlessly=random(g,'bot')<[.38,.14,.035][smart]
+  if(isDice(g)&&!p.routes.length) return roll(g,id,control?0:chooseRide(g,id,aimlessly),control)
   return aimlessly?draw(g,p.routes,'bot'):best(g,p.routes,m=>routeScore(g,id,m))
 }
 function auction(g){
@@ -598,7 +733,7 @@ function opponents(g){
   else closeDay(g)
 }
 
-export function newGame({hero=0,days=20,difficulty=1,seed=Date.now()}={}){
+export function newGame({hero=0,days=20,difficulty=1,seed=Date.now(),mode}={}){
   if(!num(hero) || !people[hero]) hero=0
   if(![10,20,36].includes(days)) days=20
   if(![0,1,2].includes(difficulty)) difficulty=1
@@ -613,11 +748,14 @@ export function newGame({hero=0,days=20,difficulty=1,seed=Date.now()}={}){
     rng[key]=(seed^Math.imul(j+1,0x9E3779B9))>>>0
   })
   const g={
+    ...(mode==='dice'?{mode,blocks:[]}:{}),
     version:1,hero,days,difficulty,seed,day:1,rng,
     phase:'plan',choice:null,moves:[],log:[],history:[],prices:[18,23,21],
     lots:tiles.map(()=>({owner:-1,level:0})),opened:tiles.map(()=>0),
     players:people.map(({id})=>({
-      id,pos:0,cash:id===3?258:228,cards:sample({rng},[0,1,2,3,4,5,6,7],id===0?3:2),
+      id,pos:0,cash:id===3?258:228,...(mode==='dice'?{reverse:false}:{}),
+      cards:mode==='dice'?[0,...sample({rng},[1,2,3,4,5,6,7,8,9],id===0?2:1)]:
+        sample({rng},[0,1,2,3,4,5,6,7],id===0?3:2),
       debt:0,stocks:[0,0,0],lap:0,shield:false,hype:false,usedCard:false,
       stats:{rentIn:0,rentOut:0,bought:0,sold:0,upgrades:0,auctions:0,business:0,cards:0}
     }))
@@ -626,7 +764,7 @@ export function newGame({hero=0,days=20,difficulty=1,seed=Date.now()}={}){
   return g
 }
 export function act(g,a){
-  if(!a||g.phase==='end') return []
+  if(!a||g.phase==='end'||(a.day!==undefined&&a.day!==g.day)) return []
   const start=g.log.length, id=g.hero, p=g.players[id], {type,i,n}=a
   if(g.phase==='choice'){
     const c=g.choice, o=num(i) && c.options[i]
@@ -635,9 +773,12 @@ export function act(g,a){
     g.choice=null
     apply(g,id,c,o)
     if(c.kind==='auction') closeDay(g)
-    else if(c.hand===undefined && !g.choice) opponents(g)
+    else if((c.hand===undefined||c.card===0&&!o.cancel) && !g.choice) opponents(g)
   } else if(g.phase==='plan'){
-    if(type==='move' && num(i) && g.moves[i]){
+    if(type==='roll' && isDice(g) && !g.moves.length && num(i) && rides[i] && p.cash>=rides[i].fee){
+      move(g,id,roll(g,id,i))
+      if(!g.choice) opponents(g)
+    } else if(type==='move' && num(i) && g.moves[i]){
       move(g,id,g.moves[i])
       if(!g.choice) opponents(g)
     } else if(type==='card' && canCard(g,i)) chooseCard(g,i)

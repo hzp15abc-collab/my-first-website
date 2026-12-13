@@ -15,12 +15,18 @@ export function createCity() {
   const fixed=new Batch(null,131072), f=new Frame(fixed);
   const shade=createMap(root,f,random);
   const paint=createPainter(random);
+  paint.roofs=[];
   const street=furniture(f,shade,random);
   buildShops(f,paint,shade,street);
   landmarks(f,paint,shade);
   streetLife(f,paint,shade,street,random);
-  fixed.mount(root,'花城 · 街坊与楼宇',{cast:true});
+  const block=fixed.mount(root,'花城 · 街坊与楼宇',{cast:true});
   paint.mount(root);
+  for(const roof of paint.roofs)for(const part of roof.parts) {
+    const mesh=part.batch===fixed?block:root.children.find(m=>m.material?.map===part.batch.texture);
+    part.vertices=mesh.geometry.attributes.position;
+    delete part.batch;
+  }
   const update=movement(root,random);
-  return {root,update};
+  return {root,update,roofs:paint.roofs};
 }

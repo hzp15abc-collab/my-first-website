@@ -1,0 +1,19 @@
+/* Non-blocking projection above the board, below its skip control. */
+.gz-cast{
+  position:absolute;inset:0;z-index:1;pointer-events:none;contain:strict;
+  background:radial-gradient(ellipse at 50% 47%,#093733dc 0%,#063535bd 39%,#00292b80 78%,#00292b57);
+}
+.gz-cast canvas{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+#space .skip{z-index:2}
+.gz-score{
+  position:absolute;left:50%;display:flex;align-items:center;justify-content:center;gap:.53em;
+  border-radius:30px;border:1.5px solid #fee48e;padding:4px 18px 5px;white-space:nowrap;
+  color:#fff1c6;font-weight:800;font-size:clamp(14px,2.3vmin,17px);line-height:1;
+  background:linear-gradient(160deg,#136459,#073933 86%);
+  box-shadow:0 3px 0 #773919,0 7px 14px #071a1b7a,inset 0 0 0 2px #06423a;
+}
+.gz-score b{font:800 2.28em/1 Num,system-ui,sans-serif;color:#ffda6a;text-shadow:0 2px 0 #875024;margin-top:-.06em}
+@media(max-height:410px){
+  .gz-score{font-size:14px;padding:3px 13px}
+  .gz-score b{font-size:1.9em}
+}

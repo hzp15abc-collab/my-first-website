@@ -1,5 +1,7 @@
 import {people,tiles,areas,sectors} from './data.js'
-import {newGame,act,worth,rank,preview,rent,cost,income,breakdown,cards,canCard,upgradeCost,sellPrice,loanLimit,MAX_STOCK} from './econ.js'
+import {newGame,act,worth,rank,preview,rent,cost,income,breakdown,cardsFor,rides,upgradeCost,sellPrice,loanLimit,MAX_STOCK} from './econ.js'
+import {rollBar,oddsSheet,handRows,chooseTargets,deed,pip} from './tabletop.js'
+import {turnPlayer,receipt,journalLine} from './turn.js'
 import {World} from './world.js'
 import {banter,column} from './banter.js'
 import {confetti} from './theatre.js'
@@ -14,17 +16,25 @@ const load=(k,f)=>{try{return JSON.parse(localStorage.getItem(key+k))??f}catch{r
 const opts={voice:true,fx:true,music:true,raw:true,fast:false,captions:true,eco:false,...load('prefs',{})}
 let g=load('save',null),records=load('history',[]),best=load('best',0)
 if(!g?.players||!g?.opened||g.version!==1||!people[g.hero]||!Array.isArray(g.log)||g.lots?.length!==36)g=null
+let mode=0, ride=0, previousTrack='', fromOdds=false
+const dice=()=>g?.mode==='dice'
+const modeLabel=v=>v?.mode==='dice'?'掷骰局':'选路局'
+const slot=v=>v?.mode==='dice'?'diceSave':'routeSave'
+const held=()=>load(mode===0?'diceSave':'routeSave',null)
+const validRun=v=>v?.players?.length===5 && v.version===1 && v.lots?.length===36 && v.phase!=='end' && v.opened && v.log && people[v.hero]
+if(g&&validRun(g)&&!load(slot(g),null))store(slot(g),g)
 let hero=g?.hero??0,days=20,difficulty=0,body=false,screen='menu',modal='',tab='',wide=false,busy=false,report='',selection=0,order={},recorded=false,storageOK=true
 const band=new Band();band.set(opts)
 const fx=n=>band.cue(n)
 const world=new World(stage,opts,n=>{if(!modal&&!busy){selection=n;show('place')}},fx,()=>setTimeout(render,0))
+const turn=turnPlayer(world,opts,fx)
 const voice=new Voice(band,opts,$('#caption'),(i,d)=>{world.pose(i,'talk',d);world.speaker=i;world.talkStart=performance.now();world.talkEnd=world.talkStart+d*1000+420;$('#caption').classList.toggle('talking',screen==='play'&&i===g.hero&&!modal&&world.three&&!opts.eco&&stage.clientHeight>185)})
 const me=()=>g.players[g.hero],name=i=>people[i].name
 const league=['街坊','行家','大亨'],seasons=[10,20,36]
 const logo=`<div class="titlemark"><div class="ribbon"><i></i>广州大生意<i></i></div><h1>发围喇<em>!</em></h1></div>`
 let toastT
 function toast(s,m=2400){clearTimeout(toastT);$('#toast').textContent=s;$('#toast').classList.add('on');toastT=setTimeout(()=>$('#toast').classList.remove('on'),m)}
-function save(){storageOK=store('save',g);if(!storageOK)toast('当前浏览器未能存档，请留在此页完成游戏',3500)}
+function save(){storageOK=store('save',g);if(storageOK)storageOK=store(slot(g),g);if(!storageOK)toast('当前浏览器未能存档，请留在此页完成游戏',3500)}
 function scale(){
  const {width:w,height:h}=fitViewport(app)
  app.classList.toggle('side',w>h*1.14&&w>=560||w>=870)
@@ -54,21 +64,21 @@ function menu(){
  const valid=g&&g.phase!=='end',mute=!opts.music&&!opts.voice&&!opts.fx
  return `<div class="billboard"></div><div class="toolbar">${R('mute',mute?'muted':'sound',mute?'开声音':'静音')}${R('settings','gear','设置')}</div>
  <section class="titlebox">${logo}
- <div class="tagline">五个老友 <i>✦</i> 睇下边个最识搵钱</div>
- ${valid?B('continue',I('play')+' 继续做生意 <small>'+name(g.hero)+' · 第 '+g.day+' 天</small>','mainbtn'):''}
- ${B('new',valid?'另开新局':'开局做生意 '+I('next'),valid?'secondary':'mainbtn')}
+ <div class="tagline">五个老友 <i>✦</i> 掷骰仔，做包租公</div>
+ ${valid?B('continue',I('play')+' 继续做生意 <small>'+modeLabel(g)+' · 第 '+g.day+' 天</small>','mainbtn'):''}
+ ${B('new',valid?(dice()?'另开新局':'新开掷骰局 · 保留选路进度'):pip(4)+' 开局做生意',valid?'secondary':'mainbtn')}
  <div class="footlinks">${B('help',I('help')+' 点样玩')}<i></i>${B('records',I('trophy')+' 战绩簿')}</div>
  </section>`
 }
 function studio(){
- const p=people[hero]
+ const p=people[hero],prior=held()
  return `<header class="studiohead">${R('home','back','回首页')}<b>拣个老板</b>${R('settings','gear','设置')}</header>
  <div id="space" class="poseSpace">${world.three?B('body',I('rotate')+(body?'看近景':'看全身'),'tag toggle')+B('act',I('sound')+' 打招呼','tag hello'):F(hero)}</div>
  <section class="choices dock">
  <div class="identity"><h2>${p.name}</h2><span><b>${p.skill}</b>${p.desc}</span></div>
  <div class="faces">${people.map((q,i)=>B('hero',F(i)+'<span>'+q.name+'</span>','picker'+active(hero===i),i)).join('')}</div>
- <div class="picks">${optionRow('局长','days',seasons,days,['10天 快局','20天 标准','36天 长局'])}${optionRow('对手','difficulty',[0,1,2],difficulty,league)}</div>
- ${B('start','即刻开档 '+I('next'),'mainbtn')}</section>`
+ <div class="picks">${optionRow('玩法','mode',[0,1],mode,['掷骰局','选路局'])}${optionRow('局长','days',seasons,days,['10天 快局','20天 标准','36天 长局'])}${optionRow('对手','difficulty',[0,1,2],difficulty,league)}</div>
+ <div class="studioStart">${validRun(prior)?B('resumeSlot','续玩 · 第 '+prior.day+' 天','secondary'):''}${B('start',mode===0?'掷骰开档':'选路开档','mainbtn')}</div></section>`
 }
 function optionRow(label,a,values,v,labels){
  return `<div class="seg"><span>${label}</span>${values.map((x,j)=>B(a,labels[j],active(x===v),x)).join('')}</div>`
@@ -86,7 +96,7 @@ function track(){
  </header>
  <div id="space" class="mapSpace">${world.three?`<div class="camtools">${R('center','cross','回到当前位置')+R('zoomIn','plus','放大街景')+R('zoomOut','minus','缩小街景')}</div>`:fallback()}
  <div class="location tag">${I('pin')}${wide?'广州全景':area.tag+' · '+area.name}</div>
- ${busy?B('skip','跳过  »','tag skip'):''}</div>`
+ </div>`
 }
 function fallback(){
  return `<div class="paper">${tiles.map((t,i)=>B('tile',t.name+(me().pos===i?' ◆':''),'paperTile'+active(me().pos===i),i)).join('')}</div>`
@@ -97,12 +107,19 @@ const nav=()=>`<nav>${B('cards',I('cards')+'手牌 <u>'+me().cards.length+'</u>'
  ${B('log',I('trophy')+'战报','',0,busy)}
  ${B('map',I('map')+'地图','',0,busy)}</nav>`
 function actionbar(){
+ if(busy&&dice())return '<section class="dock waiting liveDock"><section id="liveTurn" aria-live="polite"></section>'+nav()+'</section>'
  const p=me(),c=g.choice,boost=p.shield?'免租':p.hype?'旺场':g.usedCard?'已出牌':''
  if(busy)return `<section class="dock waiting"><div class="waitingText"><i></i>${report||'老友们出发喇…'}</div>${nav()}</section>`
  if(wide)return `<section class="dock wideBar"><p>${world.three?'拖动画面 · 双指缩放 · 轻点地块查价':'轻点地块查价'}</p>${world.three?`<section class="districts">${areas.map(a=>B('district',a.name,'',a.id)).join('')}</section>`:''}<div>${B('atlas',I('log')+' 商圈名录','secondary')}${B('exitMap',I('back')+' 返回对局','mainbtn')}</div></section>`
  if(c){
-   return `<section class="dock choice ${c.kind}"><div class="decision"><div><h3>${c.kind==='auction'?I('bid'):I('shop')} ${c.title}</h3><p>${c.text}</p>${['buy','upgrade'].includes(c.kind)?`<div class="quip">掌柜话　「${banter[c.tile]}」</div>`:''}</div>
+   if(dice()&&[0,8,9].includes(c.card))return '<section class="dock choice targetDock">'+chooseTargets(c)+nav()+'</section>'
+   const title=dice()&&['buy','upgrade'].includes(c.kind)?deed(g,c,banter[c.tile]):null
+   return `<section class="dock choice ${c.kind}"><div class="decision">${title||`<div><h3>${c.kind==='auction'?I('bid'):I('shop')} ${c.title}</h3><p>${c.text}</p>${['buy','upgrade'].includes(c.kind)?`<div class="quip">掌柜话　「${banter[c.tile]}」</div>`:''}</div>`}
    <div class="offers ${c.options.length===3?'threeOffers':''}">${c.options.map((o,j)=>B('choose',`<b>${o.label}</b><small>${o.hint}</small>`,'offer',j,o.disabled)).join('')}</div></div>${nav()}</section>`
+ }
+ if(dice()&&!g.moves.length){
+   if(!rides[ride]||p.cash<rides[ride].fee)ride=0
+   return rollBar(g,ride,nav())
  }
  return `<section class="dock plan">
  <div class="subtitle">${B('log',report?`<span>${report}</span>${I('next')}`:`<span>首日出发，拣间靓铺收租！</span>`,'summary')}<b>${boost}</b></div>
@@ -113,7 +130,7 @@ function actionbar(){
 }
 function render(){
  const play=screen==='play',studioOn=screen==='studio'
- app.dataset.screen=screen;app.classList.toggle('overview',wide)
+ app.dataset.screen=screen;app.classList.toggle('rolling',busy);app.classList.toggle('diceMode',play&&dice());app.classList.toggle('overview',wide)
  stage.hidden=!play&&!studioOn||!world.three
  if(!play&&!studioOn)world.hide()
  if(screen==='menu'){band.mode('menu');ui.innerHTML=menu()}
@@ -122,7 +139,8 @@ function render(){
    world.portrait(hero,body)
  }
  if(play){
-   ui.innerHTML=track()+actionbar()
+   ui.innerHTML=(busy&&previousTrack?previousTrack:track())+actionbar()
+   if(busy)$('#space').insertAdjacentHTML('beforeend',B('skip','跳过 »','tag skip'))
    if(!busy){
      world.board(g,wide)
      const a=tiles[me().pos].area
@@ -143,6 +161,7 @@ function show(k,t=''){
  if(k!=='settings')voice.stop()
  if(k==='finance')tab=t||'shops'
  if(k==='log')tab=t||'rank'
+ if(k!=='place')fromOdds=false
  if(k==='help')tab=t||'how'
  layer.innerHTML=popup(k)
 }
@@ -159,14 +178,15 @@ function popup(k){
    ['music','背景音乐','跟街区、暗拍和输赢转场'],['fx','游戏音效','脚步、落槌、收银声'],['fast','快速过场','缩短所有走格时间'],['eco','省电模式','降低画面精度和刷新频率']
  ].map(([key,label,sub])=>B(key,`<span>${label}<small>${sub}</small></span><i class="switch ${opts[key]?'on':''}"></i>`,'switchRow')).join('')+
  `<div class="rowBtns">${B('help',I('help')+' 点样玩','secondary')}${screen==='play'?B('quit',I('save')+(storageOK?' 存档退出':' 退出对局'),'secondary') : B('testSound',I('sound')+' 试听粤语','secondary')}</div>`+
- hint('游戏进度保存在此浏览器。清理网站数据会清除存档。 · v1.0'))
- case 'replace':return sheet('另开新局？',hint('新局会替换'+name(g.hero)+'第 '+g.day+' 天的进度，战绩簿会保留。')+
+ hint('游戏进度保存在此浏览器。清理网站数据会清除存档。 · v2.0'))
+ case 'replace':return sheet('另开新局？',hint('会替换'+name(held().hero)+'的'+modeLabel(held())+'第 '+held().day+' 天。另一玩法的进度和战绩会保留。')+
  `<div class="rowBtns">${B('close','保留旧局','secondary')}${B('confirmStart','确认开局','mainbtn')}</div>`)
  case 'help':return sheet('点样玩',tabs([['how','玩法'],['money','生意经'],['rules','规则'],['team','制作']],tab)+help())
- case 'records':return sheet('战绩簿',records.length?`<h4>最高净资产　${best} 万</h4>`+records.map(r=>`<div class="item">${heroInfo(r.hero)}<span>${league[r.difficulty]} · ${r.days} 天<small>${r.date}</small></span><b>第 ${r.rank} 名<small>${r.net} 万</small></b></div>`).join(''):empty('还没开过档，等你赚第一桶金！'))
- case 'cards':return sheet('街坊手牌',hint(g.usedCard?'今天已出牌，明天再来。':'每天出发前可用一张。每四天补一张，手牌最多五张。')+cashline()+
- (me().cards.map((id,i)=>`<div class="item"><i class="stamp">${cards[id].icon}</i><span>${cards[id].name}<small>${cards[id].desc}</small></span>${B('card',canCard(g,i)?'使用':'暂不可用','smallbtn',i,!canCard(g,i))}</div>`).join('')||empty('经过礼物格或等街坊派牌。')))
- case 'place':return sheet(tiles[selection].name,place(selection))
+ case 'records':return sheet('战绩簿',records.length?`<h4>最高净资产　${best} 万</h4>`+records.map(r=>`<div class="item">${heroInfo(r.hero)}<span>${modeLabel(r)} · ${league[r.difficulty]} · ${r.days} 天<small>${r.date}</small></span><b>第 ${r.rank} 名<small>${r.net} 万</small></b></div>`).join(''):empty('还没开过档，等你赚第一桶金！'))
+ case 'cards':return sheet('街坊手牌',hint(g.usedCard?'今天已出牌，明天再来。':'出发前可用一张。每四天补一张，最多存五张。')+cashline()+
+ (handRows(g)||empty('落在礼物格，或者等街坊派牌。')))
+ case 'odds':return sheet('沿途落点',oddsSheet(g,ride))
+ case 'place':return sheet(tiles[selection].name,(fromOdds?B('odds',I('back')+' 返回落点','secondary'):'')+place(selection))
  case 'news':return sheet('今日街坊报',`<div class="newsprint"><b>第 ${g.day} 日 · ${g.news.weather}</b><h2>${g.news.title}</h2><p>${g.news.text}。升幅只对今天有效。</p></div>`+hint('看看哪些铺头有着数')+directory(t=>t.price&&(t.area===g.news.area||t.sector===g.news.sector)))
  case 'atlas':return sheet('广州商圈名录',areas.map(a=>`<h4>${a.tag} · ${a.name}</h4>${hint(a.desc)}${directory(t=>t.area===a.id)}`).join(''))
  case 'finance':return sheet('我的生意',cashline()+tabs([['shops','铺头'],['stocks','股票'],['loan','银行']],tab)+finance())
@@ -174,23 +194,26 @@ function popup(k){
  case 'order':return sheet(order.title,hint(order.description)+cashline()+`<div class="rowBtns">${B('cancelOrder','再想想','secondary')}${B('confirmOrder','确认'+order.label,'mainbtn')}</div>`)
  case 'bidResult':{
    const e=g.log.filter(e=>e.type==='auction').at(-1)
-   return sheet('开标喇！',`<h4>${e.text}</h4>`+bids(e)+B('close',screen==='end'?'睇成绩':'继续做生意','mainbtn'))
+   const reveal=dice()&&!opts.fast
+   return sheet('开标喇！','<div class="bidWrap '+(reveal?'unseal':'')+'"><h4>'+e.text+'</h4>'+bids(e)+'</div>'+B('close',screen==='end'?'睇成绩':'继续做生意','mainbtn'))
  }
  }
 }
 function bids(e){
- return e.bids.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).map(([v,i])=>`<div class="item">${heroInfo(i)}${i===e.winner?'<b>中标</b>':''}<span>${v?v+' 万':'无出价'}</span></div>`).join('')
+ return e.bids.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]||Number(b[1]===e.winner)-Number(a[1]===e.winner)).map(([v,i],j)=>`<div class="item bidRow ${i===e.winner?'winner':''}" style="--j:${4-j}">${heroInfo(i)}${i===e.winner?'<b>中标</b>':''}<strong>${v?v+' 万':'无出价'}</strong></div>`).join('')
 }
 function help(){
  if(tab==='how')return `<h4>五个老友，收工斗身家</h4><p>你选一位老板，另外四位由电脑控制。最后一天结账，净资产最高就赢。每人每天都有机会出手。</p>
  <h4>① 先看今日行情</h4><p>点天气栏，找出热卖行业和旺区。出发前可以打手牌、升级铺头、炒股或借钱。</p>
- <h4>② 挑一条路线</h4><p>底下 A、B、C 已写好落脚点和价钱。点一张车票就出发。空铺可以买，经过别人的铺不用钱，停在那一格才付租。</p>
+ <h4>② 掷骰局，拣架车再掷</h4><p>步行免费掷 1 颗，单车 3 万掷 2 颗，专车 7 万掷 3 颗。点「看落点」比较买铺和交租机会。点一下掷骰子，或者按住按钮摇骰、松手掷出。摇多久都不改变几率。</p>
+ <p>首日手牌里有遥控骰，指定 1 至 6 点即刻行。调头令让对手下次倒走，拦路桩能把对手拦在你的旺铺前。路过不交租，停下才算。</p>
+ <p>选路局保留原玩法，从 A、B、C 三张车票指定去处。两种玩法各自存档，在选角页切换。</p>
  <h4>③ 抢铺、收租、埋单</h4><p>自己的铺每天有营业额。回店可多赚一笔，现场升级再打七五折。第 2 天起每四天一次暗拍，大家一起出价，同价抽签。</p>
  <h4>④ 转转广州</h4><p>横拖转视角，双指缩放，点格子查地价。打开地图可拖动整座城。每次决定都自动存档。</p>`
  if(tab==='money')return `<h4>净资产怎么算？</h4><p>现金 ＋ 物业估值 ＋ 股票市值 − 欠款。铺头按原价入账，装修按基础费用的 85% 计入。急售只能拿回估值的 75%。</p>
  <h4>隔篱开多间</h4><p>同区拥有至少两间铺，租金和营业额都多 30%。当天热卖行业 +35%，旺区 +30%，可以叠加。</p>
  <h4>想翻盘，先留返现金</h4><p>刚买的铺有一晚保护。一级铺可能被顶手帖买走，升级就保得住。借款上限 120 万，每晚按欠款收 3% 利息，向上取整。收租前先算算够不够钱供楼。</p>`
- if(tab==='rules')return `<h4>环线和手牌</h4><p>净前行满 36 格领 26 万，南沙仔领 38 万。地铁和直达不算里程。每日可用一张牌，逢第 5、9、13 天等补牌。净资产并列先比现金，再按选角顺序。</p>`+cards.map(c=>`<div class="item"><i class="stamp">${c.icon}</i><span>${c.name}<small>${c.desc}</small></span></div>`).join('')
+ if(tab==='rules')return `<h4>环线和手牌</h4><p>净前行满 36 格领 26 万，南沙仔领 38 万。地铁和直达不算里程。每日可用一张牌，逢第 5、9、13 天等补牌。净资产并列先比现金，再按选角顺序。</p>`+cardsFor(screen==='menu'?{mode:'dice'}:g).map(c=>`<div class="item"><i class="stamp">${c.icon}</i><span>${c.name}<small>${c.desc}</small></span></div>`).join('')
  return `<h4>发围喇！广州大生意</h4><p>五个老友，一座架空广州。街区位置、店铺和价钱经过游戏化处理。全程使用虚拟货币。</p>
  <h4>街坊电台</h4><p>粤语合成配音，配器随老城、江畔和新城转换。可在设置里单独关闭音乐、粗口和字幕。</p>
  <h4>制作资料</h4><p>三维引擎 Three.js，字体马善政及 Barlow Condensed。角色依照五张照片重建，侧面与身材由美术推定。头像、对白及场景仅供游戏演出。</p><p><a href="./THIRD-PARTY.txt" target="_blank" rel="noopener">开源许可与鸣谢 ↗</a></p>`
@@ -204,6 +227,7 @@ function place(i){
  ${g.players.some(p=>p.pos===i)?hint('正在这里　'+g.players.filter(p=>p.pos===i).map(p=>name(p.id)).join('、')):''}
  ${t.price?`<div class="newsprint"><b>${l.owner<0?'空置待售 · 售价 '+cost(g,i)+' 万':name(l.owner)+'的 '+l.level+' 级铺'}</b>
  <p>今日营业额 ${income(g,i)} 万　收租 ${rent(g,i)} 万</p></div>`:''}
+ ${g.blocks?.some(b=>b.tile===i)?hint('拦路桩 · '+name(g.blocks.find(b=>b.tile===i).owner)+'设置，首次拦下过路对手后消失。'):''}
  ${hint('到达效果　'+preview(g,i))}
  ${g.phase==='plan'&&m>=0?B('move','拣 '+('ABC'[m])+' · '+g.moves[m].label+'到这里','mainbtn',m):''}
  ${world.three?B('look',I('cross')+' 定位街景','secondary',i):''}`
@@ -211,13 +235,13 @@ function place(i){
 const shops=i=>tiles.filter(t=>g.lots[t.id].owner===i)
 function finance(){
  const p=me(),a=g.phase==='plan'
- const msg=a?'':hint('当前先完成选择，选路时再交易。')
+ const msg=a?'':hint('当前先完成选择，下次出发前再交易。')
  if(tab==='shops')return msg+hint('每天合计营业额 '+shops(g.hero).reduce((n,t)=>n+income(g,t.id),0)+' 万 · 同区两店起加成 30%')+
  (shops(g.hero).map(({name,id,area})=>{
    const u=upgradeCost(g,id)
    return `<div class="shopline"><div><strong>${name}　<em>${'★'.repeat(g.lots[id].level)}</em></strong><small>${areas[area].name} · 日赚 ${income(g,id)} 万 · 租 ${rent(g,id)} 万</small></div>
    <div class="rowBtns">${B('sell','卖 '+sellPrice(g,id)+' 万','sell smallbtn',id,!a)}${B('upgrade',u?'升 '+u+' 万':'已满级','smallbtn',id,!a||!u||p.cash<u)}</div></div>`
- }).join('')||empty('未有铺头。先选条路线，落脚开第一间。'))
+ }).join('')||empty('未有铺头。落在空铺就能开第一间。'))
  if(tab==='stocks')return msg+hint('每日开市重新定价，每个行业最多 8 股。点 − 卖出一股，点 ＋ 买入一股。')+
  sectors.map((s,i)=>`<div class="item price"><span>${s} <small>${p.stocks[i]} 股 · 市值 ${p.stocks[i]*g.prices[i]} 万</small></span><b>${g.prices[i]} 万<small class="${g.changes[i]<0?'danger':'up'}">${g.changes[i]>0?'+':''}${g.changes[i]}</small></b>${B('stockDown',I('minus'),'secondary',i,!a||!p.stocks[i],'卖一股'+s)}${B('stockUp',I('plus'),'smallbtn',i,!a||p.stocks[i]>=MAX_STOCK||g.prices[i]>p.cash,'买一股'+s)}</div>`).join('')
  const n=Math.min(p.debt,p.cash)
@@ -243,7 +267,7 @@ function ledger(){
  return g.log.slice().reverse().map(e=>{
    const header=day!==e.day?`<h4>第 ${e.day} 天</h4>`:''
    day=e.day
-   return header+`<div class="note ${e.id===g.hero||e.other===g.hero?'mine':''}"><i style="background:${people[e.id]?.color||'#777'}"></i>${e.text}</div>`
+   return header+`<div class="note ${e.id===g.hero||e.other===g.hero?'mine':''}"><i style="background:${people[e.id]?.color||'#777'}"></i>${journalLine(e)}</div>`
  }).join('')
 }
 function endPage(){
@@ -257,7 +281,7 @@ function endPage(){
 }
 function start(){
  voice.stop()
- g=newGame({hero,days,difficulty,seed:Date.now()})
+ g=newGame({hero,days,difficulty,seed:Date.now(),mode:mode===0?'dice':'route'});ride=0
  recorded=false;wide=false;report='';save()
  screen='play';show('');render();fx('deal')
  voice.say('start')
@@ -265,11 +289,14 @@ function start(){
 function finish(){
  if(recorded)return
  recorded=true
- records.unshift({hero:g.hero,difficulty:g.difficulty,days:g.days,rank:rank(g).indexOf(g.hero)+1,net:worth(g),date:new Date().toLocaleDateString('zh-CN')})
+ records.unshift({mode:g.mode,hero:g.hero,difficulty:g.difficulty,days:g.days,rank:rank(g).indexOf(g.hero)+1,net:worth(g),date:new Date().toLocaleDateString('zh-CN')})
  records.length=Math.min(50,records.length)
  best=Math.max(best,worth(g));store('best',best);store('history',records)
 }
 function perform(a,keep=false){
+ const volatile=['roll','move','choose'].includes(a.type)
+ if(volatile)previousTrack=track()
+ const cash=me().cash
  const before=g.phase,events=act(g,a)
  if(!events.length&&g.phase===before){toast('这一步暂时行唔通');return}
  save()
@@ -277,9 +304,10 @@ function perform(a,keep=false){
  if(!keep)show('')
  const self=g.hero,who=events.filter(e=>e.id===self||e.other===self)
  const by=type=>who.find(e=>e.type===type),bid=events.find(e=>e.type==='auction')
- let event=bid||by('rent')||by('sell')||by('buy')||by('upgrade')||by('order')||by('card')||by('stock')||by('loan')||by('bonus')||by('income')||by('move')
+ let event=bid||by('rent')||by('sell')||by('buy')||by('upgrade')||by('order')||by('luck')||by('card')||by('stock')||by('loan')||by('bonus')||by('income')||by('move')
  let topic=event?.type,whoId=self
- if(topic==='rent'&&event.id===self)topic='pay'
+ if(topic==='rent'&&event.id===self)topic=event.amount?'pay':'card'
+ if(topic==='luck')topic=event.amount<0?'pay':'bonus'
  if(by('order')?.other===self&&topic==='order')topic='pay'
  if(topic==='auction')topic='bid'
  const paid=topic==='pay'||(bid&&bid.winner!==self)
@@ -289,9 +317,14 @@ function perform(a,keep=false){
  if(g.phase==='plan'&&a.type==='card'&&g.usedCard)report='已出牌 · '+(by('card')?.text||'手牌生效')
  const done=()=>{
    busy=false
+   previousTrack=''
    if(g.phase==='end')screen='end'
    render()
    if(keep)refresh()
+   else if(screen==='play'&&dice()&&!bid){
+     receipt($('#space'),g,events)
+     if(cash!==me().cash) $('.cash')?.classList.add(cash>me().cash?'debit':'credit')
+   }
    if(screen==='end'){
      const win=rank(g)[0]===self
      if(!bid)voice.say(win?'win':'lose',self);fx(win?'win':'lose')
@@ -314,18 +347,18 @@ function perform(a,keep=false){
      else if(topic==='bonus')voice.say('cash')
    }else{fx('cash');if(topic==='sell')voice.say('sell',self)}
    world.pose(self,paid?'lose':g.choice?.kind==='auction'?'bid':['buy','rent','upgrade','sell'].includes(topic)?'win':'idle',1.32)
-   if(!keep&&event&&['rent','sell','order'].includes(event.type))toast(event.text)
+   if(!keep&&!dice()&&event&&['rent','sell','order'].includes(event.type))toast(event.text)
    if(!keep&&!paid&&!bid&&['buy','rent','upgrade','bonus','sell'].includes(topic))confetti($('#space'))
  }
- if(walking&&world.three){
-   busy=true;wide=false;voice.stop()
+ if(walking&&(world.three||dice())){
+   busy=true;wide=false;voice.stop();world.talkEnd=0
    render()
-   fx(a.type==='move'?'dice':'whoosh');world.travel(events,done)
+   turn.play(g,events,done)
  }else done()
 }
 function handle(a,x){
  const i=Number(x),move=(type,n)=>perform({type,i,n})
- if(busy){if(a==='skip')world.done();return}
+ if(busy){if(a==='skip')turn.skip();return}
  if(a==='skip')return
  if(a==='close'){
    const winnerSpeech=modal==='bidResult'&&screen==='end';show('');if(winnerSpeech)voice.say(rank(g)[0]===g.hero?'win':'lose',g.hero);return
@@ -350,18 +383,24 @@ function handle(a,x){
    return
  }
  switch(a){
- case 'new':case 'again':screen='studio';body=false;show('');render();fx('select');voice.say('hello',hero);break
+ case 'new':mode=0;case 'again':screen='studio';body=false;show('');render();fx('select');voice.say('hello',hero);break
  case 'body':body=!body;render();break
  case 'act':world.studioAngle=0;voice.say('hello',hero,people[hero].line);break
  case 'hero':hero=i;render();fx('select');voice.say('hello',hero,people[hero].line);break
  case 'days':days=i;render();break
  case 'difficulty':difficulty=i;render();break
- case 'start':if(g&&g.phase!=='end')show('replace');else start();break
+ case 'mode':mode=i;render();break
+ case 'start':if(validRun(held()))show('replace');else start();break
  case 'confirmStart':start();break
  case 'testSound':voice.say('start');break
- case 'continue':if(g){hero=g.hero;days=g.days;difficulty=g.difficulty;wide=false;screen='play';report='接住上局，继续搵钱！';render();fx('deal')}break
+ case 'resumeSlot':if(!validRun(held()))break;g=held();save()
+ case 'continue':if(g){mode=dice()?0:1;ride=0;hero=g.hero;days=g.days;difficulty=g.difficulty;wide=false;screen='play';report='接住上局，继续搵钱！';render();fx('deal')}break
  case 'quit':save()
  case 'home':voice.stop();show('');wide=false;screen='menu';render();break
+ case 'ride':if(!dice()||g.phase!=='plan'||g.moves.length||!rides[i]||me().cash<rides[i].fee)break
+   ride=i;fx('select');render();if(modal==='odds')show('odds');break
+ case 'odds':if(dice()&&g.phase==='plan'&&!g.moves.length)show('odds');break
+ case 'roll':if(i===g.day&&dice()&&g.phase==='plan'&&!g.moves.length){wide=false;perform({type:'roll',i:ride,day:i})}break
  case 'card':case 'move':case 'choose':wide=false;move(a);break
  case 'stockDown':case 'stockUp':perform({type:'stock',i,n:a==='stockUp'?1:-1},true);break
  case 'upgrade':case 'sell':case 'loan':{
@@ -374,26 +413,50 @@ function handle(a,x){
  case 'confirmOrder':show('finance',order.tab);perform(order.action,true);break
  case 'cancelOrder':show('finance',order.tab);break
  case 'map':case 'exitMap':voice.stop();world.talkEnd=0;wide=a==='map';render();break
- case 'tile':selection=i;show('place');break
+ case 'tile':fromOdds=modal==='odds';selection=i;show('place');break
  case 'look':show('');if(wide){wide=false;render()}world.focus(i);break
  case 'district':{const target=tiles[i*4+2];world.focus(target.id,true);world.goal.set(target.x*.94,.25,target.z*.94);world.zoom=2.42;$('.location').innerHTML=I('pin')+areas[i].tag+' · '+areas[i].name;break}
  case 'center':world.focus(me().pos,wide);if(wide)$('.location').innerHTML=I('pin')+'广州全景';break
  case 'zoomIn':case 'zoomOut':world.setZoom(world.zoom*(a==='zoomIn'?1.3:1/1.3));break
  }
 }
-app.addEventListener('pointerdown',()=>{band.unlock();voice.preload()},{passive:true})
+let shaking=null
+function release(){
+ if(!shaking)return
+ clearInterval(shaking.timer)
+ clearTimeout(shaking.delay)
+ shaking.overlay?.remove()
+ shaking.button.classList.remove('windup')
+ shaking=null
+}
+app.addEventListener('pointerdown',e=>{
+ band.unlock();voice.preload()
+ const b=e.target.closest('[data-a=roll]')
+ if(!b||busy||shaking||e.isPrimary===false||e.button!==0)return
+ b.classList.add('windup')
+ const timer=setInterval(()=>{if(!b.isConnected)return release();fx('dice')},440)
+ const delay=setTimeout(()=>{
+   if(!shaking||shaking.button!==b||!b.isConnected)return release()
+   const el=document.createElement('div')
+   el.className='tossHold';el.innerHTML='<div class="cup">'+Array.from({length:rides[ride].count},(_,j)=>pip([4,6,3][j])).join('')+'</div><b>松手掷骰！</b>'
+   $('#space').append(el);shaking.overlay=el
+ },270)
+ shaking={timer,button:b,delay}
+},{passive:true})
+for(const ev of ['pointerup','pointercancel','blur','pagehide'])window.addEventListener(ev,release)
+app.addEventListener('contextmenu',e=>{if(e.target.closest('[data-a=roll]'))e.preventDefault()})
 app.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b||b.disabled)return
  if(b.classList.contains('shade')&&e.target!==b)return
  band.unlock();fx('tap');handle(b.dataset.a,b.dataset.i)
 })
 window.addEventListener('keydown',e=>{
- if(e.key==='Escape'){if(modal)show('');else if(wide)handle('exitMap');else if(screen==='studio')handle('home');else if(screen==='play')show('settings')}
+ if(e.key==='Escape'&&!busy){if(modal)show('');else if(wide)handle('exitMap');else if(screen==='studio')handle('home');else if(screen==='play')show('settings')}
 })
 window.addEventListener('portrait-unavailable',()=>toast('人像纹理未下载成功，网络恢复后请刷新，进度会保留。',6500))
-window.addEventListener('pagehide',()=>{voice.stop();world.done()})
-document.addEventListener('visibilitychange',()=>{if(document.hidden){voice.stop();world.done()}})
-window.dealStatus=()=>({screen,modal,hero,day:g?.day,days:g?.days,phase:g?.phase,cash:g&&me().cash,choice:g?.choice?.kind,busy,three:!!world.three,wide,voice:!!voice.buffer,draw:world.r?.info.render.calls})
+window.addEventListener('pagehide',()=>{voice.stop();turn.skip()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden){release();voice.stop();turn.skip()}})
+window.dealStatus=()=>({mode:g?.mode||'route',ride,screen,modal,hero,day:g?.day,days:g?.days,phase:g?.phase,cash:g&&me().cash,choice:g?.choice?.kind,busy,three:!!world.three,wide,voice:!!voice.buffer,draw:world.r?.info.render.calls})
 if(DEAL_TEST)window.lab={world,band,voice,opts,state:()=>g,handle,render,perform}
 monitorViewport(scale)
 show('');render();document.fonts.ready.then(sync)
