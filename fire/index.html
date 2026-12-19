@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05070e">
+<title>鼋头渚 · 湖上花火 | Wuxi Fireworks</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23ad3525'/%3E%3Ctext x='32' y='49' font-size='48' text-anchor='middle' fill='ivory'%3E湖%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="player.css">
+</head>
+<body>
+<main id="stage">
+<div id="surface">
+<canvas width="1920" height="1080" id="sky" aria-label="无锡鼋头渚国庆烟花秀"></canvas>
+<video id="movie" playsinline hidden preload="none"></video>
+<canvas id="poster" aria-hidden="true"></canvas>
+</div>
+<audio id="audio" src="audio.m4a" preload="auto"></audio>
+<header>
+<div class="brand"><h1>鼋头渚<span>无锡</span></h1><small>WUXI FIREWORKS</small></div>
+<nav aria-label="演出信息">
+<button id="programme" aria-haspopup="dialog">节目单</button><i></i><button id="notes" aria-haspopup="dialog">演出手记</button>
+</nav>
+</header>
+<footer id="player" aria-label="播放控制">
+<button id="play" aria-label="播放"></button>
+<time id="elapsed">00:00</time>
+<div id="track">
+<div id="rail"></div><div id="marks"></div><b></b>
+<input id="seek" aria-label="演出进度" type="range" min="0" max="300" step="0.01" value="0">
+<output for="seek" id="hint" hidden></output>
+</div>
+<time id="duration">05:00</time>
+<button id="sound" aria-label="静音"></button><button id="full" aria-label="全屏"></button>
+</footer>
+<div id="toast" role="status" hidden></div>
+</main>
+<dialog id="drawer" aria-labelledby="heading">
+<div class="sheet">
+<div class="bar"><div><small id="kicker"></small><h2 id="heading"></h2></div><button id="close" title="关闭" aria-label="关闭" autofocus></button></div>
+<div id="contents">
+<div id="chapters"></div>
+<article id="journal" hidden>
+<p>2025 年国庆，无锡鼋头渚。第一束光从太湖边升起，水面也亮了一下。这五分钟里，天上和湖里各有一场花火。</p>
+<h3>湖心的五盏灯</h3>
+<p>先看红色的小球。一排花冠里，外圈还在往外走，白色的花芯已经亮了。等它们暗下去，湖面上会短暂地留下几道红光。</p>
+<h3>从水边看起</h3>
+<p>低空的金线一束束向两侧打开，像把扇子。把视线留在扇骨的末端，下一轮红花会从它们上方接过来。</p>
+<h3>紫色的尾巴</h3>
+<p>到 <button data-at="137">02:17 左右</button>，留意画面两侧。几簇紫光拐了个弯，散成细小的亮点。水边的扇形火线还没有落尽。</p>
+<h3>余火归湖</h3>
+<p>临近尾声，连成一排的花冠让出中间的夜空。一朵金色大花在高处张开，细长的尾迹往下垂。最后一点光，会在湖面上多停一会儿。</p>
+<h3>关于这次重现</h3>
+<p>选自现场录像的第 45 秒至第 345 秒。网页按原片中火星的位置、颜色和运动重绘花火、烟光与水纹，保留同期现场声。八幕名称为这次重现所拟。</p>
+<div class="links">
+<a target="_blank" rel="noopener" href="?video=1">湖上花火 · 五分钟影像 ↗</a>
+<a target="_blank" rel="noopener" href="https://phoenix.gen4.us/">长冈花火 · 网页设计参考 ↗</a>
+</div>
+</article>
+</div>
+</div>
+</dialog>
+<script src="front.js"></script>
+<script src="engine.js"></script>
+<script src="player.js"></script>
+</body></html>
