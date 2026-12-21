@@ -1,119 +1,124 @@
-// Local sound engine. No assets, external audio requests or microphone permission.
 (() => {
   let ctx,
-    phrase,
-    sequence = 0;
-  const active = new Set();
-  const tunes = {
-    step: [523.25, 784],
-    test: [523.25, 784],
-    rest: [659.25, 440],
-    tick: [880],
-    finish: [523.25, 659.25, 784, 1046.5],
+    mix,
+    clip,
+    epoch = 0,
+    previewTimer,
+    beatStart = 0,
+    beatOffset = 0,
+    cache = {},
+    duck = false;
+  const pref = { volume: 0.44, click: true, voice: 0.95 };
+  try {
+    Object.assign(pref, JSON.parse(localStorage.getItem("moveV2.mix") || "{}"));
+  } catch {}
+  function update() {
+    mix?.volume(duck ? pref.volume * 0.26 : pref.volume);
+    mix?.click(pref.click);
+  }
+  window.audioSettings = pref;
+  window.mixUpdate = () => {
+    update();
+    try {
+      localStorage.setItem("moveV2.mix", JSON.stringify(pref));
+    } catch {}
   };
+  function stopVoice() {
+    epoch++;
+    if (clip) {
+      clip.onended = null;
+      try {
+        clip.stop();
+      } catch {}
+      clip = null;
+    }
+    duck = false;
+    update();
+  }
   function stop() {
-    sequence++;
-    if (phrase) {
-      phrase = null;
-      try {
-        window.speechSynthesis.cancel();
-      } catch (_) {}
-    }
-    for (const tone of active) {
-      try {
-        tone.disconnect();
-        tone.stop();
-      } catch (_) {}
-    }
-    active.clear();
+    clearTimeout(previewTimer);
+    stopVoice();
+    mix?.stop();
+    mix = null;
+    let el = document.getElementById("listen");
+    if (el) el.textContent = "▶ 试听教练和音乐";
   }
-  function play(notes, event) {
-    const tick = event === "tick";
-    notes.forEach((hz, i) => {
-      const osc = ctx.createOscillator(),
-        env = ctx.createGain();
-      const at =
-        ctx.currentTime + 0.008 + i * (event === "finish" ? 0.13 : 0.105);
-      const end = at + (tick ? 0.08 : 0.27);
-      osc.frequency.value = hz;
-      env.gain.setValueAtTime(0, at);
-      env.gain.linearRampToValueAtTime(tick ? 0.05 : 0.09, at + 0.009);
-      env.gain.exponentialRampToValueAtTime(0.0001, end);
-      osc.connect(env);
-      env.connect(ctx.destination);
-      osc.onended = () => {
-        active.delete(osc);
-        env.disconnect();
-        osc.disconnect();
-      };
-      active.add(osc);
-      osc.start(at);
-      osc.stop(end + 0.01);
-    });
+  function unlock() {
+    ctx ??= new (window.AudioContext || webkitAudioContext)();
+    if (ctx.state !== "running") ctx.resume().catch(() => {});
   }
-  function voiceFor(mode) {
-    const re =
-      mode === "yue"
-        ? /^(yue\b|zh-(?:hant-)?hk\b)/i
-        : /^(cmn\b|zh-(?:hans-)?cn\b|zh-hans$)/i;
-    return window.speechSynthesis
-      ?.getVoices()
-      .find((v) => v.localService && re.test(v.lang.replace(/_/g, "-")));
+  function music(offset) {
+    mix?.stop();
+    beatStart = ctx.currentTime + 0.04;
+    beatOffset = offset;
+    mix = groove(ctx, beatStart, 112, offset);
+    update();
   }
-  window.sound = function (mode, event, text) {
-    stop();
-    if (
-      !["tone", "yue", "zh"].includes(mode) ||
-      event === "stop" ||
-      document.hidden
-    )
+  window.pulseClock = () =>
+    mix && ctx.state === "running"
+      ? Math.max(0, ctx.currentTime - beatStart + beatOffset)
+      : null;
+  function pip() {
+    let o = ctx.createOscillator(),
+      g = ctx.createGain();
+    o.frequency.value = 840;
+    g.gain.value = 0.08;
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.12);
+    o.connect(g);
+    g.connect(ctx.destination);
+    o.start();
+    o.stop(ctx.currentTime + 0.13);
+  }
+  async function speak(lang, k) {
+    let audio = (lang === "zh" ? window.zhPack : window.yuePack)?.[k];
+    if (!audio) return;
+    stopVoice();
+    let id = epoch;
+    let buf = await (cache[lang + k] ??= ctx.decodeAudioData(
+      Uint8Array.from(atob(audio), (c) => c.charCodeAt(0)).buffer,
+    ));
+    if (id !== epoch || document.hidden) return;
+    clip = ctx.createBufferSource();
+    clip.buffer = buf;
+    let g = ctx.createGain();
+    g.gain.value = pref.voice;
+    clip.connect(g);
+    g.connect(ctx.destination);
+    duck = true;
+    update();
+    clip.onended = () => {
+      duck = false;
+      clip = null;
+      update();
+    };
+    clip.start();
+  }
+  window.sound = (mode, event, key, offset = 0) => {
+    if (event === "stop" || mode === "off" || document.hidden) {
+      stop();
       return;
-    const id = sequence,
-      notes = tunes[event],
-      now = Date.now();
+    }
     try {
-      if (!ctx || ctx.state === "closed")
-        ctx = new (window.AudioContext || window.webkitAudioContext)();
-      function cue() {
-        if (
-          id === sequence &&
-          !document.hidden &&
-          notes &&
-          Date.now() - now < 450
-        )
-          play(notes, event);
+      unlock();
+      if (event === "test" || event === "unlock" || event === "finish") stop();
+      if (
+        event === "test" ||
+        event === "unlock" ||
+        event === "step" ||
+        event === "rest"
+      )
+        music(offset);
+      if (event === "test") {
+        document.getElementById("listen").textContent = "■ 停止试听";
+        previewTimer = setTimeout(stop, 8200);
       }
-      if (ctx.state === "running") cue();
-      else
-        ctx
-          .resume()
-          .then(cue)
-          .catch(() => {});
-    } catch (_) {}
-    if (mode === "tone" || event === "tick") return;
-    try {
-      const voice = voiceFor(mode);
-      if (!notes || !voice) return;
-      const yue = mode === "yue";
-      const words =
-        text ||
-        {
-          test: yue ? "準備好就開始啦" : "准备好就开始吧",
-          step: yue ? "開始" : "开始",
-          finish: yue ? "做得好，完成啦" : "训练完成",
-          rest: yue ? "唞一唞" : "休息一下",
-        }[event];
-      const u = new SpeechSynthesisUtterance(String(words).slice(0, 48));
-      u.voice = voice;
-      u.lang = voice.lang;
-      u.volume = 0.78;
-      u.onend = u.onerror = () => {
-        if (phrase === u) phrase = null;
-      };
-      phrase = u;
-      window.speechSynthesis.speak(u);
-    } catch (_) {
-      phrase = null;
+      if (mode === "tone") {
+        pip();
+        return;
+      }
+      speak(mode, key || event).catch(() => pip());
+    } catch (e) {
+      document.getElementById("listen").textContent = "无法播放 · 点击重试";
     }
   };
   document.addEventListener("visibilitychange", () => {

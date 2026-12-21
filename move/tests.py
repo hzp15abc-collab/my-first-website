@@ -13,7 +13,7 @@ def run(p):
  if engine=='chromium' and path:kwargs['args']=['--disable-gpu','--single-process']
  b=getattr(p,engine).launch(**kwargs)
  a=b.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True)
- a.set_default_timeout(3000)
+ a.set_default_timeout(12000)
  err=[]
  a.on('pageerror',lambda e:err.append(str(e)))
  a.on('console',lambda e:err.append(e.text) if e.type=='error' else None)

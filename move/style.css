@@ -490,3 +490,174 @@ dialog button {
   color: #506055;
   border-radius: 9px;
 }
+.listen,
+.mix label,
+.beatline,
+#beats,
+#views {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+}
+.listen {
+  background: #192644;
+  color: #e6ff84;
+  border-radius: 16px;
+  padding: 2px 14px;
+  margin: 10px 0;
+  font: 700 13px Arial;
+}
+.listen button {
+  color: inherit;
+  background: none;
+  padding: 5px 0;
+}
+.mix label {
+  margin: 18px 4px;
+}
+.mix input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+}
+#run .live {
+  background: radial-gradient(circle at 20% 34%, #fff, #d1e0fb 50%, #dae6f7);
+  padding: 14px;
+}
+#views {
+  justify-content: center;
+}
+#views button {
+  background: #ffffff99;
+  color: #193989;
+  padding: 6px 14px;
+}
+.meter {
+  background: #132340;
+  color: white;
+  border-radius: 24px;
+  padding: 24px;
+  margin: 6px;
+}
+.meter #care {
+  color: #becee8;
+}
+.meter #clock {
+  color: #dcff74;
+  letter-spacing: -0.055em;
+}
+.beatline {
+  color: #cedcff;
+  max-width: 390px;
+  margin: 16px auto 6px;
+  font-size: 13px;
+}
+#prompt {
+  font-weight: 750;
+  font-size: 19px;
+  color: #dcff74;
+}
+#beats {
+  max-width: 390px;
+  margin: 0 auto 18px;
+}
+#beats:empty {
+  margin: 0;
+}
+#beats i {
+  font: 700 16px/36px Arial;
+  flex: 1;
+  background: #304567;
+  border-radius: 10px;
+}
+#beats .hit {
+  background: #dcff74;
+  color: #132340;
+}
+#coach {
+  height: min(55vh, 540px);
+}
+.stage,
+.meter {
+  min-width: 0;
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  #run .live {
+    padding: 6px;
+    gap: 4px;
+    margin: 6px 0;
+  }
+  #coach {
+    height: 34vh;
+    height: 34svh;
+  }
+  #views button {
+    min-height: 36px;
+  }
+  .meter {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    margin: 3px;
+    padding: 9px 12px;
+    text-align: left;
+    border-radius: 18px;
+  }
+  #run #clock {
+    font-size: clamp(39px, 12vw, 62px);
+  }
+  #exercise {
+    font-size: clamp(20px, 6vw, 29px);
+  }
+  .beatline,
+  #beats,
+  .meter p {
+    grid-column: 1/-1;
+    margin: 2px 0;
+    width: 100%;
+  }
+  #prompt {
+    font-size: 16px;
+  }
+  #beats i {
+    text-align: center;
+    line-height: 27px;
+  }
+  #run .controls {
+    margin: 6px auto;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #run .live {
+    padding: 2px;
+    grid-template-columns: 40% 60%;
+  }
+  #coach {
+    height: 46svh;
+  }
+  #views button {
+    min-height: 32px;
+  }
+  .meter {
+    margin: 0;
+    padding: 6px 12px;
+  }
+  .beatline,
+  #beats {
+    margin: 2px auto;
+  }
+  #beats i {
+    line-height: 22px;
+  }
+}
+@media (max-height: 640px) and (orientation: portrait) {
+  #coach {
+    height: 26svh;
+  }
+  #pause {
+    min-height: 44px;
+  }
+  .meter #care {
+    font-size: 12px;
+  }
+}

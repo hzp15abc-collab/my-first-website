@@ -13,7 +13,7 @@ const $ = (id) => document.getElementById(id),
           ? "#c6cbd6"
           : "#395af4",
   sets = [
-    ["静音轻练", "小步幅，少出汗", "march heel step calf"],
+    ["轻步唤醒", "小步幅，少出汗", "march heel step calf"],
     ["心肺节奏", "摆臂踏步，逐渐加速", "knee step march punch jack"],
     ["全身循环", "有氧穿插肌力", "punch squat march wall knee calf"],
     ["工间唤醒", "短时间，松松肩腿", "heel march calf step"],
@@ -23,12 +23,12 @@ const $ = (id) => document.getElementById(id),
     ["自由组合", "点动作，随心替换", "march step punch knee"],
   ],
   modes = ["off", "tone", "yue", "zh"],
-  labels = ["静音", "提示音", "粤语", "普通话"],
+  labels = ["静音", "纯伴奏", "粤语教练", "普通话教练"],
   draft = "moveV1.draft";
 let home = false,
   choice = 0,
   min = 10,
-  mode = "off",
+  mode = "yue",
   plan = [],
   offset = 0,
   s = null,
@@ -68,6 +68,7 @@ const read = () => {
 const clock = (v) =>
   [Math.floor(v / 60), v % 60].map((x) => String(x).padStart(2, "0")).join(":");
 function page(id) {
+  if (id === "history") sound(mode, "stop");
   tab = id;
   pose.stop();
   for (const k of ["home", "run", "history", "end"]) $(k).hidden = id !== k;
@@ -95,9 +96,30 @@ function hero() {
       if (tab === "home" && !$("modal").open) pose.pause(true);
     }, 100);
 }
+try {
+  let old = localStorage.getItem("moveV2.language");
+  if (modes.includes(old)) mode = old;
+} catch {}
+function language(next) {
+  mode = next;
+  try {
+    localStorage.setItem("moveV2.language", mode);
+  } catch {}
+  $("voice").textContent = labels[modes.indexOf(mode)] + " ▾";
+  if (s) {
+    s.mode = mode;
+    save();
+    $("audio").textContent = $("voice").textContent;
+  }
+}
+click("listen", () => {
+  if ($("listen").textContent.includes("停止")) return sound(mode, "stop");
+  if (mode === "off") language("yue");
+  sound(mode, "test");
+});
 function audioMenu() {
   popup(
-    "<h2>声音提示</h2><p>语音使用设备本地声音，缺少对应语音时用提示音。请检查静音开关与音量。</p>" +
+    "<h2>跟练声音</h2><p>选择教练即可试听，训练时口令会自动压低伴奏。</p>" +
       labels
         .map(
           (x, i) =>
@@ -109,24 +131,41 @@ function audioMenu() {
             x +
             "</button>",
         )
-        .join(""),
+        .join("") +
+      '<div class="mix"><label>教练音量<input type="range" id="speech" min="0" max="100"></label><label>伴奏音量<input type="range" id="music" min="0" max="100"></label><label>强化鼓点<input type="checkbox" id="metronome"></label></div><button id="sample">▶ 试听 8 秒</button><p>AI 合成语音 · 无声时请检查静音开关、媒体音量和蓝牙输出。</p>',
   );
   $("panel")
-    .querySelectorAll("button")
+    .querySelectorAll("[data-a]")
     .forEach(
       (b, i) =>
         (b.onclick = () => {
-          mode = modes[i];
-          sound(mode, "test");
-          $("voice").textContent = labels[i] + " ▾";
-          if (s) {
-            s.mode = mode;
-            save();
-            $("audio").textContent = labels[i] + " ▾";
-          }
+          language(modes[i]);
           audioMenu();
+          sound(mode, "test");
         }),
     );
+  for (let [id, k] of [
+    ["speech", "voice"],
+    ["music", "volume"],
+  ]) {
+    $(id).value = 100 * audioSettings[k];
+    $(id).oninput = () => {
+      audioSettings[k] = $(id).value / 100;
+      mixUpdate();
+    };
+  }
+  $("metronome").checked = audioSettings.click;
+  $("metronome").onchange = () => {
+    audioSettings.click = $("metronome").checked;
+    mixUpdate();
+  };
+  click("sample", () => {
+    if (mode === "off") {
+      language("yue");
+      audioMenu();
+    }
+    sound(mode, "test");
+  });
 }
 click("voice", audioMenu);
 function build() {
@@ -262,6 +301,12 @@ function preview(k) {
       "</p>",
   );
   pose($("demo"), k);
+  $("panel").insertAdjacentHTML(
+    "beforeend",
+    '<button data-deg="0">正面</button><button data-deg="82">侧面</button><button id="audition">听口令</button>',
+  );
+  setViews();
+  click("audition", () => sound(mode === "zh" ? "zh" : "yue", "cue", k));
 }
 function replace(i, live = false) {
   let arr = live ? s.plan : plan,
@@ -312,7 +357,7 @@ $("place")
         choice = i;
         min = i ? 20 : 10;
         offset = 0;
-        mode = i ? "tone" : "off";
+
         build();
       }),
   );
@@ -424,8 +469,9 @@ function mount() {
   page("run");
   running = false;
   $("run").innerHTML =
-    '<div class="row"><button id="exit">结束</button><span id="status"></span><button id="audio"></button></div><div id="progress"><div id="fill"></div></div><div class="live" id="live"><div id="coach"></div><div><h2 id="exercise" aria-live="polite"></h2><div id="clock"></div><p id="tip"></p><p id="care" class="muted"></p></div></div><div id="next"></div><div class="row controls"><button id="swap">替换</button><button class="primary" id="pause">继续</button><button id="skip">跳过</button></div><div class="row controls"><button id="restart">重新开始</button><button id="wide">全屏</button></div>';
+    '<div class="row"><button id="exit">结束</button><span id="status"></span><button id="audio"></button></div><div id="progress"><div id="fill"></div></div><div class="live" id="live"><div class="stage"><div id="coach"></div><div id="views"><button data-deg="0">正面</button><button data-deg="40">斜侧</button><button data-deg="88">侧面</button></div></div><div class="meter"><h2 id="exercise" aria-live="polite"></h2><div id="clock"></div><div class="beatline"><span id="prompt"></span><b>112 BPM</b></div><div id="beats"></div><p id="tip"></p><p id="care" class="muted"></p></div></div><div id="next"></div><div class="row controls"><button id="swap">替换</button><button class="primary" id="pause">继续</button><button id="skip">跳过</button></div><div class="row controls"><button id="restart">重新开始</button><button id="wide">全屏</button></div>';
   $("audio").textContent = labels[modes.indexOf(mode)] + " ▾";
+  setViews();
   click("pause", () => (running ? pause() : play()));
   click("skip", () => {
     let i = s.i;
@@ -471,11 +517,67 @@ function mount() {
   coach();
   save();
 }
+function setViews() {
+  let has = !!window.pose.view;
+  document.querySelectorAll("[data-deg]").forEach((b) => {
+    b.hidden = !has;
+    b.onclick = () => pose.view(+b.dataset.deg);
+  });
+}
+let lastCue = 0,
+  beatIndex = -1;
+window.moveBeat = () =>
+  ((running && mode !== "off" && pulseClock() != null
+    ? pulseClock()
+    : s
+      ? s.elapsed +
+        (running ? Math.min(0.3, (performance.now() - last) / 1000) : 0)
+      : 0) *
+    112) /
+  60;
+const guidance = {
+  step: ["迈开", "并步", "换边", "并步"],
+  knee: ["提膝", "落脚", "换腿", "落脚"],
+  jack: ["打开", "收回", "换边", "收回"],
+  heel: ["点地", "收脚", "换脚", "收脚"],
+  punch: ["出拳", "换手"],
+  march: ["踏步", "换脚"],
+  jog: ["轻落地", "换脚"],
+  warm: ["轻踏", "摆臂"],
+  cool: ["慢走", "呼吸"],
+  wall: ["屈肘靠近", "推开墙面"],
+  calf: ["踮起脚跟", "缓慢落下"],
+  squat: ["向后坐", "站起来"],
+};
+function pulse() {
+  if (!s || tab !== "run") return;
+  let k = current().k,
+    words = guidance[k],
+    n = strength.includes(k) ? 8 : 4,
+    b = Math.floor(moveBeat()) % n;
+  if (!words || b === beatIndex) return;
+  beatIndex = b;
+  $("prompt").textContent =
+    words[strength.includes(k) ? Math.floor(b / 4) : b % words.length];
+  Array.from($("beats").children).forEach(
+    (x, i) => (x.className = i === b ? "hit" : ""),
+  );
+}
+setInterval(pulse, 40);
 function coach() {
   let { k } = current(),
     a = M[k],
     next = s.plan[s.i + 1];
   previousTick = null;
+  lastCue = 0;
+  beatIndex = -1;
+  $("beats").innerHTML = a
+    ? Array.from(
+        { length: strength.includes(k) ? 8 : 4 },
+        (_, i) => "<i>" + (i + 1) + "</i>",
+      ).join("")
+    : "";
+  $("prompt").textContent = a ? "跟着节奏" : "下一动作预览";
   $("live").className = "live" + (!a ? " rest" : "");
   $("exercise").textContent = name(k);
   $("tip").textContent = a?.tip || "调整呼吸，留出活动空间";
@@ -486,7 +588,9 @@ function coach() {
     : "最后一段，慢慢放松";
   pose($("coach"), a ? k : next?.k === "rest" ? "warm" : next?.k || "warm");
   pose.pause(!running);
-  if (running) sound(mode, k === "rest" ? "rest" : "step", name(k));
+  $("views").hidden = !$("coach").querySelector("canvas");
+  if (running) sound(mode, k === "rest" ? "rest" : "step", k);
+  pulse();
   paint();
 }
 function paint() {
@@ -505,12 +609,28 @@ function paint() {
   let label = running ? "Ⅱ　暂停" : "▶　继续";
   if ($("pause").textContent !== label) $("pause").textContent = label;
   if (running && left <= 3 && left > 0 && previousTick !== left)
-    sound(mode, "tick");
+    sound(mode, "tick", String(left));
+  if (running && left > 4) {
+    const t = current().t,
+      elapsed = Math.floor(s.elapsed);
+    if (elapsed !== lastCue) {
+      lastCue = elapsed;
+      let cue =
+        left === 7 && s.i < s.plan.length - 1
+          ? "next"
+          : elapsed === t / 2 && t >= 30
+            ? "half"
+            : elapsed > 0 && elapsed % 20 === 0
+              ? ["go", "easy", "breathe"][Math.floor(elapsed / 20) % 3]
+              : null;
+      if (cue) sound(mode, "cue", cue);
+    }
+  }
   previousTick = left;
 }
 function play() {
   if (!s || running) return;
-  sound(mode, "unlock");
+  sound(mode, "unlock", s.elapsed > 0 ? "resume" : current().k, s.elapsed);
   running = true;
   last = performance.now();
   wake();
