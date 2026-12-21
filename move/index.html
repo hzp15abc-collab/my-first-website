@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#f6f7f1" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>MOVE · 动一动</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="apple-touch-icon" href="icon.svg" />
+    <link rel="icon" href="icon.svg" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <b class="logo"><img src="icon.svg" alt="" />MOVE</b
+        ><button id="log">训练记录 ↗</button>
+      </header>
+      <section id="home">
+        <div id="recover" hidden>
+          <button id="resume" class="primary">继续上次训练</button>
+          <button id="discard">放弃</button>
+        </div>
+        <div class="grid">
+          <div>
+            <div class="row">
+              <div class="seg" id="place">
+                <button>办公室</button><button>在家</button>
+              </div>
+              <button id="voice"></button>
+            </div>
+            <div class="hero">
+              <div class="copy">
+                <small id="tag"></small>
+                <h1 id="title"></h1>
+                <p id="desc"></p>
+                <div class="num">
+                  <span id="mins"></span> <small>分 : 秒</small>
+                </div>
+              </div>
+              <div id="model" aria-hidden="true"></div>
+            </div>
+            <div class="row">
+              <h3>选一套训练</h3>
+              <span class="muted">无需器械</span>
+            </div>
+            <div id="sets"></div>
+          </div>
+          <div class="sheet">
+            <div class="row">
+              <h3>主课分钟</h3>
+              <button id="match">按骑行量换算 ↗</button>
+            </div>
+            <div id="dur" class="row"></div>
+            <div id="stats"></div>
+            <button id="start" class="primary go">开始训练　▶</button>
+            <p class="muted">另有 5 秒准备 · 短课轻松做，身体不适立即停下</p>
+            <div class="row">
+              <h3>动作顺序</h3>
+              <button id="mix">⟳ 换一组</button>
+            </div>
+            <div id="list"></div>
+            <p id="hint"></p>
+          </div>
+        </div>
+        <details>
+          <summary>训练安全与时间说明</summary>
+          <p>
+            先留出安全空间，穿防滑鞋。连续中等强度运动前后建议各用 5–10
+            分钟热身和放松。短课可在计时外补足，或全程保持轻松。呼吸稍快、能说话但难唱歌，通常属中等强度。肌力动作每组慢做
+            8–10 次即可，余下时间休息。
+          </p>
+          <p>
+            头晕、疼痛或不适时立即停下。胸痛、突发异常气促或晕厥须立即呼叫急救。运动量仅作估算，无法测量心率或消耗。切到后台自动暂停。记录只在本浏览器保存。
+          </p>
+        </details>
+      </section>
+      <section id="run" hidden></section>
+      <section id="history" hidden></section>
+      <section id="end" hidden></section>
+      <dialog id="modal">
+        <div id="panel"></div>
+        <button id="close">关闭</button>
+      </dialog>
+    </main>
+    <noscript>请启用 JavaScript 以使用跟练计时。</noscript>
+    <script src="moves.js"></script>
+    <script src="motion.js"></script>
+    <script src="audio.js"></script>
+    <script src="records.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
