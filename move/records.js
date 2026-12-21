@@ -72,6 +72,123 @@
   const duration = (s) =>
     Math.floor(s / 60) + "分" + pad(Math.floor(s % 60)) + "秒";
   const total = (rows, k) => rows.reduce((n, r) => n + r[k], 0);
+  function add(parent, tag, txt = "", cls = "") {
+    const el = document.createElement(tag);
+    el.textContent = txt;
+    el.className = cls;
+    parent.append(el);
+    return el;
+  }
+  const stamp = (s) => pad(Math.floor(s / 60)) + ":" + pad(Math.floor(s % 60));
+  let moveGoal = { home: false, minutes: 50 };
+  try {
+    const stored = JSON.parse(localStorage.getItem("moveV1.goal"));
+    if (
+      typeof stored?.home === "boolean" &&
+      Number.isFinite(stored.minutes) &&
+      stored.minutes > 0 &&
+      stored.minutes <= 720
+    )
+      moveGoal = stored;
+  } catch {}
+  window.setMoveGoal = (home, minutes) => {
+    if (!Number.isFinite(minutes) || minutes <= 0 || minutes > 720) return;
+    moveGoal = { home: !!home, minutes };
+    try {
+      localStorage.setItem("moveV1.goal", JSON.stringify(moveGoal));
+    } catch {}
+  };
+  function target(host, seconds, caption) {
+    const panel = add(host, "div", "", "mlgoal");
+    const head = add(panel, "div", "", "mlflex");
+    const label = add(head, "strong", caption + "有氧");
+    const choice = add(head, "select");
+    choice.setAttribute("aria-label", "对照运动时长");
+    const opts = [
+      moveGoal,
+      { home: true, minutes: 20 },
+      { home: false, minutes: 50 },
+    ].filter(
+      (o, i, all) =>
+        all.findIndex((x) => x.home === o.home && x.minutes === o.minutes) ===
+        i,
+    );
+    opts.forEach(
+      (o, i) =>
+        (add(
+          choice,
+          "option",
+          (o.home ? "跑步" : "骑行") + " · " + o.minutes + " 分钟",
+        ).value = i),
+    );
+    const track = add(panel, "div", "", "mlrail"),
+      fill = add(track, "div", "", "mlinside");
+    const note = add(panel, "div", "", "mltiny");
+    function update() {
+      let goal = opts[+choice.value].minutes * 60;
+      label.textContent = caption + "有氧 " + stamp(seconds);
+      fill.style.width = Math.min(100, (seconds / goal) * 100) + "%";
+      note.textContent =
+        (seconds >= goal
+          ? "已达到参考时长"
+          : "距参考时长还差 " + duration(goal - seconds)) +
+        " · 仅比较时长，强度因人而异";
+    }
+    choice.onchange = update;
+    update();
+  }
+  window.showReport = (host, { name, ts, seconds, cardio, ok, done }) => {
+    host.replaceChildren();
+    const root = add(host, "div", "", "mvlogs mlreport");
+    const hero = add(root, "div", "", "mlcard mlhero");
+    const d = new Date(ts);
+    const line = add(hero, "div", "", "mlflex");
+    add(
+      line,
+      "span",
+      day(d).replaceAll("-", ".") +
+        "  /  " +
+        pad(d.getHours()) +
+        ":" +
+        pad(d.getMinutes()),
+      "mlkicker",
+    );
+    add(line, "span", name, "mlchip");
+    add(hero, "h1", done ? "训练完成！" : "本次训练结束");
+    add(hero, "div", "实际活动时间 · 不含休息", "mltiny");
+    add(hero, "div", stamp(seconds), "mlclock");
+    const rail = add(hero, "div", "", "mlrail");
+    if (!seconds) rail.hidden = true;
+    if (seconds)
+      add(rail, "div", "", "mlinside").style.width =
+        (cardio / seconds) * 100 + "%";
+    const labels = add(hero, "div", "", "mlflex");
+    add(labels, "span", "有氧动作 " + stamp(cardio), "mlaero");
+    add(labels, "span", "其他活动 " + stamp(seconds - cardio), "mlother");
+    let today = cardio;
+    if (ok) {
+      try {
+        today = total(
+          read().filter((r) => day(new Date(r.ts)) === day(new Date())),
+          "cardio",
+        );
+      } catch {}
+    }
+    target(root, today, ok ? "今日" : "本次");
+    add(
+      root,
+      "div",
+      ok
+        ? "✓ 已保存到这台设备"
+        : seconds
+          ? "未能保存，请检查浏览器存储"
+          : "未满一秒，未保存记录",
+      "mlsave",
+    );
+    const actions = add(root, "div", "", "mlfooter");
+    add(actions, "button", "返回首页", "primary").id = "back";
+    add(actions, "button", "查看记录").id = "see";
+  };
   window.showLog = function render(host, notice = "") {
     let rows = [],
       error = false;
@@ -83,34 +200,6 @@
     const root = document.createElement("div");
     host.replaceChildren(root);
     root.className = "mvlogs";
-    function add(parent, tag, txt = "", cls = "") {
-      const el = document.createElement(tag);
-      el.textContent = txt;
-      el.className = cls;
-      parent.append(el);
-      return el;
-    }
-    add(
-      root,
-      "style",
-      `
-    .mvlogs{max-width:760px;width:100%;margin:auto;color:#142039;font-variant-numeric:tabular-nums;line-height:1.5;text-align:left}
-    .mvlogs .mlcard{background:#fffef9;border:1px solid #e8e8df;padding:clamp(12px,4vw,26px);border-radius:24px}
-    .mvlogs .mlflex{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-    .mvlogs .mlnum{font-size:clamp(24px,6vw,40px);letter-spacing:-.04em;font-weight:800;line-height:1.28}
-    .mvlogs .mltiny{font-size:13px;color:#596579;font-weight:500}
-    .mvlogs .mlbars{margin:20px 0 12px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;font-size:12px;text-align:center}
-    .mvlogs .mlcol{display:flex;flex-direction:column;align-items:center;gap:5px}
-    .mvlogs .mltrack{display:flex;align-items:end;border-radius:12px;height:100px;background:#eef0f8;width:min(23px,82%)}
-    .mvlogs .mlfill{width:100%;border-radius:12px;background:#294df5}
-    .mvlogs .mltoday{color:#294df5;font-weight:800}
-    .mvlogs .mlrow{padding:14px 0;border-bottom:1px solid #14203919;overflow-wrap:anywhere}
-    .mvlogs .mlactions{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 10px}
-    .mvlogs .mlactions button{padding:8px 13px;font-size:14px}
-    .mvlogs .mlactions button:disabled{opacity:.45}
-    .mvlogs .mlstatus{color:#294df5;font-size:14px;margin:6px 0}
-    `,
-    );
     const now = new Date();
     const days = Array.from(
       { length: 7 },
@@ -125,6 +214,7 @@
         "seconds",
       ),
     );
+    add(root, "h2", "训练记录", "mltitle");
     const card = add(root, "div", "", "mlcard");
     add(card, "strong", "最近 7 天");
     if (!error) {
@@ -141,8 +231,27 @@
       const bars = add(card, "div", "", "mlbars");
       const peak = Math.max(1, ...buckets);
       buckets.forEach((s, i) => {
-        const col = add(bars, "div", "", "mlcol" + (i === 6 ? " mltoday" : ""));
-        col.setAttribute("role", "img");
+        const col = add(
+          bars,
+          "button",
+          "",
+          "mlcol" + (i === 6 ? " mltoday" : ""),
+        );
+        col.type = "button";
+        col.setAttribute("aria-pressed", "false");
+        col.onclick = () => {
+          for (const item of bars.children)
+            item.setAttribute("aria-pressed", String(item === col));
+          const dayRows = week.filter((r) => day(new Date(r.ts)) === dates[i]);
+          detail.textContent =
+            dates[i].slice(5).replace("-", "月") +
+            "日 · " +
+            dayRows.length +
+            " 次 · 活动 " +
+            duration(s) +
+            " · 有氧 " +
+            duration(total(dayRows, "cardio"));
+        };
         col.setAttribute("aria-label", dates[i] + " " + duration(s));
         add(col, "div", s > 0 && s < 60 ? "<1" : String(Math.floor(s / 60)));
         const track = add(col, "div", "", "mltrack");
@@ -156,11 +265,20 @@
             : ["日", "一", "二", "三", "四", "五", "六"][days[i].getDay()],
         );
       });
-      add(
+      const detail = add(
         card,
         "div",
         "每天运动分钟数 · 其中有氧累计 " + duration(total(week, "cardio")),
         "mltiny",
+      );
+      detail.setAttribute("aria-live", "polite");
+      target(
+        root,
+        total(
+          week.filter((r) => day(new Date(r.ts)) === day(now)),
+          "cardio",
+        ),
+        "今日",
       );
     } else add(card, "div", "读取失败，请检查浏览器存储权限或本地数据。");
     const actions = add(root, "div", "", "mlactions");
@@ -244,16 +362,17 @@
       },
       !error && !rows.length,
     );
-    add(
+    const privacy = add(
       root,
       "div",
       "记录只存于当前浏览器。换设备前请先导出，再在另一台设备导入。清理网站数据或退出无痕浏览可能丢失记录。",
       "mltiny",
     );
     if (error) return;
-    add(root, "h3", "训练记录 · " + rows.length);
+    add(root, "h3", "全部训练 · " + rows.length);
     if (!rows.length) {
       add(root, "div", "还没有记录，结束第一场训练后就能看到。", "mltiny");
+      root.append(actions, status, privacy);
       return;
     }
     const list = add(root, "div");
@@ -275,12 +394,13 @@
         add(
           meta,
           "span",
-          (r.done ? "已完成" : "提前结束") + " · 有氧 " + duration(r.cardio),
+          (r.done ? "已完成" : "部分完成") + " · 有氧 " + duration(r.cardio),
         );
       }
       offset += 8;
       more.style.display = offset >= rows.length ? "none" : "";
     }
     page();
+    root.append(actions, status, privacy);
   };
 })();

@@ -5,6 +5,12 @@
   const dot = (a, b) => a.reduce((v, u, i) => v + u * b[i], 0);
   const unit = (a) => a.map((v) => v / (hypot(...a) || 1));
 
+  // Unit-height pulse, zero velocity at both boundaries.
+  const pulse = (x) => (Math.abs(x) >= 1 ? 0 : cos((x * PI) / 2) ** 2);
+  const smooth = (x) => x * x * (3 - 2 * x);
+  // Clearance is measured below the shoe, not below the ankle.
+  const floorY = (pitch) =>
+    0.09 * cos(pitch) + (pitch >= 0 ? 0.17 : -0.07) * sin(pitch);
   function ik(a, b, pole, l, m) {
     const v = add(b, a, -1),
       d = hypot(...v),
@@ -32,16 +38,18 @@
       power =
         { warm: 0.46, cool: 0.3, march: 1, jog: 1.42, punch: 0.55 }[k] || 1;
     let x = 0,
-      y = 0.938,
+      y = 0.946,
       z = 0,
       lean = 0.035,
-      yaw = 0;
-    const bend = 0.132 + 0.245 * cycle,
+      yaw = 0,
+      pelvis = 0,
+      tilt = 0;
+    const bend = 0.123 + 0.247 * cycle,
       angle = 0.42 * cycle,
       dz = 0.17 * (1 - cos(angle)) + 0.09 * sin(angle);
     if (wall) {
-      y = 0.09 + 0.856 * cos(bend);
-      z = 0.856 * sin(bend);
+      y = 0.09 + 0.863 * cos(bend);
+      z = 0.863 * sin(bend);
       lean = bend;
     }
     if (calf) {
@@ -50,41 +58,64 @@
       lean = 0.03;
     }
     if (squat) {
-      y -= 0.211 * cycle;
-      z = -0.218 * cycle;
+      y -= 0.182 * cycle;
+      z = -0.201 * cycle;
       lean = 0.03 + 0.55 * cycle;
     }
     if (quick) {
-      x = 0.036 * phase;
-      y = 0.922 + 0.018 * phase * phase;
+      // Counter-rotation begins just before the corresponding knee rises.
+      tilt = 0.028 * phase;
+      x = 0.058 * cos(p + 0.11);
+      y = 0.931 + 0.016 * phase ** 2;
+      pelvis = 0.06 * power * cos(p - 0.12);
+      yaw = -0.11 * power * cos(p + 0.06);
       if (jog) {
-        lean = 0.115;
-        y = 0.903 + 0.05 * sin(p) ** 2;
+        lean = 0.11;
+        x = 0.031 * phase;
+        y = 0.902 + 0.045 * sin(p + 0.06) ** 2;
+        pelvis = 0.078 * cos(p - 0.24);
+        yaw = -0.143 * cos(p - 0.15);
       }
-      yaw = phase * (k === "punch" ? 0.245 : -0.105 * power);
+      if (k === "punch") {
+        x = 0.053 * phase;
+        yaw = 0.29 * cos(p + 0.12);
+        pelvis = 0.117 * phase;
+      }
     }
     if (heel) {
-      y -= 0.043 * slow * slow;
-      x = 0.073 * slow;
+      y -= 0.043 * slow ** 2;
+      x = 0.086 * slow;
+      pelvis = 0.083 * slow;
+      yaw = -0.094 * slow;
     }
     if (lift) {
-      lean += 0.19 * slow * slow;
-      x = 0.082 * slow;
-      y -= 0.023 * slow * slow;
-      yaw = -0.38 * slow;
+      lean += 0.175 * slow ** 2;
+      x = 0.094 * slow;
+      y -= 0.016 * slow ** 2;
+      yaw = -0.34 * slow;
+      pelvis = 0.079 * slow;
+      tilt = 0.031 * slow;
     }
     if (side) {
-      x = -0.25 * sin(p / 2);
-      y = 0.932 - 0.04 * slow * slow;
+      // Arrive over the supporting foot before lifting the trailing foot.
+      x = -0.242 * sin(p / 2) + 0.048 * cos(p / 2);
+      y = 0.942 - 0.046 * slow ** 2;
+      yaw = 0.095 * cos(p / 2);
+      tilt = -0.034 * sin(p / 2);
     }
     if (jack) {
-      x = -0.103 * slow;
-      y = 0.932 - 0.03 * slow * slow;
+      x = 0.022 * slow;
+      y = 0.944 - 0.061 * slow ** 4;
+      tilt = 0.025 * slow;
     }
     const hip = [x, y, z],
-      forward = [sin(yaw), 0, cos(yaw)],
+      hipsAcross = [cos(pelvis), 0, -sin(pelvis)],
       across = [cos(yaw), 0, -sin(yaw)],
-      spine = [sin(lean) * sin(yaw), cos(lean), sin(lean) * cos(yaw)];
+      spine = unit([
+        sin(lean) * sin(yaw) + tilt,
+        cos(lean),
+        sin(lean) * cos(yaw),
+      ]);
     const chest = add(hip, spine, 0.5),
       head = add(
         chest,
@@ -99,45 +130,76 @@
     for (const s of [-1, 1]) {
       const u = max(0, -s * f),
         up = u * u;
-      const h = add(hip, [s * 0.092, 0, 0]),
+      const h = add(hip, hipsAcross, s * 0.092),
         shoulder = add(chest, across, s * 0.184);
       let a = [s * 0.105, 0.09, 0],
         pitch = 0;
       if (quick) {
-        a[1] += 0.146 * power * up;
-        a[2] += up * (jog ? -0.16 : 0.045 * power);
-        pitch = up * (jog ? 0.78 : 0.21);
+        // Local beat b is zero at maximum lift. Swing and stance have
+        // distinct durations. Feet do not translate during ground contact.
+        const b = ((((beat + (s < 0 ? 1 : 0)) % 2) + 2) % 2) - 1;
+        const width = jog ? 0.574 : 0.455;
+        const swing = pulse(b / width);
+        const rear = pulse((b + width * 0.39) / (width * 0.61));
+        const reach = pulse((b - width * 0.36) / (width * 0.64));
         if (jog) {
-          a[1] += 0.045 * sin(p) ** 6;
-          a[2] += 0.085 * sin(p) * s * sin(p) ** 4;
+          pitch = 0.51 * rear + 0.22 * swing;
+          a[1] = floorY(pitch) + 0.132 * swing + 0.031 * rear;
+          a[2] = -0.128 * rear + 0.084 * reach;
+        } else {
+          pitch = power * (0.18 * rear - 0.064 * reach);
+          a[1] = floorY(pitch) + 0.121 * power * swing;
+          a[2] = power * (0.052 * swing - 0.039 * rear + 0.031 * reach);
         }
       }
       if (side) {
-        let v = max(0, s * sin(p / 2));
+        const v = max(0, s * sin(p / 2)),
+          u = v * v,
+          clear = 4 * u * (1 - u);
+        pitch = 0.088 * clear;
         a = [
-          s * (0.34 - 0.5 * v * v),
-          0.09 + 0.054 * 4 * v * v * (1 - v * v),
-          0,
+          s * (0.307 - 0.446 * u),
+          floorY(pitch) + 0.041 * clear,
+          0.015 * clear,
         ];
       }
-      if (jack)
-        a = [s * (0.097 + 0.348 * up), 0.09 + 0.061 * 4 * up * (1 - up), 0];
-      if (lift)
-        ((a = [s * 0.109, 0.09 + 0.501 * up, 0.355 * up]), (pitch = 0.38 * up));
-      if (heel) {
-        pitch = -0.29 * up;
+      if (jack) {
+        const dist = smooth(up),
+          clear = 4 * dist * (1 - dist);
+        pitch = 0.095 * clear;
         a = [
-          s * 0.117,
-          0.09 * cos(pitch) - 0.07 * sin(pitch) + 0.044 * 4 * up * (1 - up),
-          0.297 * up,
+          s * (0.101 + 0.282 * dist),
+          floorY(pitch) + 0.044 * clear,
+          0.018 * clear,
         ];
+      }
+      if (lift) {
+        const rise = smooth(up) * 0.56 + 0.44 * up;
+        pitch = 0.3 * rise;
+        a = [
+          s * 0.109,
+          0.09 + 0.48 * rise,
+          0.338 * rise - 0.036 * 4 * rise * (1 - rise),
+        ];
+      }
+      if (heel) {
+        const tap = smooth(up),
+          clear = 4 * tap * (1 - tap);
+        pitch = -0.275 * tap;
+        a = [s * 0.117, floorY(pitch) + 0.053 * clear, 0.284 * tap];
       }
       if (calf) {
         a = [s * 0.11, 0.09 + 0.17 * sin(angle) + 0.09 * (cos(angle) - 1), dz];
         pitch = angle;
       }
       if (squat) a = [s * 0.181, 0.09, 0];
-      const knee = ik(h, a, [s * (squat ? 0.27 : 0.067), 0, 1], 0.435, 0.43);
+      const knee = ik(
+        h,
+        a,
+        [s * (squat ? 0.16 : side || jack ? 0.15 : 0.035), 0, 1],
+        0.435,
+        0.43,
+      );
       out[s > 0 ? "L" : "R"] = { hip: h, shoulder, knee, ankle: a, pitch };
     }
     for (const s of [-1, 1]) {
@@ -153,41 +215,46 @@
       else if (k === "punch") {
         const press = max(0, -flow) ** 2;
         wrist = add(sh, [
-          -s * (0.075 + 0.072 * press),
+          -s * (0.055 + 0.054 * press),
           -0.055 + 0.072 * press,
-          0.191 + 0.356 * press,
+          0.229 + 0.333 * press,
         ]);
-        pole = [s * 0.42, -1, -0.24];
+        pole = [s * 0.34, -1, -0.24];
       } else if (lift) {
         const tap = max(0, flow) ** 2,
           other = out[s > 0 ? "R" : "L"].knee;
-        const aim = add(other, [s * 0.021, 0.058, 0]);
-        wrist = add(sh, [s * 0.064, -0.432, 0.148]);
+        const aim = add(other, [s * 0.021, 0.08, 0.018]);
+        wrist = add(sh, [s * 0.069, -0.439, 0.179]);
         wrist = add(wrist, add(aim, wrist, -1), tap);
         pole = [s * 0.74, -0.8, -0.26];
       } else {
-        let a = -0.32 + flow * 0.54 * power,
-          b = 0.87 + flow * 0.65 * power,
-          spread = 0.095;
+        // Elbow swing leads the forearm slightly. Keep the back swing
+        // within a comfortable shoulder range and the hands off the hips.
+        const drive = s * cos(p - 0.025),
+          lag = s * cos(p - 0.17);
+        let a = -0.13 + drive * 0.48 * power,
+          b = 0.91 + lag * 0.65 * power,
+          spread = 0.145;
         if (jog) {
-          a = -0.41 + flow * 0.82;
-          b = 1.08 + flow * 0.92;
+          a = -0.092 + drive * 0.592;
+          b = 1.232 + lag * 0.738;
         }
         if (k === "cool" || k === "warm")
-          ((b = 0.28 + flow * 0.29), (a = -0.12 + flow * 0.25));
+          ((b = 0.33 + lag * 0.72 * power),
+            (a = -0.105 + drive * 0.59 * power));
         if (squat) {
-          a = 0.03 + 1.35 * cycle;
-          b = 0.29 + 1.33 * cycle;
-          spread = 0.1 - 0.245 * cycle;
+          a = 0.07 + 1.22 * cycle;
+          b = 0.35 + 1.26 * cycle;
+          spread = 0.16 - 0.29 * cycle;
         }
         if (side) {
           a = -0.21 + s * sin(p / 2) * 0.24;
           b = 0.98 + s * sin(p / 2) * 0.39;
         }
         if (jack) {
-          spread = 0.14 + 2.53 * slow * slow;
-          a = 0.08;
-          b = 0.25;
+          spread = 0.13 + 2.31 * slow ** 2;
+          a = 0.035;
+          b = 0.247;
         }
         if (heel) {
           a = -0.24 + flow * 0.37;
@@ -198,17 +265,23 @@
           -cos(r) * cos(phi),
           sin(r),
         ];
+        const crossBody = quick || heel ? 0.13 * max(0, flow) : 0;
         elbow = add(sh, armDir(a, spread), 0.305);
         wrist = add(
           elbow,
-          armDir(b, jack ? spread + 0.12 : spread - 0.07),
+          armDir(b, jack ? spread + 0.16 : spread - 0.105 - crossBody),
           0.275,
         );
       }
       if (!elbow) {
         const delta = add(wrist, sh, -1),
           len = hypot(...delta);
-        if (len > 0.579) wrist = add(sh, delta, 0.579 / len);
+        // Soft reach keeps a slight bend at the elbow without snapping
+        // straight during the transition to the opposite knee.
+        if (lift && len > 0.518) {
+          const reach = 0.518 + 0.04 * Math.tanh((len - 0.518) / 0.04);
+          wrist = add(sh, delta, reach / len);
+        } else if (len > 0.579) wrist = add(sh, delta, 0.579 / len);
         elbow = ik(sh, wrist, pole, 0.305, 0.275);
       }
       limb.elbow = elbow;

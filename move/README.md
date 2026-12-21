@@ -24,3 +24,11 @@ python -m playwright install chromium webkit
 python tests.py
 BROWSER=webkit python tests.py
 ```
+
+## MOVE 3
+
+首页提供骑行单程、往返及慢跑参考。跟练时先看整身示范，进入「动作讲解」自动暂停训练，可切换视角、拖动时间轴或半速观看。锻炼记录只保存在浏览器本地。进度按活动时间估计，无法识别动作完成质量。
+
+界面研究参考 [Keep 官网演示](https://www.gotokeep.com/)、[课程页](https://www.calorietech.com/training) 与公开历史版本截图。采用独立编写的界面和动画，未打包 Keep 的标识、课程、音频或视频。封面为合成图片，示范人物为独立的实时 3D 模型。
+
+人体来自 [MakeHuman Community](https://github.com/makehumancommunity/makehuman/tree/master/makehuman/data) 的 CC0 base.obj、asian-male-young.target、universal-male-young-maxmuscle-averageweight.target 及 default_weights.mhw，经过形体调整、服装处理、骨骼合并及权重量化。原作者包括 Manuel Bastioni、Data Collection AB、Joel Palmius、Jonas Hauquier 及 MakeHuman contributors。模型只演示编排的运动路径，手指和衣物未做物理模拟。WebGL 2 不可用时使用简化二维动画。

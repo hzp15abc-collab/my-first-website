@@ -6,17 +6,26 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
-    <meta name="theme-color" content="#f6f7f1" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <title>MOVE · 动一动</title>
-    <link rel="stylesheet" href="style.css?v=2" />
-    <link rel="apple-touch-icon" href="icon.svg" />
-    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="style.css?v=3" />
+    <link rel="stylesheet" href="home.css?v=3" />
+    <link rel="stylesheet" href="player.css?v=3" />
+    <link rel="stylesheet" href="report.css?v=3" />
+    <link rel="apple-touch-icon" href="icon.svg?v=3" />
+    <link rel="icon" href="icon.svg?v=3" />
   </head>
   <body>
     <main>
       <header>
-        <b class="logo"><img src="icon.svg" alt="" />MOVE</b
+        <b class="logo">
+          <svg width="40" height="32" aria-hidden="true" viewBox="0 0 44 32">
+            <path
+              fill="#22d09b"
+              d="M0 28 11 4h9l2 12 11-12h10l-7 24h-9l4-12-11 12h-5l-2-11-5 11Z"
+            /></svg
+          >MOVE </b
         ><button id="log">训练记录 ↗</button>
       </header>
       <section id="home">
@@ -25,44 +34,50 @@
           <button id="discard">放弃</button>
         </div>
         <div class="grid">
-          <div>
-            <div class="row">
-              <div class="seg" id="place">
-                <button>办公室</button><button>在家</button>
-              </div>
-              <button id="voice"></button>
-            </div>
-            <div class="listen">
-              <button id="listen">▶ 试听教练和音乐</button><span>112 BPM</span>
-            </div>
+          <div class="choose">
             <div class="hero">
               <div class="copy">
                 <small id="tag"></small>
                 <h1 id="title"></h1>
                 <p id="desc"></p>
                 <div class="num">
-                  <span id="mins"></span> <small>分 : 秒</small>
+                  <span id="mins"></span> <small>总时长</small>
                 </div>
               </div>
-              <div id="model" aria-hidden="true"></div>
+              <div id="model" aria-hidden="true" hidden></div>
             </div>
-            <div class="row">
-              <h3>选一套训练</h3>
-              <span class="muted">无需器械</span>
+            <div class="row courseTitle">
+              <h3>跟练课程</h3>
+              <span class="muted">徒手训练 · 无需器械</span>
             </div>
-            <div id="sets"></div>
+            <div id="sets" role="group" aria-label="选择课程"></div>
           </div>
           <div class="sheet">
-            <div class="row">
-              <h3>主课分钟</h3>
-              <button id="match">按骑行量换算 ↗</button>
+            <div class="row scene">
+              <h3>训练场景</h3>
+              <div class="seg" id="place" role="group" aria-label="训练场景">
+                <button>办公室</button><button>在家</button>
+              </div>
             </div>
-            <div id="dur" class="row"></div>
-            <div id="stats"></div>
+            <div class="row volume">
+              <div>
+                <strong id="goalTitle">通勤骑行</strong>
+                <div id="goalValue"></div>
+              </div>
+              <button id="match"></button>
+            </div>
+            <h3>主课时长 <small>分钟</small></h3>
+            <div id="dur" class="row" role="group" aria-label="主课分钟"></div>
+            <div id="stats" aria-live="polite"></div>
+            <div class="listen">
+              <button id="voice"></button>
+              <div class="waveform" aria-hidden="true"></div>
+              <button id="listen">▶ 试听教练和音乐</button>
+            </div>
             <button id="start" class="primary go">开始训练　▶</button>
-            <p class="muted">另有 5 秒准备 · 短课轻松做，身体不适立即停下</p>
-            <div class="row">
-              <h3>动作顺序</h3>
+            <p class="muted">另有 5 秒准备 · 短课轻松做，不适请立即停下</p>
+            <div class="row sequence">
+              <h3>动作顺序 <small>点名称看示范</small></h3>
               <button id="mix">⟳ 换一组</button>
             </div>
             <div id="list"></div>
@@ -90,15 +105,18 @@
       </dialog>
     </main>
     <noscript>请启用 JavaScript 以使用跟练计时。</noscript>
-    <script src="moves.js?v=2"></script>
-    <script src="motion.js?v=2"></script>
-    <script src="kin.js?v=2"></script>
-    <script src="studio.js?v=2"></script>
-    <script src="groove.js?v=2"></script>
-    <script src="yue.js?v=2"></script>
-    <script src="zh.js?v=2"></script>
-    <script src="audio.js?v=2"></script>
-    <script src="records.js?v=2"></script>
-    <script src="app.js?v=2"></script>
+    <script src="moves.js?v=3"></script>
+    <script src="motion.js?v=3"></script>
+    <script src="kin.js?v=3"></script>
+    <script src="cover.js?v=3"></script>
+    <script src="home.js?v=3"></script>
+    <script src="athlete.js?v=3"></script>
+    <script src="studio.js?v=3"></script>
+    <script src="groove.js?v=3"></script>
+    <script src="yue.js?v=3"></script>
+    <script src="zh.js?v=3"></script>
+    <script src="audio.js?v=3"></script>
+    <script src="records.js?v=3"></script>
+    <script src="app.js?v=3"></script>
   </body>
 </html>

@@ -1,7 +1,13 @@
 // Original 16-bar instrumental. One quarter-note beat per count.
 // Pass an unlocked AudioContext, its target start time and elapsed seconds.
 (() => {
-  window.groove = function (ctx, startAt, bpm = 112, offsetSeconds = 0) {
+  window.groove = function (
+    ctx,
+    startAt,
+    bpm = 112,
+    offsetSeconds = 0,
+    output = ctx.destination,
+  ) {
     const beat = 60 / Math.max(45, Math.min(220, Number(bpm) || 112));
     const step = beat / 4;
     const origin = startAt - offsetSeconds;
@@ -12,8 +18,9 @@
       g.connect(to);
       return g;
     }
-    const master = gain(ctx.destination, 1);
-    const music = gain(master, 0.55);
+    const master = gain(output, 0);
+    master.gain.setTargetAtTime(0.92, ctx.currentTime, 0.014);
+    const music = gain(master, 0);
     const clock = gain(master, 0);
     const noise = ctx.createBuffer(
       1,
@@ -88,7 +95,7 @@
         fill = bar % 4 === 3,
         breakBar = bar === 11;
       if (s % 4 === 0) {
-        tone(at, s === 0 ? 1568 : 1046.5, 0.2, 0.078, "sine", null, clock);
+        tone(at, s === 0 ? 1568 : 1046.5, 0.115, 0.078, "sine", null, clock);
         if (!breakBar || s < 8) {
           tone(at, 152, 0.52, 0.38, "sine", 50);
           tone(at, 290, 0.115, 0.055, "triangle", 96);
@@ -143,17 +150,20 @@
         next++;
       }
     }
+    music.gain.value = 0.55;
     schedule();
     const timer = setInterval(schedule, 40);
-    function fade(node, value) {
-      node.gain.setTargetAtTime(value, ctx.currentTime, 0.008);
+    function fade(node, value, tau = 0.008) {
+      node.gain.cancelScheduledValues(ctx.currentTime);
+      node.gain.setTargetAtTime(value, ctx.currentTime, tau);
     }
     return {
-      volume(value) {
-        if (live) fade(music, Math.min(Math.max(0, Number(value) || 0), 1));
+      volume(value, tau = 0.028) {
+        if (live)
+          fade(music, Math.min(Math.max(0, Number(value) || 0), 1), tau);
       },
-      click(enabled) {
-        if (live) fade(clock, enabled ? 1 : 0);
+      click(enabled, level = 1) {
+        if (live) fade(clock, enabled ? level : 0, 0.024);
       },
       stop() {
         if (!live) return;

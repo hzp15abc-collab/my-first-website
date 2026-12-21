@@ -4,7 +4,7 @@ let renderer,scene,cam,rig,host,key,paused,frame,angle,aim,drag,origin,last,befo
 const deg=Math.PI/180;
 function studio(){
  renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
  scene=new T.Scene();cam=new T.OrthographicCamera(-1,1,1,-1,.1,20);
  scene.add(new T.HemisphereLight(0xfff9f5,0xc6d6fa,1.75));
  for(let [x,y,z,i,c] of [[4,6,3,2.1,0xffeedc],[-4,4,-4,2.8,0xc0dbff],[0,1,4,.42,0xffffff]]){
@@ -15,57 +15,72 @@ function studio(){
  const sphere=new T.SphereGeometry(1,24,18);
  function ball(p,c,x,y,z,w,h,d){let m=mesh(sphere,c,p);m.position.set(x,y,z);m.scale.set(w,h,d);return m}
  function group(p=scene){let g=new T.Group;p.add(g);return g}
- function shape(parent,c,rows){
- const a=[],idx=[],n=32;
- rows.forEach(([y,r,d,z=0],j)=>{for(let i=0;i<n;i++){let t=i/n*2*Math.PI;
- a.push(r*Math.sin(t),y,z+d*Math.cos(t));let x=j*n+i,b=j*n+(i+1)%n;if(j)idx.push(x-n,b-n,x,b-n,b,x)}});
- let geo=new T.BufferGeometry;geo.setAttribute('position',new T.Float32BufferAttribute(a,3));geo.setIndex(idx);geo.computeVertexNormals();return mesh(geo,c,parent)}
- const torso=group(),head=group();
- shape(torso,blue,[[-.052,.174,.137],[0,.169,.122],[.09,.153,.107],[.27,.16,.103],[.39,.196,.124,.009],[.46,.208,.11],[.51,.174,.081],[.546,.07,.066],[.55,0,0]]);
- ball(torso,navy,0,-.039,0,.188,.119,.129);
- ball(torso,skin,0,.552,0,.063,.105,.063);
- ball(torso,navy,0,.53,0,.097,.017,.074);
- for(let i=0;i<3;i++)ball(torso,lime,.07+i*.014,.42,.122-i*.003,.004,.015,.004).rotation.z=-.42;
- ball(head,skin,0,.005,0,.105,.128,.108);ball(head,skin,0,-.047,.02,.09,.085,.09);
- ball(head,hair,0,.054,-.021,.112,.105,.119);
- for(let i=-2;i<=2;i++)ball(head,hair,i*.033,.104+i*.005,.045,.05,.05,.061).rotation.z=-.5;
- ball(head,skin,0,-.032,.105,.016,.019,.016);
- ball(head,0x713528,0,-.072,.105,.025,.003,.004);
+ const data=window.athlete,j=data.j
+ function read(k,ty=Uint8Array){return new ty(Uint8Array.from(atob(data[k]),c=>c.charCodeAt(0)).buffer)}
+ const pos=Float32Array.from(read('p',Int16Array),p=>p/25000), quad=read('q',Uint16Array),idx=[]
+ const geo=new T.BufferGeometry()
+ let off=0
+ data.groups.forEach((len,i)=>{geo.addGroup(off,len*6,i);off+=len*6})
+ for(let i=0;i<quad.length;i+=4){let [a,b,c,d]=quad.subarray(i,i+4);idx.push(a,b,c,a,c,d)}
+ geo.setIndex(idx)
+ geo.setAttribute('position',new T.BufferAttribute(pos,3))
+ geo.computeVertexNormals()
+ geo.setAttribute('skinIndex',new T.Uint8BufferAttribute(read('b'),4))
+ geo.setAttribute('skinWeight',new T.Float32BufferAttribute(read('w'),4))
+ let mat=[0xc88966,0x222332,0x239e94,0xfdfdfd,0x343743,0x1d1920,0x994c41].map(color=>new T.MeshStandardMaterial({color,roughness:.85,side:T.DoubleSide}))
+ let athlete=new T.SkinnedMesh(geo,mat),bones=Array.from({length:14},()=>new T.Bone())
+ athlete.frustumCulled=false;athlete.normalizeSkinWeights()
+ for(let b of bones)athlete.add(b)
+ athlete.bind(new T.Skeleton(bones));scene.add(athlete)
+ const head=group()
  for(let t of [-1,1]){
- ball(head,skin,t*.099,-.021,0,.019,.03,.016);
- ball(head,hair,t*.041,.001,.103,.009,.012,.005);
- ball(head,hair,t*.042,.026,.098,.021,.004,.005).rotation.z=t*.04;
- ball(head,white,t*.039,.004,.108,.0025,.0025,.0025);
+ let x=t*.032
+ ball(head,0xbb967e,x,.693,.137,.013,.005,.012)
+ ball(head,0x231921,x,.693,.149,.006,.0045,.003)
+ ball(head,0x948579,x-.002,.694,.152,.0008,.0008,.001)
+ ball(head,hair,x,.708,.147,.019,.003,.003).rotation.z=t*-.08
  }
- const pad=mesh(new T.CylinderGeometry(.87,.90,.036,80),0x99b3e7);pad.position.y=-.025;
- let ring=mesh(new T.RingGeometry(.795,.806,96),white);ring.rotation.x=-Math.PI/2;ring.position.y=-.005;
+ ball(head,hair,0,.763,.05,.092,.064,.098)
+ ball(head,hair,0,.747,-.004,.086,.07,.067)
+ for(let i=0;i<12;i++)ball(head,hair,(i-5.5)*.011,.782-Math.pow(i-6,2)*.00065,.107,.026,.035,.04).rotation.z=-.68
+ const quat=(a,b)=>new T.Quaternion().setFromUnitVectors(a.clone().normalize(),b.clone().normalize())
+ function place(i,base,dest,q,scale=1.07){
+ let b=bones[i];b.scale.setScalar(scale);b.quaternion.copy(q)
+ b.position.copy(dest).sub(base.clone().multiplyScalar(scale).applyQuaternion(q))
+ }
+ function bone(i,a,b,h,k){
+ let line=v(j[b]).sub(v(j[a])),d=k.clone().sub(h)
+ let q=quat(line,d);place(i,v(j[a]),h,q,d.length()/line.length());return q
+ }
  function shadow(w,d){
  let cv=document.createElement('canvas');cv.width=cv.height=96;let ctx=cv.getContext('2d'),g=ctx.createRadialGradient(48,48,0,48,48,48);g.addColorStop(0,'rgba(19,28,70,.43)');g.addColorStop(1,'rgba(19,28,70,0)');ctx.fillStyle=g;ctx.fillRect(0,0,96,96);
  let m=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({transparent:true,map:new T.CanvasTexture(cv),depthWrite:false}));m.rotation.x=-Math.PI/2;scene.add(m);return m}
  let under=shadow(1.16,.79);
- const wall=mesh(new T.BoxGeometry(.95,1.84,.025),0x82bee7);wall.position.set(0,.92,.793);wall.material.transparent=true;wall.material.opacity=.17;wall.material.depthWrite=false;
+ const wall=mesh(new T.BoxGeometry(.95,1.84,.025),0x82bee7);wall.position.set(0,.92,.755);wall.material.transparent=true;wall.material.opacity=.17;wall.material.depthWrite=false;
  let rail=group();for(let t of [-1,1])ball(rail,navy,t*.34,.525,.4,.023,.55,.023);ball(rail,navy,0,1.05,.4,.41,.028,.029);
- function segment(c,rows){let m=shape(scene,c,rows.map(([y,r])=>[y,r,r*1.04]));return (a,b)=>{m.position.copy(a);let d=b.clone().sub(a);m.scale.y=d.length();m.quaternion.setFromUnitVectors(up,d.normalize())}}
  let limbs=[-1,1].map(t=>{
- const arm=segment(skin,[[0,.049],[.48,.054],[.77,.041],[1,.038]]),sleeve=segment(blue,[[-.14,0],[0,.069],[.22,.068],[.5,.058],[.51,0]]),fore=segment(skin,[[0,.039],[.27,.044],[.77,.029],[1,.026]]),
- thigh=segment(navy,[[0,.092],[.35,.091],[.67,.078],[1,.056]]),short=segment(0x233357,[[-.04,.077],[0,.088],[.33,.105],[.65,.092],[.66,.072]]),leg=segment(navy,[[0,.054],[.28,.061],[.47,.054],[.85,.032],[1,.032]]),
- sock=segment(white,[[.77,.038],[1,.035]]),band=segment(blue,[[.82,.039],[.86,.039]]);
- let joint=(c,r)=>ball(scene,c,0,0,0,r,r,r);
- const shoulder=joint(blue,.071),elbow=joint(skin,.039),knee=joint(navy,.055),hand=ball(scene,skin,0,0,0,.038,.055,.039),shoe=group(),sh=shadow(.38,.55);
- ball(shoe,white,0,-.034,.035,.058,.051,.108);
- ball(shoe,white,0,-.052,.095,.061,.03,.088);
- ball(shoe,navy,0,-.076,.054,.064,.014,.133);
- ball(shoe,blue,.051*t,-.041,.039,.01,.017,.063).rotation.x=.2;
- ball(shoe,lime,0,-.031,-.061,.045,.024,.013);
+ let shoe=group(),sh=shadow(.42,.6),p=t===1?'l-':'r-',n=t===1?2:8;
+ ball(shoe,white,0,-.024,.012,.059,.059,.082);
+ ball(shoe,white,0,-.045,.078,.06,.039,.101);
+ ball(shoe,navy,0,-.076,.052,.064,.014,.127);
+ ball(shoe,0xe0e6e9,0,-.065,.052,.065,.018,.13)
+ for(let i=0;i<4;i++)ball(shoe,0xb2bfc8,0,-.01-i*.006,.055+i*.012,.039,.004,.004)
+ ball(shoe,0x178c81,.051*t,-.039,.032,.012,.016,.062).rotation.x=.2;
+ ball(shoe,navy,0,-.018,-.061,.042,.019,.01);
  return a=>{let h=v(a.hip),k=v(a.knee),f=v(a.ankle),s=v(a.shoulder),e=v(a.elbow),w=v(a.wrist);
- thigh(h,k);short(h,k);leg(k,f);sock(k,f);band(k,f);knee.position.copy(k);
- arm(s,e);sleeve(s,e);fore(e,w);elbow.position.copy(e);shoulder.position.copy(s);
- hand.position.copy(w).addScaledVector(w.clone().sub(e).normalize(),.029);hand.quaternion.setFromUnitVectors(up,w.clone().sub(e).normalize());
+ bone(n,p+'upper-leg',p+'knee',h,k)
+ bone(n+1,p+'knee',p+'ankle',k,f)
+ place(n+2,v(j[p+'ankle']),f,new T.Quaternion().setFromAxisAngle(v([1,0,0]),a.pitch||0))
+ bone(n+3,p+'shoulder',p+'elbow',s,e)
+ let q=bone(n+4,p+'elbow',p+'hand',e,w)
+ if(key==='wall')q=quat(v([t*.035,-.096,.14]),up);place(n+5,v(j[p+'hand']),w,q,.87)
  shoe.position.copy(f);shoe.rotation.x=a.pitch||0;sh.position.set(f.x,0,f.z+.035);sh.material.opacity=Math.max(.1,1.3-f.y*4)
  }})
  rig=(k,b)=>{let a=window.skeleton(k,b),h=v(a.hip),c=v(a.chest),d=c.clone().sub(h);
- torso.position.copy(h);torso.quaternion.setFromUnitVectors(up,d.clone().normalize());torso.scale.y=d.length()/.5;
- head.position.copy(v(a.head));head.rotation.x=torso.rotation.x*.38;
+ let across=v(a.L.shoulder).sub(v(a.R.shoulder)).normalize(),y=d.normalize(),q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(across,y,across.clone().cross(y)))
+ place(0,v([0,.034,-.015]),h,q,1.12)
+ place(1,v([0,.685,.055]),v(a.head),new T.Quaternion().slerp(q,.52),1.02)
+ head.position.copy(bones[1].position);head.quaternion.copy(bones[1].quaternion);head.scale.copy(bones[1].scale)
  limbs[0](a.R);limbs[1](a.L);under.position.set(h.x,.0005,h.z);
  wall.visible=k==='wall';rail.visible=k==='calf';
  }
@@ -77,15 +92,15 @@ function studio(){
 function draw(now){
  if(!host?.isConnected)return;
  frame=requestAnimationFrame(draw);
- if(now-last<31)return;
+ if(now-last<22)return;
  last=now;
  let w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;
- let ar=w/h,half=Math.max(key==='jack'?1.19:1.04,(key==='jack'?1.01:.77)/ar);
+ let ar=w/h,half=Math.max(key==='jack'?1.16:1.015,(key==='jack'?1.01:.655)/ar);
  if(before!==w+':'+h){renderer.setSize(w,h,false);before=w+':'+h}
  cam.left=-half*ar;cam.right=half*ar;cam.top=half;cam.bottom=-half;cam.updateProjectionMatrix();
  angle+=(aim-angle)*.26;
- cam.position.set(5*Math.sin(angle),1.64,5*Math.cos(angle));cam.lookAt(0,key==='jack'?1.01:.88,0);
- if(!paused)beat=host.id==='coach'?window.moveBeat():now*.112/60;
+ cam.position.set(5*Math.sin(angle),1.27,5*Math.cos(angle));cam.position.z+=key==='wall'?.335:0;cam.lookAt(0,key==='jack'?1.01:.91,key==='wall'?.335:0);
+ if(!paused)beat=host.id==='coach'?window.moveBeat():(window.demoTime?.(now)??now)*.112/60;
  rig(key,beat);renderer.render(scene,cam);
 }
 function pose(el,k){
