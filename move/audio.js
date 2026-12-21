@@ -14,7 +14,7 @@
     duck = false;
   const sounds = new Set(),
     cache = new Map();
-  const pref = { volume: 0.44, click: true, voice: 0.95 };
+  const pref = { volume: 0.44, click: false, voice: 0.95 };
   const clamp = (v) => Math.max(0, Math.min(1, Number(v) || 0));
   try {
     const v = JSON.parse(localStorage.getItem("moveV2.mix") || "{}");
@@ -27,7 +27,7 @@
     const scale =
       { ready: 0.5, warm: 0.82, rest: 0.56, cool: 0.5 }[section] || 1;
     mix?.volume(
-      clamp(pref.volume) * scale * (speaking ? 0.25 : 1),
+      clamp(pref.volume) * scale * (speaking ? 0.36 : 1),
       speaking ? 0.013 : 0.13,
     );
     mix?.click(pref.click, speaking ? 0.34 : scale);
@@ -68,7 +68,7 @@
     for (const note of sounds) release(note.node, note.env);
     sounds.clear();
     const el = document.getElementById("listen");
-    if (el) el.textContent = "▶ 试听教练和音乐";
+    if (el) el.textContent = document.getElementById("tracks").hidden?"▶ 试听动作名":"▶ 试听音乐与口令";
   }
   function unlock() {
     if (!ctx || ctx.state === "closed") {
@@ -125,13 +125,16 @@
     });
   }
   async function speak(lang, key, event) {
+    const quiet=lang.endsWith("Pod");
     // Don't cut off a coaching tip just to play a generic encouragement.
     if (event === "cue" && clip && key !== "next") return;
     clearSpeech();
     const id = epoch,
       start = Date.now(),
-      token = lang + "/" + key;
-    const audio = (lang === "zh" ? window.zhPack : window.yuePack)?.[key];
+      token = lang + window.profileModel + "/" + key;
+    const pack=lang[0]+window.profileModel;
+    const audio = (quiet?window.shortVoices:window.coachVoices)[pack]?.[key] ??
+      window.hipVoices[pack]?.[(quiet?"":"guide_")+key];
     const current = () =>
       id === epoch &&
       !document.hidden &&
@@ -180,13 +183,27 @@
       update();
     } catch {
       cache.delete(token);
-      if (current()) pip(event);
+      if (current() && !quiet) pip(event);
     }
   }
   window.sound = (mode, event, key, offset = 0) => {
     if (event === "stop" || mode === "off" || document.hidden) return stop();
     try {
+      const quiet=mode.endsWith("Pod");
+      if(quiet && !["test","unlock","step","rest","finish"].includes(event))return;
+      // Ask supporting browsers to share audio with the external player.
+      if(event==="unlock" || event==="test"){
+        try{if(navigator.audioSession)navigator.audioSession.type=quiet?"ambient":"auto"}catch{}
+      }
       unlock();
+      if(quiet){
+        if(event!=="step" && event!=="rest")stop();
+        if(key==="ready"||key==="resume")return;
+        const name=key || (event==="test"?"march":event);
+        if(window.shortVoices[mode[0]+window.profileModel]?.[name] || window.hipVoices[mode[0]+window.profileModel]?.[name])
+          speak(mode,name,event);
+        return;
+      }
       if (["test", "unlock", "finish"].includes(event)) {
         stop();
         if (event === "finish") savedTime = null;
@@ -197,14 +214,14 @@
           preview = true;
           const el = document.getElementById("listen");
           if (el) el.textContent = "■ 停止试听";
-          previewTimer = setTimeout(stop, 8200);
+          previewTimer = setTimeout(stop, 18000);
         }
         if (!mix) music(key === "resume" ? (savedTime ?? offset) : offset);
         else update();
       }
       if (mode === "tone") {
         clearSpeech();
-        if (event !== "cue") pip(event);
+        if (event !== "cue" && event !== "test") pip(event);
       } else speak(mode, key || event, event);
     } catch {
       stop();

@@ -354,6 +354,20 @@
       arms[1]
     );
   }
+  function hipFigure(key,beat){
+    const a=window.skeleton(key,beat), side=key.startsWith("side");
+    const point=p=>[120+112*(side?p[0]:p[2]),243-112*p[1]];
+    const stroke=(points,width,color)=>'<polyline fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="'+color+'" stroke-width="'+width+'" points="'+points.map(p=>point(p).join(",")).join(" ")+'"/>';
+    let svg=stroke([[-.34,0,.40],[-.34,1.05,.40],[.34,1.05,.40],[.34,0,.4]],5,"#b8cbd6");
+    const legs=key.endsWith("L")?[a.R,a.L]:[a.L,a.R];
+    for(const [i,b] of legs.entries()){
+      svg+=stroke([b.hip,b.knee,b.ankle],13,i?"#cbff44":"#283545");
+      svg+=stroke([b.ankle,[b.ankle[0],.01+b.ankle[1],b.ankle[2]+.12]],9,"#fafafa");
+      svg+=stroke([b.shoulder,b.elbow,b.wrist],10,"#14222f");
+    }
+    const [x,y]=point(a.head);
+    return svg+stroke([a.hip,a.chest],side?42:28,"#172332")+dot(x,y,15,"#dee8ed")+dot(x,y,10,"#324959");
+  }
   let raf = 0,
     paused = false,
     last = 0;
@@ -382,7 +396,7 @@
     paused = false;
     last = 0;
     const render = () => {
-      body.innerHTML = figure(key, phase);
+      body.innerHTML = hipMotion(key)?hipFigure(key,el.id==="coach"?window.moveBeat():performance.now()*8/6000):figure(key, phase);
     };
     render();
     function frame(now) {

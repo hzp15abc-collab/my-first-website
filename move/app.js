@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id),
   click = (id, f) => ($(id).onclick = f),
   M = MOVES,
   library = Object.keys(M).slice(0, 10),
-  strength = ["wall", "calf", "squat"],
+  strength = ["wall", "calf", "squat","sideL","sideR","backL","backR"],
   color = (k) =>
     strength.includes(k)
       ? "#f69c5c"
@@ -22,10 +22,10 @@ const $ = (id) => document.getElementById(id),
     ["跑走交替", "适合已有慢跑习惯", "jog march jog knee"],
     ["自由组合", "点动作，随心替换", "march step punch knee"],
   ],
-  modes = ["off", "tone", "yue", "zh"],
-  labels = ["静音", "纯伴奏", "粤语教练", "普通话教练"],
-  draft = "moveV1.draft";
-let home = false,
+  modes = ["off", "tone", "yue", "zh", "yuePod", "zhPod"],
+  labels = ["静音", "纯伴奏", "粤语教练", "普通话教练", "播客·粤语", "播客·普通话"],
+  draft = "moveV1.draft", hipDraft="move7.hipDraft";
+let home = (()=>{try{return localStorage.getItem("move6.day")!=="bike"}catch{return true}})(), guided=false,
   choice = 0,
   min = 10,
   mode = "yue",
@@ -39,11 +39,12 @@ let home = false,
   tab = "home",
   previousTick,
   saved;
-const read = () => {
+const read = (storageKey=draft) => {
   try {
-    let r = JSON.parse(localStorage.getItem(draft));
+    let r = JSON.parse(localStorage.getItem(storageKey));
     if (
       r &&
+      (storageKey===hipDraft ? r.hip===true && [0,1].includes(r.area) && [1,2,3].includes(r.rounds) : !r.hip) &&
       Array.isArray(r.plan) &&
       r.plan.length <= 100 &&
       r.plan.every(
@@ -71,7 +72,7 @@ function page(id) {
   if (id === "history") sound(mode, "stop");
   tab = id;
   pose.stop();
-  for (const k of ["home", "run", "history", "end"]) $(k).hidden = id !== k;
+  for (const k of ["home", "run", "history", "end","hips"]) $(k).hidden = id !== k;
   document.querySelector("header").hidden = id === "run";
   $("log").textContent = id === "home" ? "训练记录 ↗" : "← 返回首页";
   scrollTo(0, 0);
@@ -89,6 +90,7 @@ $("modal").onclose = () => {
   if (tab !== "end") sound(mode, "stop");
   if (tab === "home") hero();
   if (tab === "run") coach();
+  if (tab === "hips") hipPreview();
 };
 function hero() {
   pose.stop();
@@ -97,8 +99,22 @@ try {
   let old = localStorage.getItem("moveV2.language");
   if (modes.includes(old)) mode = old;
 } catch {}
+function isPodcast(){return mode.endsWith("Pod")}
+function soundPanel(){
+  const quiet=isPodcast();
+  $("podcast").setAttribute("aria-pressed",String(quiet));
+  $("podcast").lastChild.textContent=quiet?"听播客 ✓":"听播客";
+  $("tracks").hidden=quiet;
+  $("podHint").hidden=!quiet;
+  $("listen").textContent=quiet?"▶ 试听动作名":"▶ 试听音乐与口令";
+}
+click("podcast",()=>{
+  language(isPodcast()?mode.slice(0,-3):mode==="zh"?"zhPod":"yuePod");
+});
 function language(next) {
+  sound(mode,"stop");
   mode = next;
+  soundPanel();
   try {
     localStorage.setItem("moveV2.language", mode);
   } catch {}
@@ -116,7 +132,7 @@ click("listen", () => {
 });
 function audioMenu() {
   popup(
-    "<h2>跟练声音</h2><p>选择教练即可试听，训练时口令会自动压低伴奏。</p>" +
+    "<h2>跟练声音</h2><p>" + (isPodcast()?"听播客 · 只报动作名、休息和结束，不播放音乐和倒数。":songTitle() + " · 112 BPM　口令响起时伴奏自动调低。") + "</p>" +
       labels
         .map(
           (x, i) =>
@@ -129,7 +145,7 @@ function audioMenu() {
             "</button>",
         )
         .join("") +
-      '<div class="mix"><label>教练音量<input type="range" id="speech" min="0" max="100"></label><label>伴奏音量<input type="range" id="music" min="0" max="100"></label><label>强化鼓点<input type="checkbox" id="metronome"></label></div><button id="sample">▶ 试听 8 秒</button><p>AI 合成语音 · 无声时请检查静音开关、媒体音量和蓝牙输出。</p>',
+      '<div class="mix"><label>教练音量<input type="range" id="speech" min="0" max="100"></label><label>伴奏音量<input type="range" id="music" min="0" max="100"></label><label>节拍提示音<input type="checkbox" id="metronome"></label></div><button id="sample">▶ 试听 18 秒</button><p>AI 合成语音 · 无声时请检查静音开关、媒体音量和蓝牙输出。</p>',
   );
   $("panel")
     .querySelectorAll("[data-a]")
@@ -138,7 +154,7 @@ function audioMenu() {
         (b.onclick = () => {
           language(modes[i]);
           audioMenu();
-          sound(mode, "test");
+          if(!isPodcast())sound(mode, "test");
         }),
     );
   for (let [id, k] of [
@@ -150,6 +166,11 @@ function audioMenu() {
       audioSettings[k] = $(id).value / 100;
       mixUpdate();
     };
+  }
+  if(isPodcast()){
+    $("music").parentElement.hidden=true;
+    $("metronome").parentElement.hidden=true;
+    $("sample").textContent="▶ 试听动作名";
   }
   $("metronome").checked = audioSettings.click;
   $("metronome").onchange = () => {
@@ -167,11 +188,11 @@ function audioMenu() {
 click("voice", audioMenu);
 function build() {
   const pool = sets[choice][2].split(" "),
-    n = min / 5,
-    w = min >= 20 ? 300 : min >= 10 ? 120 : 60;
+    n = Math.ceil(min / 5),
+    w = guided || min >= 20 ? 300 : min >= 10 ? 120 : 60;
   plan = [{ k: "warm", t: w }];
   for (let i = 0; i < n; i++) {
-    for (let j = 0; j < 5; j++) {
+    for (let j = 0; j < 5 && i*5+j < min; j++) {
       let k = pool[(i * 5 + j + offset) % pool.length];
       plan.push({ k, t: strength.includes(k) ? 30 : 60 });
       if (strength.includes(k)) plan.push({ k: "rest", t: 30 });
@@ -195,7 +216,8 @@ function render() {
   $("mins").textContent = clock(total);
   $("tag").textContent = (home ? "HOME" : "OFFICE") + "   /   0" + (choice + 1);
   $("voice").textContent = labels[modes.indexOf(mode)] + " ▾";
-  $("match").textContent = home ? "按跑步量换算 ↗" : "按骑行量换算 ↗";
+  soundPanel();
+  routine.summary(home);
   $("sets").innerHTML = sets
     .map(
       ([n, d], i) =>
@@ -215,6 +237,8 @@ function render() {
     .forEach(
       (b, i) =>
         (b.onclick = () => {
+          guided=false;
+          if(min%5 || min>30)min=20;
           choice = i;
           offset = 0;
           if (i === 3) min = 5;
@@ -232,10 +256,12 @@ function render() {
     .forEach(
       (b) =>
         (b.onclick = () => {
+          guided=false;
           min = +b.textContent;
           build();
         }),
     );
+  if(guided) $("desc").textContent=(home?"跑步参考":"骑行参考")+" · "+min+" 分钟主课";
   $("stats").innerHTML =
     '<div class="strip">' +
     plan
@@ -243,14 +269,15 @@ function render() {
         (x) => '<i style="flex:' + x.t + ";background:" + color(x.k) + '"></i>',
       )
       .join("") +
-    "</div>主课 " +
+    "</div>" + (guided?"按目标安排 · ":"自选 · ") + "主课 " +
     min +
     " 分钟 · 含热身、休息和放松共 " +
     clock(total) +
     "<br>有氧动作 " +
     clock(work) +
     " · 肌力 " +
-    clock(pool.reduce((t, x) => t + x.t, 0) - work);
+    clock(pool.reduce((t, x) => t + x.t, 0) - work)+
+    (guided?"<br>热身 5 分钟 → "+(routine.reference(home).light?"轻松活动":"能说话、难唱歌")+" → 放松 5 分钟":"");
   $("list").innerHTML = plan
     .map(({ k, t }, i) =>
       k === "rest"
@@ -308,7 +335,7 @@ function preview(k) {
       base = 0,
       speed = 1,
       held = false;
-    const span = (60000 / 112) * (strength.includes(k) ? 8 : 4);
+    const span = hipMotion(k)?6000:(60000 / 112) * (strength.includes(k) ? 8 : 4);
     const seek = $("seekDemo");
     window.demoTime = (now) => {
       const time = held
@@ -345,13 +372,13 @@ function preview(k) {
     '<button data-deg="0">正面</button><button data-deg="82">侧面</button><button id="audition">听口令</button>',
   );
   setViews($("panel"), k);
-  click("audition", () => sound(mode === "zh" ? "zh" : "yue", "cue", k));
+  click("audition", () => isPodcast()?sound(mode,"test",k):sound(mode === "zh" ? "zh" : "yue", "cue", k));
 }
 function replace(i, live = false) {
   let arr = live ? s.plan : plan,
     x = arr[i],
     options = library.filter(
-      (k) => k !== x.k && (!live || cardio(k) === cardio(x.k)),
+      (k) => k !== x.k && (!(live||guided) || cardio(k) === cardio(x.k)),
     );
   popup(
     "<h2>替换" +
@@ -359,7 +386,7 @@ function replace(i, live = false) {
       "</h2><p>" +
       (live
         ? "暂停中 · 保留当前剩余时间"
-        : "肌力动作安排 30 秒，随后休息 30 秒。") +
+        : guided?"目标课程内保留有氧时长。":"肌力动作安排 30 秒，随后休息 30 秒。") +
       "</p>" +
       options.map((k) => "<button>" + M[k].name + "</button>").join(""),
   );
@@ -393,59 +420,24 @@ $("place")
     (b, i) =>
       (b.onclick = () => {
         home = !!i;
-        window.appliedMoveGoal = 0;
-        setMoveGoal(home, home ? 20 : 50);
-        choice = i;
-        min = i ? 20 : 10;
-        offset = 0;
-
-        build();
+        useRoutine();
       }),
   );
 click("mix", () => {
   offset++;
   build();
 });
-click("match", () => {
-  popup(
-    "<h2>估算有氧运动量</h2>" +
-      (home
-        ? ""
-        : '<select id="legs" aria-label="通勤范围"><option value="2">上下班来回 · 两程</option><option value="1">上班或下班 · 单程</option></select>') +
-      "<p>" +
-      (home ? "一次慢跑 · 约 2–3 公里" : "骑行单程 6–7 公里") +
-      ' · <b id="value"></b></p><input id="range" type="range" min="5" max="45" step="5" value="' +
-      (home ? 20 : 25) +
-      '"><select id="level"><option value="1">中等 · 能说话，难唱歌</option><option value="2">较高 · 只能说几个字</option><option value="0">轻松 · 仍能唱歌</option></select><h3 id="target"></h3><p>按每周活动量粗略换算。只累计达到相应强度的时间，休息、热身与肌力另计。可分段完成，出汗量因人而异。</p><button id="apply" class="primary">安排第一段</button>',
-  );
-  let goal;
-  function update() {
-    goal =
-      +$("range").value *
-      (home ? 1 : +$("legs").value) *
-      (+$("level").value || 1);
-    $("value").textContent = $("range").value + " 分钟";
-    $("target").textContent =
-      (+$("level").value ? "中等强度参考 " : "轻松活动参考 ") +
-      goal +
-      " 分钟 · 可分 " +
-      Math.ceil(goal / (home ? 25 : 10)) +
-      " 段";
-    $("apply").textContent =
-      "安排首段 " + Math.min(goal, home ? 25 : 10) + " 分钟主课";
-  }
-  if (!home) $("legs").onchange = update;
-  $("level").onchange = $("range").oninput = update;
-  update();
-  click("apply", () => {
-    setMoveGoal(home, goal);
-    window.appliedMoveGoal = goal;
-    choice = +$("level").value ? (home ? 1 : 4) : 5;
-    min = Math.min(goal, home ? 25 : 10);
-    closePanel();
-    build();
-  });
-});
+function useRoutine(){
+  try{localStorage.setItem("move6.day",home?"run":"bike")}catch{}
+  const d=routine.dose(home);
+  guided=!d.unset && d.block>0;
+  choice=guided?(d.light?5:home?6:4):0;
+  min=guided?d.block:10;
+  offset=0;
+  setMoveGoal(home,d.minutes,d.light,d.unset);
+  build();
+}
+click("match",()=>routine.edit(home));
 function front() {
   page("home");
   saved = read();
@@ -455,21 +447,22 @@ function front() {
 }
 click("log", () => {
   if (tab === "run") return;
-  if (tab !== "home") return front();
+  if(tab==="hips" || (tab==="end" && $("hipResult"))){sound(mode,"stop");return front()}
+  if (tab !== "home") {if(guided)useRoutine();return front()}
   page("history");
   showLog($("history"));
 });
 function save() {
   if (!s) return;
   try {
-    localStorage.setItem(draft, JSON.stringify(s));
+    localStorage.setItem(s.hip?hipDraft:draft, JSON.stringify(s));
   } catch {
     $("status").textContent = "浏览器无法暂存进度";
   }
 }
-function clear() {
+function clear(key=draft) {
   try {
-    localStorage.removeItem(draft);
+    localStorage.removeItem(key);
   } catch {}
 }
 click("discard", () => {
@@ -480,6 +473,7 @@ click("discard", () => {
 });
 click("resume", () => {
   s = saved;
+  home=!!s.home;guided=!!s.guided;
   mode = s.mode;
   mount();
 });
@@ -488,9 +482,9 @@ function start() {
   s = {
     id: Date.now() + "-" + Math.random().toString(36).slice(2),
     ts: Date.now(),
-    name: sets[choice][0],
-    home,
-    goal: window.appliedMoveGoal || (home ? 20 : 50),
+    name: (guided?(home?"休息日 · ":"上班日 · "):"")+sets[choice][0],
+    home,guided,
+    goal:routine.reference(home).minutes,light:routine.reference(home).light,unset:routine.reference(home).unset,
     mode,
     plan: [{ k: "ready", t: 5 }, ...plan.map((x) => ({ ...x }))],
     i: 0,
@@ -521,7 +515,7 @@ const current = () => s.plan[s.i],
 function mount() {
   page("run");
   running = false;
-  if (typeof s.home === "boolean") setMoveGoal(s.home, s.goal);
+  if (!s.hip && typeof s.home === "boolean") setMoveGoal(s.home, s.goal,s.light,s.unset);
   $("run").innerHTML = `<div id="live" class="live">
   <div class="studio">
     <div class="runBar">
@@ -650,25 +644,29 @@ function setViews(scope = $("panel"), key = "march") {
     buttons.forEach((b) =>
       b.setAttribute("aria-pressed", String(b === selected)),
     );
-    if (has && selected) pose.view(+selected.dataset.deg);
+    if (has && selected) pose.view((key==="backR"?-1:1)*Number(selected.dataset.deg));
   }
   buttons.forEach((b) => {
     b.hidden = !has;
     b.onclick = () => select(b);
   });
-  select(strength.includes(key) ? buttons[buttons.length - 1] : buttons[0]);
+  select(key?.startsWith("side")?buttons[0]:strength.includes(key) ? buttons[buttons.length - 1] :
+    buttons.length===3 && ["march","jog","warm","cool","punch","heel"].includes(key) ? buttons[1] : buttons[0]);
 }
 let lastCue = 0,
   beatIndex = -1;
-window.moveBeat = () =>
-  ((running && mode !== "off" && pulseClock() != null
-    ? pulseClock()
-    : s
-      ? s.elapsed +
-        (running ? Math.min(0.3, (performance.now() - last) / 1000) : 0)
-      : 0) *
-    112) /
-  60;
+// Start each sequence on the next musical beat, even after a manual skip.
+let downbeat=null;
+window.moveBeat = () => {
+  if(!s)return 0;
+  const time=s.elapsed+(running ? Math.min(.3,(performance.now()-last)/1000):0);
+  if(s.hip && strength.includes(current().k))return time*8/6;
+  const audio=running && mode!=="off" ? pulseClock() : null;
+  if(audio==null) return time*112/60;
+  const position=audio*112/60;
+  if(downbeat===null)downbeat=Math.ceil(position-time*112/60-.06);
+  return Math.max(0,position-downbeat);
+};
 const guidance = {
   step: ["迈开", "并步", "换边", "并步"],
   knee: ["提膝", "落脚", "换腿", "落脚"],
@@ -679,6 +677,8 @@ const guidance = {
   jog: ["轻落地", "换脚"],
   warm: ["轻踏", "摆臂"],
   cool: ["慢走", "呼吸"],
+  sideL:["侧抬","慢放"],sideR:["侧抬","慢放"],
+  backL:["后伸","慢收"],backR:["后伸","慢收"],
   wall: ["屈肘靠近", "推开墙面"],
   calf: ["踮起脚跟", "缓慢落下"],
   squat: ["向后坐", "站起来"],
@@ -689,6 +689,10 @@ function pulse() {
     words = guidance[k],
     n = strength.includes(k) ? 8 : 4,
     b = Math.floor(moveBeat()) % n;
+  if(s.hip && strength.includes(k)){
+    const number=Math.min(5,1+Math.floor(moveBeat()/8));
+    $("run").querySelector(".runRhythm b").textContent="示范 "+number+"/5";
+  }
   if (!words || b === beatIndex) return;
   beatIndex = b;
   $("prompt").textContent =
@@ -699,6 +703,7 @@ function pulse() {
 }
 setInterval(pulse, 40);
 function coach() {
+  downbeat=null;
   let { k } = current(),
     a = M[k],
     next = s.plan[s.i + 1];
@@ -714,6 +719,11 @@ function coach() {
   $("prompt").textContent = a ? "跟着节奏" : "下一动作预览";
   $("live").className = "live" + (!a ? " rest" : "");
   $("exercise").textContent = name(k);
+  for(const el of [$("exercise"),$("tip"),$("next")]){
+    el.classList.remove("enter");
+    void el.offsetWidth;
+    el.classList.add("enter");
+  }
   if (!$("countIn"))
     $("coach").insertAdjacentHTML(
       "afterend",
@@ -722,7 +732,13 @@ function coach() {
   $("countIn").hidden = k !== "ready";
   $("tip").textContent = a?.tip || "调整呼吸，留出活动空间";
   $("care").textContent = a?.caution || "准备好再继续";
-  $("swap").disabled = !library.includes(k);
+  if(s.guided && cardio(k)) $("care").textContent += s.light?" · 保持轻松":" · 能说话、难唱歌，太喘就减速";
+  if(s.guided && k==="warm")$("care").textContent="先从小步开始，逐渐增加摆臂幅度。";
+  if(s.guided && k==="cool")$("care").textContent="逐步放慢脚步，让呼吸慢慢平稳。";
+  $("swap").hidden=!!s.hip;
+  $("swap").disabled = !!s.hip || !library.includes(k);
+  const hipWork=s.hip && strength.includes(k);
+  $("run").querySelector(".runRhythm b").textContent=hipWork?"慢速示范":"112 BPM";
   $("prev").disabled = s.i === 0;
   $("explain").disabled = !s.plan.slice(s.i).some((x) => M[x.k]);
   $("next").textContent = next
@@ -732,7 +748,10 @@ function coach() {
   pose.pause(!running);
   setViews($("run"), a ? k : next?.k);
   $("views").hidden = !$("coach").querySelector("canvas");
-  if (running) sound(mode, k === "rest" ? "rest" : "step", k);
+  if (running && (!isPodcast() || s.announced!==k)){
+    sound(mode, k === "rest" ? "rest" : "step", k);
+    s.announced=k;
+  }
   pulse();
   paint();
 }
@@ -755,7 +774,7 @@ function paint() {
   if ($("pause").textContent !== label) $("pause").textContent = label;
   if (running && left <= 3 && left > 0 && previousTick !== left)
     sound(mode, "tick", String(left));
-  if (running && left > 4 && library.includes(current().k)) {
+  if (!s.hip && running && left > 4 && library.includes(current().k)) {
     const t = current().t,
       elapsed = Math.floor(s.elapsed);
     if (elapsed !== lastCue) {
@@ -768,14 +787,20 @@ function paint() {
             : elapsed > 0 && elapsed % 20 === 0
               ? ["go", "easy", "breathe"][Math.floor(elapsed / 20) % 3]
               : null;
-      if (cue) sound(mode, "cue", cue);
+      if (cue) {
+        if(["go","easy","breathe"].includes(cue) && s.i%2)cue+="2";
+        sound(mode,"cue",cue);
+      }
     }
   }
   previousTick = left;
 }
 function play() {
   if (!s || running) return;
-  sound(mode, "unlock", s.elapsed > 0 ? "resume" : current().k, s.elapsed);
+  downbeat=null;
+  const sameAction=isPodcast()?s.announced===current().k:s.elapsed>0;
+  sound(mode, "unlock", sameAction ? "resume" : current().k, s.elapsed);
+  s.announced=current().k;
   running = true;
   last = performance.now();
   wake();
@@ -832,15 +857,17 @@ function finish(done) {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   const seconds = Math.floor(s.active + 1e-7),
     cardio = Math.floor(s.card + 1e-7);
+  if(s.hip)return finishHip(done,seconds);
   const ok =
     seconds &&
     logMove({ id: s.id, ts: s.ts, name: s.name, seconds, cardio, done });
-  const reportName = s.name,
+  const reportId=s.id,reportName = s.name,
     reportTs = s.ts;
   clear();
   s = null;
   page("end");
   showReport($("end"), {
+    id:reportId,
     done,
     seconds,
     cardio,
@@ -848,7 +875,7 @@ function finish(done) {
     name: reportName,
     ts: reportTs,
   });
-  click("back", front);
+  click("back", ()=>{if(guided)useRoutine();front()});
   click("see", () => {
     page("history");
     showLog($("history"));
@@ -865,5 +892,5 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("pagehide", pause);
 setInterval(tick, 100);
-build();
+useRoutine();
 front();

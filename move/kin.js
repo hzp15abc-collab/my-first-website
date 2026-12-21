@@ -19,6 +19,7 @@
     const perp = unit(add(pole, n, -dot(n, pole)));
     return add(add(a, n, along), perp, sqrt(max(0, l * l - along * along)));
   }
+  window.hipMotion=k=>/^(side|back)[LR]$/.test(k);
   window.skeleton = function (key, beat) {
     const p = beat * PI,
       phase = cos(p),
@@ -36,7 +37,7 @@
       heel = k === "heel";
     const f = quick ? phase : slow,
       power =
-        { warm: 0.46, cool: 0.3, march: 1, jog: 1.42, punch: 0.55 }[k] || 1;
+        { warm: 0.63, cool: 0.36, march: 1, jog: 1.42, punch: 0.55 }[k] || 1;
     let x = 0,
       y = 0.946,
       z = 0,
@@ -64,11 +65,11 @@
     }
     if (quick) {
       // Counter-rotation begins just before the corresponding knee rises.
-      tilt = 0.028 * phase;
+      tilt = 0.032 * cos(p - .21);
       x = 0.058 * cos(p + 0.11);
-      y = 0.931 + 0.016 * phase ** 2;
+      y = 0.923 + 0.023 * cos(p - .16) ** 2;
       pelvis = 0.06 * power * cos(p - 0.12);
-      yaw = -0.11 * power * cos(p + 0.06);
+      yaw = -0.16 * power * cos(p + 0.06);
       if (jog) {
         lean = 0.11;
         x = 0.031 * phase;
@@ -108,6 +109,12 @@
       y = 0.944 - 0.061 * slow ** 4;
       tilt = 0.025 * slow;
     }
+    const focus=hipMotion(k),leg=k.endsWith("L")?1:-1;
+    const raise=smooth(min(1,cycle*1.16));
+    if(focus){
+      x=-leg*.086*smooth(min(1,cycle*3.2));
+      y=.945;lean=.045;
+    }
     const hip = [x, y, z],
       hipsAcross = [cos(pelvis), 0, -sin(pelvis)],
       across = [cos(yaw), 0, -sin(yaw)],
@@ -126,12 +133,14 @@
         ],
         0.21,
       );
+    // Soften the head bob and let the shoulder girdle follow the step.
+    if (quick) head[1] -= .007 * cos(p-.32)**2;
     const out = { hip, chest, head };
     for (const s of [-1, 1]) {
       const u = max(0, -s * f),
         up = u * u;
       const h = add(hip, hipsAcross, s * 0.092),
-        shoulder = add(chest, across, s * 0.184);
+        shoulder = add(chest, across, s * (window.profileModel==="f" ? .175 : .219));
       let a = [s * 0.105, 0.09, 0],
         pitch = 0;
       if (quick) {
@@ -193,13 +202,22 @@
         pitch = angle;
       }
       if (squat) a = [s * 0.181, 0.09, 0];
-      const knee = ik(
+      let knee = ik(
         h,
         a,
         [s * (squat ? 0.16 : side || jack ? 0.15 : 0.035), 0, 1],
         0.435,
         0.43,
       );
+      if(focus && leg===s){
+        const angle=(k.startsWith("side")?.50:.29)*raise;
+        const reach=.855;
+        const dx=k.startsWith("side")?s*sin(angle):0;
+        const dz=k.startsWith("back")?-sin(angle):0;
+        a=[h[0]+reach*dx,h[1]-reach*cos(angle),h[2]+reach*dz];
+        knee=add(h,add(a,h,-1),.504);
+        knee[2]+=.019;
+      }
       out[s > 0 ? "L" : "R"] = { hip: h, shoulder, knee, ankle: a, pitch };
     }
     for (const s of [-1, 1]) {
@@ -211,6 +229,7 @@
       const flow = s * f;
       if (wall)
         ((wrist = [s * 0.226, 1.384, 0.735]), (pole = [s * 0.61, -1, 0]));
+      else if (focus) wrist=[s*.20,1.085,.386];
       else if (calf) wrist = [s * 0.22, 1.1, 0.39];
       else if (k === "punch") {
         const press = max(0, -flow) ** 2;
@@ -230,18 +249,18 @@
       } else {
         // Elbow swing leads the forearm slightly. Keep the back swing
         // within a comfortable shoulder range and the hands off the hips.
-        const drive = s * cos(p - 0.025),
-          lag = s * cos(p - 0.17);
+        const drive = s * cos(p - 0.085),
+          lag = s * cos(p - 0.33);
         let a = -0.13 + drive * 0.48 * power,
           b = 0.91 + lag * 0.65 * power,
-          spread = 0.145;
+          spread = 0.18;
         if (jog) {
-          a = -0.092 + drive * 0.592;
-          b = 1.232 + lag * 0.738;
+          a = -0.19 + drive * 0.74;
+          b = 1.69 + lag * 0.78;
         }
         if (k === "cool" || k === "warm")
-          ((b = 0.33 + lag * 0.72 * power),
-            (a = -0.105 + drive * 0.59 * power));
+          ((b = 0.61 + lag * 0.74 * power),
+            (a = -0.125 + drive * 0.65 * power));
         if (squat) {
           a = 0.07 + 1.22 * cycle;
           b = 0.35 + 1.26 * cycle;

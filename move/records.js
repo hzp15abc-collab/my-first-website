@@ -32,6 +32,8 @@
       seconds: r.seconds,
       cardio: r.cardio,
       done: r.done,
+      ...(Number.isFinite(r.moderate)&&Number.isFinite(r.vigorous)&&r.moderate>=0&&r.vigorous>=0&&r.moderate+r.vigorous<=r.cardio?
+          {moderate:r.moderate,vigorous:r.vigorous}:{}),
     };
   }
   function parse(raw) {
@@ -80,64 +82,66 @@
     return el;
   }
   const stamp = (s) => pad(Math.floor(s / 60)) + ":" + pad(Math.floor(s % 60));
-  let moveGoal = { home: false, minutes: 50 };
-  try {
-    const stored = JSON.parse(localStorage.getItem("moveV1.goal"));
-    if (
-      typeof stored?.home === "boolean" &&
-      Number.isFinite(stored.minutes) &&
-      stored.minutes > 0 &&
-      stored.minutes <= 720
-    )
-      moveGoal = stored;
-  } catch {}
-  window.setMoveGoal = (home, minutes) => {
-    if (!Number.isFinite(minutes) || minutes <= 0 || minutes > 720) return;
-    moveGoal = { home: !!home, minutes };
-    try {
-      localStorage.setItem("moveV1.goal", JSON.stringify(moveGoal));
-    } catch {}
+  const rated=r=>r.moderate===undefined?0:r.moderate+2*r.vigorous;
+  window.creditedSeconds=(light=false)=>{
+    try{return read().filter(r=>day(new Date(r.ts))===day(new Date()))
+      .reduce((n,r)=>n+(light?r.cardio:rated(r)),0)}catch{return 0}
   };
-  function target(host, seconds, caption) {
-    const panel = add(host, "div", "", "mlgoal");
-    const head = add(panel, "div", "", "mlflex");
-    const label = add(head, "strong", caption + "有氧");
-    const choice = add(head, "select");
-    choice.setAttribute("aria-label", "对照运动时长");
-    const opts = [
-      moveGoal,
-      { home: true, minutes: 20 },
-      { home: false, minutes: 50 },
-    ].filter(
-      (o, i, all) =>
-        all.findIndex((x) => x.home === o.home && x.minutes === o.minutes) ===
-        i,
-    );
-    opts.forEach(
-      (o, i) =>
-        (add(
-          choice,
-          "option",
-          (o.home ? "跑步" : "骑行") + " · " + o.minutes + " 分钟",
-        ).value = i),
-    );
-    const track = add(panel, "div", "", "mlrail"),
-      fill = add(track, "div", "", "mlinside");
-    const note = add(panel, "div", "", "mltiny");
-    function update() {
-      let goal = opts[+choice.value].minutes * 60;
-      label.textContent = caption + "有氧 " + stamp(seconds);
-      fill.style.width = Math.min(100, (seconds / goal) * 100) + "%";
-      note.textContent =
-        (seconds >= goal
-          ? "已达到参考时长"
-          : "距参考时长还差 " + duration(goal - seconds)) +
-        " · 仅比较时长，强度因人而异";
-    }
-    choice.onchange = update;
-    update();
+  let moveGoal;
+  window.setMoveGoal=(home,minutes,light=false,unset=false)=>{
+    if(Number.isFinite(minutes)&&minutes>0&&minutes<=720)
+      moveGoal={home,minutes,light,unset};
+  };
+  function target(host,seconds,caption){
+    const panel=add(host,"div","","mlgoal");
+    const goal=moveGoal||routine.reference(true);
+    add(panel,"strong",caption+(goal.light?"有氧动作时长":"中等强度折算")+" · "+duration(seconds));
+    if(goal.unset){add(panel,"div","请先在首页选择户外运动强度。","mltiny");return}
+    const rail=add(panel,"div","","mlrail");
+    const ref=goal.minutes*60;
+    add(rail,"div","","mlinside").style.width=Math.min(100,seconds/ref*100)+"%";
+    add(panel,"div",(goal.home?"跑步":"骑行")+"参考 "+goal.minutes+" 分钟 · "+
+      (seconds>=ref?"已达到参考量":"还差 "+duration(ref-seconds))+
+      (goal.light?" · 仅对照时间":" · 仅统计已自评的有氧时间"),"mltiny");
   }
-  window.showReport = (host, { name, ts, seconds, cardio, ok, done }) => {
+  function assessment(root,entry){
+    const box=add(root,"div","","mlcard effort");
+    const progress=add(root,"div");
+    const refresh=()=>{
+      progress.replaceChildren();
+      target(progress,window.creditedSeconds(moveGoal?.light),"今日");
+    };
+    refresh();
+    if(!entry.ok||!entry.cardio){box.remove();return}
+    add(box,"strong","刚才有氧部分的体感");
+    add(box,"p","按实际感受选择。不同强度交替时，可分别填时间。未自评的记录只保留动作时长。","mltiny");
+    const options=add(box,"div","","rateButtons");
+    const detail=add(box,"div","","mixed");
+    detail.hidden=true;
+    const note=add(box,"p","","mltiny");
+    function store(moderate,vigorous){
+      if(moderate<0||vigorous<0||!Number.isFinite(moderate+vigorous)||moderate+vigorous>entry.cardio){
+        note.textContent="两项合计不能超过本次有氧时间。";return;
+      }
+      try{
+        const rows=read(),r=rows.find(x=>x.id===entry.id);
+        Object.assign(r,{moderate,vigorous});save(rows);
+        note.textContent="已保存 · 本次折算 "+duration(rated(r))+"，可重新选择。";
+        refresh();
+      }catch{note.textContent="保存失败，请检查浏览器存储。"}
+    }
+    ["轻松 · 能唱歌","中等 · 能说话","较高 · 说几个字","混合强度"].forEach((txt,i)=>{
+      const b=add(options,"button",txt);
+      b.onclick=()=>{
+        for(const x of options.children)x.setAttribute("aria-pressed",String(x===b));
+        detail.hidden=i!==3;
+        if(i!==3)store(i===1?entry.cardio:0,i===2?entry.cardio:0);
+      };
+    });
+    detail.innerHTML='<label>中等（分钟）<input type="number" min="0" step="any" value="0"></label><label>较高（分钟）<input type="number" min="0" step="any" value="0"></label><button>保存</button>';
+    detail.querySelector("button").onclick=()=>store(...Array.from(detail.querySelectorAll("input"),e=>Math.round(e.valueAsNumber*60)));
+  }
+  window.showReport = (host, { id,name, ts, seconds, cardio, ok, done }) => {
     host.replaceChildren();
     const root = add(host, "div", "", "mvlogs mlreport");
     const hero = add(root, "div", "", "mlcard mlhero");
@@ -165,16 +169,7 @@
     const labels = add(hero, "div", "", "mlflex");
     add(labels, "span", "有氧动作 " + stamp(cardio), "mlaero");
     add(labels, "span", "其他活动 " + stamp(seconds - cardio), "mlother");
-    let today = cardio;
-    if (ok) {
-      try {
-        today = total(
-          read().filter((r) => day(new Date(r.ts)) === day(new Date())),
-          "cardio",
-        );
-      } catch {}
-    }
-    target(root, today, ok ? "今日" : "本次");
+    assessment(root,{id,ok,cardio});
     add(
       root,
       "div",
@@ -272,14 +267,9 @@
         "mltiny",
       );
       detail.setAttribute("aria-live", "polite");
-      target(
-        root,
-        total(
-          week.filter((r) => day(new Date(r.ts)) === day(now)),
-          "cardio",
-        ),
-        "今日",
-      );
+      add(card,"div","近 7 天自评折算 · "+duration(week.reduce((v,r)=>v+rated(r),0))+" / 150 分钟","mltiny");
+      add(card,"div","一般成年人每周参考，另建议至少 2 天肌力训练，覆盖主要肌群。","mltiny");
+      target(root,window.creditedSeconds(moveGoal?.light),"今日");
     } else add(card, "div", "读取失败，请检查浏览器存储权限或本地数据。");
     const actions = add(root, "div", "", "mlactions");
     function button(label, fn, disabled = false, parent = actions) {
@@ -396,6 +386,7 @@
           "span",
           (r.done ? "已完成" : "部分完成") + " · 有氧 " + duration(r.cardio),
         );
+        if(r.cardio)add(entry,"div",r.moderate===undefined?"尚未自评强度，未计入折算":"中等 "+duration(r.moderate)+" · 较高 "+duration(r.vigorous)+" · 折算 "+duration(rated(r)),"mltiny");
       }
       offset += 8;
       more.style.display = offset >= rows.length ? "none" : "";

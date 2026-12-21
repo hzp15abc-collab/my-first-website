@@ -36,13 +36,6 @@
           }
         });
     }
-    const atHome = q("place").lastElementChild.classList.contains("on");
-    q("goalTitle").textContent = atHome ? "户外慢跑" : "通勤骑行";
-    q("goalValue").textContent = atHome
-      ? "一次 20 分钟示例"
-      : "单程 25 分钟示例";
-    if (window.appliedMoveGoal)
-      q("goalValue").textContent = "参考 " + window.appliedMoveGoal + " 分钟";
   }
   new MutationObserver(decorate).observe(q("sets"), { childList: true });
   new MutationObserver(() => {

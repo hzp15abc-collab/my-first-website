@@ -1,6 +1,7 @@
 // Original 16-bar instrumental. One quarter-note beat per count.
 // Pass an unlocked AudioContext, its target start time and elapsed seconds.
 (() => {
+  const buffers=new Map();
   window.groove = function (
     ctx,
     startAt,
@@ -22,6 +23,23 @@
     master.gain.setTargetAtTime(0.92, ctx.currentTime, 0.014);
     const music = gain(master, 0);
     const clock = gain(master, 0);
+    // Use the original synthesis only if local audio decoding fails.
+    let track, fallback=false;
+    const song=window.songChoice;
+    const encoded={chrome:window.chromeTrack,tide:window.tideTrack,drive:window.drive}[song];
+    if(!buffers.has(song)) buffers.set(song,ctx.decodeAudioData(Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)).buffer));
+    buffers.get(song).then(buffer=>{
+      if(!live)return;
+      track=ctx.createBufferSource();
+      track.buffer=buffer;
+      track.loop=true;
+      const span=192*beat;
+      track.loopStart=Math.max(0,(buffer.duration-span)/2);
+      track.loopEnd=track.loopStart+span;
+      const at=Math.max(startAt,ctx.currentTime+.01);
+      track.connect(music);
+      track.start(at,track.loopStart+((at-origin)%span));
+    }).catch(()=>fallback=true);
     const noise = ctx.createBuffer(
       1,
       Math.ceil(ctx.sampleRate * 0.26),
@@ -96,11 +114,13 @@
         breakBar = bar === 11;
       if (s % 4 === 0) {
         tone(at, s === 0 ? 1568 : 1046.5, 0.115, 0.078, "sine", null, clock);
+        if (!fallback) return;
         if (!breakBar || s < 8) {
           tone(at, 152, 0.52, 0.38, "sine", 50);
           tone(at, 290, 0.115, 0.055, "triangle", 96);
         }
       }
+      if (!fallback) return;
       if (s === 4 || s === 12) {
         hiss(at, 0.23, 0.095, 1700, "bandpass");
         hiss(at + 0.012, 0.18, 0.2, 2250, "bandpass");
@@ -171,6 +191,7 @@
         clearInterval(timer);
         fade(master, 0);
         setTimeout(() => {
+          track?.stop();
           master.disconnect();
           clock.disconnect();
           music.disconnect();

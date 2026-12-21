@@ -8,13 +8,15 @@
     />
     <meta name="theme-color" content="#ffffff" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <title>MOVE · 动一动</title>
-    <link rel="stylesheet" href="style.css?v=3" />
-    <link rel="stylesheet" href="home.css?v=3" />
-    <link rel="stylesheet" href="player.css?v=3" />
-    <link rel="stylesheet" href="report.css?v=3" />
-    <link rel="apple-touch-icon" href="icon.svg?v=3" />
-    <link rel="icon" href="icon.svg?v=3" />
+    <title>MOVE 6 · 夜练</title>
+    <link rel="stylesheet" href="style.css?v=6" />
+    <link rel="stylesheet" href="home.css?v=6" />
+    <link rel="stylesheet" href="player.css?v=6" />
+    <link rel="stylesheet" href="report.css?v=6" />
+    <link rel="apple-touch-icon" href="icon.svg?v=6" />
+    <link rel="icon" href="icon.svg?v=6" />
+    <link rel="stylesheet" href="drive.css" />
+    <link rel="stylesheet" href="hips.css">
   </head>
   <body>
     <main>
@@ -28,7 +30,9 @@
           >MOVE </b
         ><button id="log">训练记录 ↗</button>
       </header>
+      <section id="hips" hidden></section>
       <section id="home">
+        <button id="hipOpen"><span>臀肌专项 <small>两侧髋凹 · 后侧与下方</small></span><b>独立训练 ↗</b></button>
         <div id="recover" hidden>
           <button id="resume" class="primary">继续上次训练</button>
           <button id="discard">放弃</button>
@@ -46,6 +50,9 @@
               </div>
               <div id="model" aria-hidden="true" hidden></div>
             </div>
+            <div id="avatar" role="group" aria-label="示范教练">
+              <button data-model="m">男教练</button><button data-model="f">女教练</button>
+            </div>
             <div class="row courseTitle">
               <h3>跟练课程</h3>
               <span class="muted">徒手训练 · 无需器械</span>
@@ -54,9 +61,9 @@
           </div>
           <div class="sheet">
             <div class="row scene">
-              <h3>训练场景</h3>
-              <div class="seg" id="place" role="group" aria-label="训练场景">
-                <button>办公室</button><button>在家</button>
+              <h3>今日参考</h3>
+              <div class="seg" id="place" role="group" aria-label="今日参考">
+                <button>上班日</button><button>休息日</button>
               </div>
             </div>
             <div class="row volume">
@@ -66,13 +73,22 @@
               </div>
               <button id="match"></button>
             </div>
-            <h3>主课时长 <small>分钟</small></h3>
+            <div id="dayProgress"></div><h3>主课时长 <small>分钟</small></h3>
             <div id="dur" class="row" role="group" aria-label="主课分钟"></div>
             <div id="stats" aria-live="polite"></div>
+            <div class="row musicTitle"><h3>跟练声音</h3>
+              <button id="podcast" aria-pressed="false"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 16v-4a9 9 0 0 1 18 0v4"/><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="16" y="12" width="5" height="9" rx="2"/></svg>听播客</button>
+            </div>
+            <p id="podHint" hidden>用其他播放器播放播客，跟练页保持在前台。只报动作名、休息和结束。</p>
+            <div id="tracks" role="group" aria-label="切换并试听音乐">
+              <button data-song="chrome">霓虹快线<small>迪斯科放克</small></button>
+              <button data-song="tide">潮汐律动<small>打击乐 · 木琴</small></button>
+              <button data-song="drive">夜间巡航<small>电子 · 电钢琴</small></button>
+            </div>
             <div class="listen">
               <button id="voice"></button>
               <div class="waveform" aria-hidden="true"></div>
-              <button id="listen">▶ 试听教练和音乐</button>
+              <button id="listen">▶ 试听音乐与口令</button>
             </div>
             <button id="start" class="primary go">开始训练　▶</button>
             <p class="muted">另有 5 秒准备 · 短课轻松做，不适请立即停下</p>
@@ -85,7 +101,9 @@
           </div>
         </div>
         <details>
-          <summary>训练安全与时间说明</summary>
+          <summary>运动强度与训练安全</summary>
+          <p>按主课实际体感自评。能唱歌时记录为轻松，能说话但难唱歌时记录为中等，只能说几个字就要换气时记录为较高。训练中不必追求高强度。折算用于比较每周有氧活动量，不代表消耗的热量或跑骑专项效果。</p>
+          <p>依据 <a href="https://www.cdc.gov/physical-activity-basics/guidelines/adults.html" target="_blank" rel="noopener">CDC 成年人运动指南</a>、<a href="https://www.cdc.gov/physical-activity-basics/measuring/" target="_blank" rel="noopener">说话测试</a> 和 <a href="https://www.heart.org/en/healthy-living/exercise-and-physical-activity/fitness-basics/warm-up-cool-down" target="_blank" rel="noopener">美国心脏协会热身与放松建议</a>。</p>
           <p>
             先留出安全空间，穿防滑鞋。连续中等强度运动前后建议各用 5–10
             分钟热身和放松。短课可在计时外补足，或全程保持轻松。呼吸稍快、能说话但难唱歌，通常属中等强度。肌力动作每组慢做
@@ -105,18 +123,24 @@
       </dialog>
     </main>
     <noscript>请启用 JavaScript 以使用跟练计时。</noscript>
-    <script src="moves.js?v=3"></script>
-    <script src="motion.js?v=3"></script>
-    <script src="kin.js?v=3"></script>
-    <script src="cover.js?v=3"></script>
-    <script src="home.js?v=3"></script>
-    <script src="athlete.js?v=3"></script>
-    <script src="studio.js?v=3"></script>
-    <script src="groove.js?v=3"></script>
-    <script src="yue.js?v=3"></script>
-    <script src="zh.js?v=3"></script>
-    <script src="audio.js?v=3"></script>
-    <script src="records.js?v=3"></script>
-    <script src="app.js?v=3"></script>
+    <script src="moves.js?v=6"></script>
+    <script src="motion.js?v=6"></script>
+    <script src="kin.js?v=6"></script>
+    <script src="home.js?v=6"></script>
+    <script src="athlete.js?v=6"></script>
+    <script src="studio.js?v=6"></script>
+    <script src="chrome.js"></script>
+    <script src="tide.js"></script>
+    <script src="settings.js"></script>
+    <script src="track.js"></script>
+    <script src="groove.js?v=6"></script>
+    <script src="coach-voices.js"></script>
+    <script src="short-voices.js"></script>
+    <script src="hip-voices.js"></script>
+    <script src="audio.js?v=6"></script>
+    <script src="records.js?v=6"></script>
+    <script src="training.js"></script>
+    <script src="app.js?v=6"></script>
+    <script src="hips.js"></script>
   </body>
 </html>
