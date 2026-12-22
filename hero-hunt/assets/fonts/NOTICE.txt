@@ -1,0 +1,4 @@
+The display font in this game was subset from Source Han Sans CN Heavy (Adobe, 2014).
+Copyright © 2014 Adobe Systems Incorporated. All Rights Reserved.
+Distributed with the Apache License 2.0 included here, as specified by the original font's name table.
+Modifications: character subsetting, a new font name and WOFF packaging for this game.

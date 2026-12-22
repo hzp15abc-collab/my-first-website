@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10162b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="英雄寻踪">
+  <meta name="description" content="从彩色方格中找出所有英雄。每行、每列、每种颜色各有一人，英雄之间不能相邻。">
+  <title>漫威 · 英雄寻踪</title>
+  <link rel="icon" href="assets/art/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="frame">
+  <main id="app" aria-label="英雄寻踪">
+    <div class="boot"><strong>英雄寻踪</strong><span>英雄集结中…</span></div>
+  </main>
+  <div id="layers"></div>
+  </div>
+  <div id="fx" aria-hidden="true"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <noscript>请打开浏览器的 JavaScript 功能后再玩。</noscript>
+  <script src="levels.js"></script>
+  <script src="engine.js"></script>
+  <script src="game.js"></script>
+  <script src="roster.js"></script>
+  <script src="icons.js"></script>
+  <script src="heads.js"></script>
+  <script src="poses.js"></script>
+  <script src="portraits.js"></script>
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
