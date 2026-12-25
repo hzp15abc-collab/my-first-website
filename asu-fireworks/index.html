@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#09060a"><title>阿苏 · 江上花火</title>
+<style>
+*{box-sizing:border-box}body{background:#09060a;color:#ffefdc;display:grid;place-items:center;margin:0;height:100vh;height:100dvh;font:14px system-ui}main{width:min(100%,177.77vh,1200px);position:relative}header{position:absolute;width:100%;bottom:100%;padding:0 6% 22px;display:flex;align-items:baseline;justify-content:space-between}b{font:22px "Songti SC",serif;letter-spacing:3px}small{color:#d2ab9f;letter-spacing:2px}video{width:100%;display:block;aspect-ratio:16/9;background:#000}button{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;font:inherit;letter-spacing:2px;background:#100710ca;color:white;padding:14px 24px;border-radius:32px;border:1px solid #ffead598;cursor:pointer}button:disabled{opacity:.92} @media(max-aspect-ratio:3/2){body{background:radial-gradient(ellipse at 40% 38%,#411728,transparent 58%),#09060a}}@media(min-aspect-ratio:3/2){header{display:none}}
+</style><main><header><b>阿苏 · 江上花火</b><small>00:41</small></header><video playsinline webkit-playsinline poster="cover.jpg" preload="auto"></video><button disabled>加载中 0%</button></main>
+<script>
+const v=document.querySelector('video'),b=document.querySelector('button');
+async function init(){
+ const chunks=[];let next=0,count=0;
+ async function worker(){
+  while(next<22){
+   const i=next++;
+   for(let n=0;n<3;n++){
+    try{
+     const r=await fetch(i+'.bin');
+     if(!r.ok)throw Error();
+     const bytes=await r.arrayBuffer();
+     if(bytes.byteLength!==(i===21?421985:750000))throw Error();
+     chunks[i]=bytes;break
+    }catch(e){if(n===2)throw e;await new Promise(f=>setTimeout(f,800))}
+   }
+   if(b.disabled)b.textContent='加载中 '+Math.floor(++count/22*100)+'%';
+  }
+ }
+ await Promise.all(Array.from({length:5},worker));
+ v.src=URL.createObjectURL(new Blob(chunks,{type:'video/mp4'}));chunks.length=0;
+ b.textContent='▶  有声播放';b.disabled=false;
+ b.onclick=()=>{v.controls=true;b.hidden=true;v.play().catch(retry)}
+}
+function retry(){b.hidden=false;b.disabled=false;b.textContent='重新加载';b.onclick=()=>location.reload()}
+v.onerror=retry;init().catch(retry)
+</script></html>
