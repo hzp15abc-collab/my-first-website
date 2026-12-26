@@ -1,22 +1,23 @@
-# 江上花火 · 完整 17 分钟实时代码版
+# 江上花火 · 手机实时版 V2
 
-[打开实时页面](https://hzp15abc-collab.github.io/my-first-website/asu-project-01-fireworks-full/) · [获取实时源码及离线资源](https://hzp15abc-collab.github.io/my-first-website/asu-project-01-fireworks-full/#source)
+[打开演出](https://hzp15abc-collab.github.io/my-first-website/asu-project-01-fireworks-full/) · [下载完整源码及离线资源](https://hzp15abc-collab.github.io/my-first-website/asu-project-01-fireworks-full/#source) · [浏览 GitHub 文件树](https://github.com/hzp15abc-collab/my-first-website/tree/main/asu-project-01-fireworks-full)
 
-全长 17 分 12.6 秒，含强光闪烁，请酌情观看。点播放开启现场原声。下方 18 个时间按钮可跳转，进度条支持拖动，切到后台时暂停。手机横屏后向下滑动可找到章节按钮。
+## 观看
 
-## 下载与运行
+全长 17 分 12.6 秒，含强光闪烁。使用支持 DecompressionStream 的现代浏览器。轻点播放开启现场原声，横屏可看大画面。声音缓冲时请留在网页，弱网下可能需要十几秒。移动数据紧张时可先用 Wi-Fi。点击时间按钮跳转，进度条可拖动。切到后台将暂停，返回后点继续。若网络中断，恢复网络后点重试。
 
-使用现代浏览器打开上面的实时页面，点击底部“下载实时源码包”。浏览器将本站运行所需文件组合成 ZIP，需联网取齐全部资源。建议先暂停播放，并在网络和内存充足时下载。完整解压后保留原目录，打开 index.html。若手机文件管理器不支持本地脚本，请使用在线入口。若在电脑上使用本地服务器，请启用音频范围请求。工程无需编译，无外部字体或第三方脚本。
+## 下载和离线打开
 
-- index.html 提供画布、声音控件和章节导航。
-- player.js 使用独立音频时钟控制时间、暂停、重播、拖动和后台切换，按分钟预取数据。
-- engine.js 使用 Canvas 2D 和像素缓冲区实时计算星点、方向笔触、余烬、烟团、江岸与水面。
-- score/ 中的 18 个脚本提供经压缩的发光簇路径、局部光源和光照测量参数。需要支持浏览器 DecompressionStream。每条路径描述发光簇的一小段运动，不能把路径条数理解为发射数量。
-- river.m4a 是独立的 HE-AAC 立体声原声，仅供本作品同步播放。页面无视频轨、整帧图片或预渲染影片。声音和视觉参数来自同一素材。
-- download.js 在浏览器内组装可离线运行的源码包。不包含实拍文件、内部测量脚本或验收资料。
+页面底部的下载按钮会联网获取完整运行文件并在浏览器中打包，约 52 MB。建议在电脑上暂停演出后下载。完整解压，保留所有目录，在电脑浏览器打开 index.html。若出现文件选择框，进入已解压的 data 文件夹，全选其中的 104 个 .bin 文件并确认。参数仅读取到本机内存，不上传。手机文件管理器可能限制本地脚本和相邻文件，建议手机直接用在线页面。也可通过支持字节范围请求的本地静态服务器运行。无需安装依赖或编译。
 
-浏览器根据实拍测量参数实时生成画面，保留原始时间线。它不等同于实拍本身。极细星点、强光大小、建筑遮挡及水纹会有差异。输出刷新率随设备性能而变，声音不会为追赶帧率而加速。
+## 画面从哪里来
 
-## 历史版本
+- index.html、player.js 负责时间轴、18 个章节和交互。浏览器用独立原声时钟按 1× 推进。低性能时自动减少每秒绘制次数，负载降低后再恢复。未改变声音速度或音高。
+- engine.js 用 Canvas 2D 现场生成 960 × 540 的天空、火星、长尾、烟、江岸和水面。数据来自实拍测量，白核面积、细丝、星点及建筑轮廓有差异。可在浏览器开发者工具里看到画布和声音元素，页面没有视频和整帧图片。
+- data/000.bin 至 103.bin 为 gzip 压缩的分块轨迹和光照。每块覆盖约 10 秒，末块覆盖 2.6 秒。数据保留位置、色彩、方向、亮度和寿命等观测值，按块逆差分、还原字段，再由代码计算每个时刻的运动与图像。网络版按需预取。
+- river.m4a 仅有原声。完成首帧不需要音频，点播放或选择章节后才赋予音频地址。浏览器自行决定后续音频缓冲量。
+- download.js 只在点下载时加载，生成包含运行代码、参数、音轨和本说明的 ZIP。
 
-[旧版 Release，供回退](https://github.com/hzp15abc-collab/my-first-website/releases/tag/asu-project-01-fireworks-full-v1) 是约 311 MB 的离线重绘视频包，内含预编码影片。它不属于本次实时交付。实时版请从当前页面底部下载。
+## 旧版
+
+[前一版实时工程](https://github.com/hzp15abc-collab/my-first-website/tree/0389564448d4db3350bcb6c19d77a8a3580703eb/asu-project-01-fireworks-full) 使用分钟脚本。[更早的历史 Release](https://github.com/hzp15abc-collab/my-first-website/releases/tag/asu-project-01-fireworks-full-v1) 包含离线重绘影片，仅供回退。当前实时源码包请从演出页下载。

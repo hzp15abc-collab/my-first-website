@@ -4,12 +4,12 @@
 @media(max-width:640px){main{padding:1vh 12px}section{margin:0 -12px}body.wide section{margin:0}nav{grid-template-columns:1fr 1fr}button,nav button{padding:5px 7px;font-size:12px}#play{min-width:46px}header span,time,output{font-size:11px}.controls{padding:4px 6px;gap:5px}.note{font-size:12px}#stats{white-space:nowrap;font-size:11px}}
 @media(orientation:landscape) and (max-height:540px){main{padding:0}header{display:none}section{margin:0}canvas{height:calc(100dvh - 56px)}.note,details,footer{padding:0 16px}}
 </style></head><body><main>
-<header><h1>江上花火</h1><span>实时绘制　17:12.6</span></header>
+<header><h1>江上花火</h1><span>Canvas 实时绘制　17:12.6</span></header>
 <section id="stage"><canvas width="960" height="540" aria-label="江上花火实时烟花，点击播放或暂停"></canvas>
-<div class="controls"><button id="play" disabled>准备</button><output>00:00</output><input type="range" min="0" max="1032.6" step="0.02" value="0" aria-label="播放进度"><button id="mute">静音</button><button id="wide">全屏</button></div></section>
-<audio preload="auto" src="river.m4a"></audio>
+<div class="controls"><button id="play" disabled>准备</button><output>00:00</output><input type="range" min="0" max="1032.6" step="0.02" value="0" aria-label="播放进度"><button id="mute">静音</button><button id="wide">全屏</button></div></section><input id="offline" hidden type="file" multiple accept=".bin">
+<audio preload="metadata" data-src="river.m4a"></audio>
 <div class="note"><span id="status" role="status">正在载入开场轨迹…</span><span id="stats">1× · Canvas</span></div>
 <div id="error" role="alert"></div>
 <details open><summary>按时间跳转</summary><nav></nav></details>
-<footer>实拍数据驱动 · 浏览器实时计算星迹、烟雾与波光 · 原片现场录音<br>含强光闪烁，请酌情观看。切到后台将暂停，返回后点继续。<p><button id="source">下载实时源码包 · 约 75 MB</button></p></footer>
-</main><script src="engine.js"></script><script src="player.js"></script><script src="download.js"></script></body></html>
+<footer>每一帧由本机代码生成，按需读取轨迹参数。点播放才加载原声。<br>实拍数据驱动 · 浏览器实时计算星迹、烟雾与波光 · 原片现场录音<br>含强光闪烁，请酌情观看。切到后台将暂停，返回后点继续。<p><button id="source">下载实时源码包 · 约 52 MB</button></p></footer>
+</main><script src="engine.js"></script><script src="player.js"></script><script>document.querySelector('#source').onclick=async function(){this.disabled=true;try{await import('./download.js');this.disabled=false;this.click()}catch{this.textContent='下载脚本未加载，点此重试';this.disabled=false}};if(location.protocol==='file:')document.querySelector('#source').hidden=true</script></body></html>

@@ -8,13 +8,20 @@ const buttons=labels.map((name,i)=>{let b=document.createElement('button');b.inn
 function statusText(msg){statusLine.textContent=msg}
 function wake(){clearTimeout(wakeTimer);stage.classList.remove('quiet');if(running&&(document.fullscreenElement||document.body.classList.contains('wide')))wakeTimer=setTimeout(()=>stage.classList.add('quiet'),2600)}
 function ui(){play.disabled=loading;play.textContent=loading?'准备':finished?'重播':running?'暂停':shown>0?'继续':'播放';wake()}
+let limit=60,recovery=0,nextWarm=0,attempt=0;
+function adapt(ms){
+ const budget=ms>28?20:ms>13?30:60;
+ if(budget<limit){limit=budget;recovery=0}
+ else if(ms<(limit===20?23:10)&&limit<60){if(++recovery>=3){limit=limit===20?30:60;recovery=0}}
+ else recovery=0
+}
 function paint(t){
- const j=chapter(t);if(!scores.has(j))return false;
- const tic=performance.now();draw(t,scores.get(j));drawMs+=performance.now()-tic;frameCount++;painted++;
+ const j=chapter(t),i=blockAt(t);if(!scores.has(i))return false;
+ const tic=performance.now();draw(t,scores.get(i));drawMs+=performance.now()-tic;frameCount++;painted++;
  if(shown>=0&&running)maxGap=max(maxGap,t-shown);shown=t;
  if(!dragging)seek.value=t;clock.textContent=t>=D?'17:12.6':fmt(t);
  if(j!==chosen){chosen=j;buttons.forEach((b,i)=>b.setAttribute('aria-current',String(i===j)))}
- if(running&&tic-fpsTime>=1200){stats.textContent='1× · '+Math.round(1000*frameCount/(tic-fpsTime))+' fps';frameCount=0;drawMs=0;fpsTime=tic}
+ if(running&&tic-fpsTime>=1200){adapt(drawMs/frameCount);stats.textContent=(limit<60?'节能 ':'')+'1× · '+Math.round(1000*frameCount/(tic-fpsTime))+' fps';frameCount=0;drawMs=0;fpsTime=tic}
  return true
 }
 function freeze(){
@@ -22,21 +29,28 @@ function freeze(){
  ++op;running=false;loading=false;audio.pause();cancelAnimationFrame(raf);ui()
 }
 function pauseShow(){
- freeze();if(!finished&&scores.has(chapter(audio.currentTime)))paint(audio.currentTime);statusText(finished?'全篇结束':'已暂停')
+ freeze();if(!finished&&audio.readyState&&scores.has(blockAt(audio.currentTime)))paint(audio.currentTime);statusText(finished?'全篇结束':'已暂停')
 }
-function failed(e){freeze();errorLine.textContent=String(e.message||e)+'。请检查浏览器和网络，点播放重试。';statusText('加载中断')}
-function prefetch(i){if(i<17&&!pending.has(i+1)&&!scores.has(i+1))getScore(i+1).catch(()=>{})}
+function failed(e){freeze();play.textContent='重试';errorLine.textContent=String(e.message||e)+'。请检查浏览器和网络，点播放重试。';statusText('加载中断')}
+function prefetch(i){
+ const now=performance.now();if(now<nextWarm||pending.size)return;
+ nextWarm=now+300;
+ for(let k=i+1;k<=min(i+3,103);k++)if(!scores.has(k)){
+  getScore(k).catch(()=>{nextWarm=performance.now()+1400});break
+ }
+}
 function tick(){
  if(!running)return;
- let t=audio.currentTime,j=chapter(t);target=j;
+ let t=audio.currentTime,j=blockAt(t);
+ if(j!==target){target=j;trim()}
  if(!scores.has(j)){jump(t,true);return}
- if(t-j*60>39)prefetch(j);
- if(t>shown+.005||t<shown)paint(t);
+ if(t-j*10>.7)prefetch(j);
+ if(t-shown>(limit===60?.005:.88/limit)||t<shown)paint(t);
  raf=requestAnimationFrame(tick)
 }
 function begin(){
  if(running||loading||document.hidden||audio.paused)return;
- running=true;fpsTime=performance.now();frameCount=drawMs=0;ui();statusText('实时绘制中');tick()
+ running=true;fpsTime=performance.now();frameCount=drawMs=0;ui();statusText('Canvas 实时绘制中');tick()
 }
 function finishTail(t){
  const start=performance.now(),token=op;
@@ -48,30 +62,39 @@ function finishTail(t){
 }
 function soundStart(token){
  if(token!==op||document.hidden)return;
+ statusText('正在缓冲原声…');play.textContent='暂停';
+ const since=performance.now(),watch=setInterval(()=>{
+  if(token!==op||running||audio.paused){clearInterval(watch);return}
+  statusText('原声缓冲中 · 已等 '+Math.floor((performance.now()-since)/1000)+' 秒')
+ },1000);
  audio.playbackRate=1;audio.defaultPlaybackRate=1;
  audio.play().then(()=>{if(token===op)begin()}).catch(e=>{if(token===op&&e.name!=='AbortError'){if(e.name==='NotAllowedError'){pauseShow();statusText('轻点播放以开启原声')}else failed(e)}})
 }
 async function jump(t,run){
- freeze();const token=op;t=min(D,max(0,t));target=chapter(t);finished=t>=D;errorLine.textContent='';
+ freeze();const token=op;t=min(D,max(0,t));attempt=t;target=blockAt(t);trim();nextWarm=0;finished=t>=D;errorLine.textContent='';
  loading=!scores.has(target);ui();if(loading)statusText('正在准备 '+fmt(t)+'…');
  try{
-  audio.currentTime=min(t,Number.isFinite(audio.duration)?audio.duration:D);
+  if(run&&!audio.hasAttribute('src')){audio.src=audio.dataset.src;audio.load()}
+  if((run&&t>0)||audio.readyState||audio.error){
+   if(audio.error)audio.load();
+   audio.currentTime=min(t,Number.isFinite(audio.duration)?audio.duration:D)
+  }
   if(loading)await getScore(target);
   if(token!==op)return;loading=false;
   paint(t);ui();
   if(run&&!finished&&Number.isFinite(audio.duration)&&t>=audio.duration)finishTail(t);else if(run&&!finished)soundStart(token);else statusText(finished?'全篇结束':t===0?'点播放，开启原声':'已暂停')
  }catch(e){if(token===op)failed(e)}
 }
-function toggle(){if(running)pauseShow();else if(!loading)jump(finished?0:max(shown,audio.currentTime),true)}
+function toggle(){if(running||!audio.paused)pauseShow();else if(!loading)jump(errorLine.textContent?attempt:finished?0:max(shown,audio.currentTime),true)}
 audio.onended=()=>{if(!running)return;cancelAnimationFrame(raf);finishTail(min(D,audio.currentTime))};
 audio.onwaiting=()=>{if(running)statusText('正在缓冲原声…')};
-audio.onplaying=()=>{if(running)statusText('实时绘制中')};
-audio.onerror=()=>failed(Error('无法载入原声'));
+audio.onplaying=()=>{if(running)statusText('Canvas 实时绘制中')};
+audio.onerror=()=>{attempt=Math.max(0,shown);failed(Error('无法载入原声'))};
 audio.onratechange=()=>{if(audio.playbackRate!==1)audio.playbackRate=1};
 audio.onpause=()=>{if(running&&audio.paused&&!audio.ended)pauseShow()};
 play.onclick=toggle;surface.onclick=()=>{if(stage.classList.contains('quiet'))wake();else toggle()};
 mute.onclick=()=>{audio.muted=!audio.muted;mute.textContent=audio.muted?'开声':'静音';wake()};
-seek.oninput=()=>{if(!dragging){resumeDrag=running;dragging=true;freeze()}let t=+seek.value;clock.textContent=fmt(t);if(scores.has(chapter(t)))paint(t)};
+seek.oninput=()=>{if(!dragging){resumeDrag=running;dragging=true;freeze()}let t=+seek.value;clock.textContent=fmt(t);if(scores.has(blockAt(t)))paint(t)};
 seek.onchange=()=>{dragging=false;jump(+seek.value,resumeDrag);resumeDrag=false};
 wide.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.body.classList.contains('wide'))document.body.classList.remove('wide');else await stage.requestFullscreen()}catch{document.body.classList.toggle('wide')}syncWide()};
 function syncWide(){wide.textContent=document.fullscreenElement||document.body.classList.contains('wide')?'退出':'全屏';wake()}
@@ -80,4 +103,10 @@ document.onkeydown=e=>{if(e.code==='Space'&&!e.target.closest('button,input')){e
 stage.onpointermove=e=>{if(e.pointerType==='mouse')wake()};
 function hide(){if(running||loading||!audio.paused)pauseShow();dragging=resumeDrag=false}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hide()});window.addEventListener('pagehide',hide);
-jump(0,false);
+if(location.protocol==='file:'&&!embedded(0)){
+ const picker=$('#offline');picker.hidden=false;
+ statusText('选择解压目录 data 下所有 .bin 文件');
+ picker.onchange=()=>{files.clear();for(const f of picker.files)if(/^\d{3}\.bin$/.test(f.name))files.set(parseInt(f.name),f);
+ if(files.size!==104){statusText('请选齐 104 份参数');return}
+ picker.hidden=true;jump(0,false)}
+}else jump(0,false);

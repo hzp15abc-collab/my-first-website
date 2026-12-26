@@ -3,34 +3,59 @@ const surface=document.querySelector('canvas'),ctx=surface.getContext('2d',{alph
 const D=1032.6,TAU=Math.PI*2,S=Math.sin,C=Math.cos,min=Math.min,max=Math.max,abs=Math.abs;
 const scores=new Map(),pending=new Map();
 let target=0;
-function getScore(part){
- if(part<0||part>17)return Promise.resolve();
- if(scores.has(part))return Promise.resolve(scores.get(part));
- if(pending.has(part))return pending.get(part).promise;
- let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b});
- const tag=document.createElement('script');tag.src='score/'+String(part).padStart(2,'0')+'.js';
- tag.onerror=()=>{pending.delete(part);tag.remove();reject(Error('第 '+(part+1)+' 段未能加载'))};
- pending.set(part,{resolve,reject,promise,tag});document.head.appendChild(tag);return promise
+const blockAt=t=>min(103,Math.floor(t/10));
+const files=new Map(), embedded=i=>document.getElementById('data'+i);
+const blockName=i=>String(i).padStart(3,'0')+'.bin';
+async function readBlock(i,signal){
+ const node=embedded(i);
+ if(node){const s=atob(node.textContent),b=new Uint8Array(s.length);for(let j=0;j<b.length;j++)b[j]=s.charCodeAt(j);return new Blob([b])}
+ if(files.has(i))return files.get(i);
+ const r=await fetch('data/'+blockName(i),{signal});if(!r.ok)throw Error('参数读取失败 '+r.status);
+ return r.blob()
 }
-async function receive(part,base64){
- const handler=pending.get(part);if(!handler)return;
- try{
-  const zipped=Uint8Array.fromBase64?Uint8Array.fromBase64(base64):Uint8Array.from(atob(base64),s=>s.charCodeAt(0));
-  const bytes=new Uint8Array(await new Response(new Blob([zipped]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
-  const [first,last,detected,count]=new Uint32Array(bytes.buffer,0,4),ticks=(last-first)/5;
-  const zone=bytes.subarray(16,16+ticks*240),pulse=bytes.subarray(16+ticks*240,16+ticks*245);
-  let pos=16+ticks*245;const lights=[],buckets=Array.from({length:ticks+3},()=>[]);
-  for(let k=0;k<ticks;k++){let n=bytes[pos++];lights.push(bytes.subarray(pos,pos+n*7));pos+=n*7}
-  const words=new DataView(bytes.buffer);
-  for(let j=0;j<count;j++){
-   const p=pos,k=words.getUint16(pos,true),n=bytes[pos+2];pos+=3+12*(1+Math.ceil((n-1)/2));
-   for(let i=max(0,k-1);i<=k+n;i++)buckets[i].push(p)
+async function unpack(blob){
+ const input=new Uint8Array(await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+ const [first,last,knots,count]=new Uint32Array(input.buffer,0,4),ticks=(last-first)/5;
+ const zone=input.subarray(16,16+ticks*240),pulse=input.subarray(16+ticks*240,16+ticks*245);
+ let pos=16+ticks*245;const lights=[],buckets=Array.from({length:ticks+12},()=>[]);
+ for(let k=0;k<ticks;k++){let n=input[pos++];lights.push(input.subarray(pos,pos+n*7));pos+=n*7}
+ const head=pos,mode=input[head+count*2],base=head+count*2+1;
+ if(base+knots*12!==input.length||mode>2)throw Error('参数不完整');
+ const bytes=new Uint8Array(3*count+knots*12),words=new DataView(bytes.buffer);
+ let p=0,v=0;
+ for(let j=0;j<count;j++){
+  const k=input[head+j],n=input[head+count+j];
+  for(let a=max(0,k-1);a<=k+n;a++)buckets[a].push(p);
+  bytes[p]=k;bytes[p+2]=n;p+=3;
+  for(let h=0;h<=n>>1;h++,v++)for(let c=0;c<12;c++){
+   const index=base+(mode?c*knots+v:v*12+c);
+   if(mode===2&&v)input[index]+=input[index-1];
+   bytes[p++]=input[index]
   }
-  if(pos!==bytes.length)throw Error('轨迹数据不完整');
-  const data={first,last,zone,pulse,lights,buckets,bytes,words,count};
-  scores.set(part,data);for(const i of scores.keys())if(Math.abs(target-i)>1&&i!==part)scores.delete(i);
-  handler.resolve(data)
- }catch(e){handler.reject(e)}finally{pending.delete(part);handler.tag.remove()}
+ }
+ if(p!==bytes.length)throw Error('轨迹长度异常');
+ return {first,last,zone,pulse,lights,buckets,bytes,words,count}
+}
+function trim(){
+ for(const i of scores.keys())if(i<target-1||i>target+3)scores.delete(i);
+ for(const [i,job] of pending)if(i<target-1||i>target+3){job.controller.abort();pending.delete(i)}
+}
+function getScore(i){
+ if(scores.has(i))return Promise.resolve(scores.get(i));
+ if(pending.has(i))return pending.get(i).promise;
+ const controller=new AbortController(),job={controller};
+ job.promise=(async()=>{
+  for(let tryNo=0;tryNo<2;tryNo++){
+   const timer=setTimeout(()=>controller.abort(),22000);
+   try{
+    const data=await unpack(await readBlock(i,controller.signal));
+    if(controller.signal.aborted)throw Error('读取中止');
+    scores.set(i,data);return data
+   }catch(e){if(controller.signal.aborted||tryNo)throw Error('未能读取 '+i*10+' 秒处的数据');await new Promise(r=>setTimeout(r,400))}
+   finally{clearTimeout(timer)}
+  }
+ })().finally(()=>{if(pending.get(i)===job)pending.delete(i)});
+ pending.set(i,job);return job.promise
 }
 let seed=5321;
 function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
@@ -173,7 +198,7 @@ function stars(s,k,f,t){
  }
 }
 function draw(t,explicit){
- const s=explicit||scores.get(Math.min(17,Math.floor(t/60)));if(!s)return false;
+ const s=explicit||scores.get(blockAt(t));if(!s)return false;
  const frame=min(s.last-1,max(s.first,t*50))-s.first,a=min(s.lights.length-1,frame/5),k=Math.floor(a),f=a-k;
  const l=frame|0,p=(s.pulse[l]+(frame-l)*((s.pulse[l+1]||s.pulse[l])-s.pulse[l]))/128;
  atmosphere(s,k,f,t,p);lightSources(s,k,f);stars(s,k,f,t);
