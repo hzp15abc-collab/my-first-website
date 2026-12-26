@@ -1,60 +1,15 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0c0d12"><link rel="icon" href="data:,"><title>江上花火 · 完整原速版</title>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a0c12"><link rel="icon" href="data:,"><title>江上花火 · 实时原速全篇</title>
 <style>
-*{box-sizing:border-box}body{background:#0c0d12;color:#f7e9d3;margin:0;font:15px/1.55 system-ui,sans-serif}main{width:min(100%,1080px);margin:auto;padding:3vh 3vw 6vh}header,section{display:flex;justify-content:space-between;align-items:center;gap:10px}h1{font:normal clamp(25px,4vw,38px) Songti SC,serif;letter-spacing:.16em;margin:.48em 0}header span,time{color:#e1b983;font:13px ui-monospace,monospace}video{width:100%;aspect-ratio:16/9;display:block;background:#050509;object-fit:contain}p{color:#b9b4af;font-size:13px}#info{color:#e5cdac;min-height:21px}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(152px,1fr));gap:8px}button{font:inherit;color:inherit;cursor:pointer;border:1px solid #3d3936;background:#18191f;border-radius:6px;min-height:46px;text-align:left;padding:9px;font-size:13px}button[aria-current=true],button:hover{background:#372b25;border-color:#b99465}time{margin-right:9px}summary{cursor:pointer;padding:10px 0}#retry{color:#ffc77d;white-space:nowrap}
-@media(max-width:520px){main{padding:2vh 12px}video{width:100vw;margin-left:-12px}nav{grid-template-columns:1fr 1fr}button{padding:6px;font-size:12px}time{font-size:12px;margin-right:6px}}
-@media(orientation:landscape) and (max-height:540px){main{padding:0}header{display:none}video{height:100dvh;width:100%;margin:0}section,details,footer{padding:0 14px}}
-</style>
-<main><header><h1>江上花火</h1><span>原速全篇　17:12.6</span></header>
-<video id="film" preload="auto" aria-label="江上花火完整原速重绘" controls playsinline></video>
-<section><p id="info" role="status">正在准备画面…</p><button hidden id="retry">重新加载</button></section>
-<details open><summary>按时间跳转</summary><nav><button data-t="0"><time>00:00</time>江岸初亮</button><button data-t="60"><time>01:00</time>银花升空</button><button data-t="120"><time>02:00</time>金柳垂落</button><button data-t="180"><time>03:00</time>银白齐射</button><button data-t="240"><time>04:00</time>疏星与余烟</button><button data-t="300"><time>05:00</time>江面扇火</button><button data-t="360"><time>06:00</time>金雨铺开</button><button data-t="420"><time>07:00</time>白光层叠</button><button data-t="480"><time>08:00</time>蓝粉星阵</button><button data-t="540"><time>09:00</time>粉色花环</button><button data-t="600"><time>10:00</time>红色天幕</button><button data-t="660"><time>11:00</time>高空巨花</button><button data-t="720"><time>12:00</time>焰火与倒影</button><button data-t="780"><time>13:00</time>烟中点火</button><button data-t="840"><time>14:00</time>玫红花海</button><button data-t="900"><time>15:00</time>蓝色星幕</button><button data-t="960"><time>16:00</time>夜空余韵</button><button data-t="1020"><time>17:00</time>江岸收束</button></nav></details>
-<footer><p>实拍数据驱动重绘 · 原片现场音轨 · 含强光闪烁，请酌情观看。</p></footer></main>
-<script>
-const v=document.querySelector('video'),info=document.querySelector('#info'),retry=document.querySelector('#retry'),buttons=[...document.querySelectorAll('[data-t]')],duration=1032.6;
-let active=-1,ready=false,stream=null,failed=false;
-function report(s){info.textContent=s}
-function fail(s){failed=true;report(s);retry.hidden=false}
-retry.onclick=()=>location.reload();
-function show(){const i=Math.max(0,Math.min(buttons.length-1,Math.floor(v.currentTime/60)));if(i!==active){buttons.forEach((b,j)=>b.setAttribute('aria-current',i===j));active=i}}
-v.ontimeupdate=show;show();
-v.oncanplay=()=>{if(!failed)report(v.paused?'点播放观看，可直接选下方时间。':'原速播放中')};
-v.onplaying=()=>{if(!failed)report('原速播放中')};v.onpause=()=>{if(!failed)report(v.ended?'全篇结束':'已暂停')};
-v.onwaiting=()=>{if(!failed)report('画面缓冲中…')};v.onended=()=>report('全篇结束');
-v.onerror=()=>fail(false?'请将网页和完整 MP4 放在同一文件夹。':'暂时无法播放，请检查网络或换用支持 H.264 的浏览器。');
-buttons.forEach(b=>b.onclick=()=>{if(!ready&&v.readyState===0){report('正在载入开场，请稍候。');return} v.currentTime=+b.dataset.t;v.play().catch(e=>{if(e.name!=='AbortError')report('请点画面继续播放')});v.scrollIntoView({block:'center'})});
-const M=window.MediaSource||window.ManagedMediaSource;
-const mime='video/mp4; codecs="avc1.64001f, mp4a.40.5"';
-async function load(path){
- for(let attempt=0;attempt<3;attempt++){
-  try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),45000);try{const r=await fetch(path,{signal:ctl.signal});if(!r.ok)throw Error('HTTP '+r.status);return await r.arrayBuffer()}finally{clearTimeout(tm)}}catch(err){if(attempt===2)throw err;await new Promise(r=>setTimeout(r,900*(attempt+1)))}
- }
-}
-async function openStream(){
- const sb=stream.addSourceBuffer(mime),N=Math.ceil(duration/30);let busy=false;
- function operation(fn){return new Promise((resolve,reject)=>{const clean=()=>{sb.removeEventListener('updateend',ok);sb.removeEventListener('error',bad)},ok=()=>{clean();resolve()},bad=()=>{clean();reject(Error('decode'))};sb.addEventListener('updateend',ok);sb.addEventListener('error',bad);try{fn()}catch(e){clean();reject(e)}})}
- const append=bytes=>operation(()=>sb.appendBuffer(bytes));
- await append(await load('init.mp4'));stream.duration=duration;
- function have(i){let t=i*30+.25;for(let j=0;j<sb.buffered.length;j++)if(sb.buffered.start(j)<=t&&sb.buffered.end(j)>=Math.min(duration,(i+1)*30)-.08)return true;return false}
- async function fill(){
-  if(busy||failed||stream.readyState==='closed')return;busy=true;
-  try{
-   for(let pass=0;pass<5;pass++){
-    const t=v.currentTime,idx=Math.min(N-1,Math.floor(t/30));
-    if(sb.buffered.length&&sb.buffered.start(0)<(idx-2)*30)await operation(()=>sb.remove(0,(idx-1)*30));
-    if(sb.buffered.length&&sb.buffered.end(sb.buffered.length-1)>(idx+4)*30)await operation(()=>sb.remove((idx+3)*30,duration+.1));
-    let next=[idx,idx+1,idx+2].find(i=>i<N&&!have(i));
-    if(next===undefined){if(idx===N-1&&stream.readyState==='open')stream.endOfStream();break}
-    let bytes=await load('f'+String(next).padStart(2,'0')+'.m4s');
-    if(Math.floor(v.currentTime/30)!==idx)continue;
-    await append(bytes);ready=true
-   }
-  }catch(e){console.error(e);fail('加载中断，请检查网络后重新加载。')}finally{busy=false}
- }
- v.addEventListener('seeking',fill);setInterval(fill,850);await fill()
-}
-if(false){v.src='江上花火-完整原速.mp4'}
-else if(v.canPlayType('application/vnd.apple.mpegurl')&&/Apple/.test(navigator.vendor)){v.src='show.m3u8'}
-else if(M&&M.isTypeSupported(mime)){stream=new M();stream.addEventListener('sourceopen',()=>openStream().catch(e=>{console.error(e);fail('加载失败，请重试。')}),{once:true});v.src=URL.createObjectURL(stream)}
-else if(v.canPlayType('application/vnd.apple.mpegurl'))v.src='show.m3u8';
-else fail('请使用支持 H.264 和分段播放的浏览器。')
-</script></html>
+*{box-sizing:border-box}body{margin:0;color:#f6e8d3;background:#0a0c12;font:15px/1.6 system-ui,sans-serif}main{margin:auto;width:min(100%,1160px);padding:3vh 4vw 6vh}header,.controls,.note,summary{display:flex;align-items:center;justify-content:space-between;gap:10px}h1{font:normal clamp(26px,3vw,38px) Songti SC,serif;letter-spacing:.14em;margin:.5em 0}header span,time{font:13px ui-monospace,monospace;color:#e5b883}section{position:relative;background:#030407}canvas{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;cursor:pointer;touch-action:manipulation}.controls{padding:7px 9px;background:#161820;gap:8px}button{color:#f4dfc4;border:1px solid #433e3b;background:#1b1d23;border-radius:6px;min-height:42px;padding:6px 12px;font:inherit;cursor:pointer;white-space:nowrap;touch-action:manipulation}button:hover,button[aria-current=true]{background:#3c2b21;border-color:#cf9c65}#play{color:#161414;background:#f0c896;border:none;min-width:68px}input{min-width:20px;flex:1;accent-color:#eac491;cursor:pointer;height:32px}output{font:13px ui-monospace,monospace;font-variant-numeric:tabular-nums}.note{color:#c9b9a4;font-size:13px;min-height:48px}#stats{color:#aba598;font-size:12px;font-variant-numeric:tabular-nums}summary{cursor:pointer;font-size:16px;padding:11px 0}summary:after{content:'＋'}details[open] summary:after{content:'−'}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px}nav button{text-align:left;font-size:13px;min-height:45px}time{margin-right:9px}footer{color:#bbb3aa;font-size:13px;margin-top:18px}#error{color:#ffcfa9}#stage:fullscreen,body.wide section{position:fixed;inset:0;z-index:3;width:100%;height:100dvh;display:flex;flex-direction:column;justify-content:center;background:black}body.wide{overflow:hidden}#stage:fullscreen canvas,body.wide canvas{width:100%;height:100%;min-height:0}.wide .controls,:fullscreen .controls{position:absolute;bottom:env(safe-area-inset-bottom);width:100%;background:#0a0c12bb}.quiet .controls{opacity:0;pointer-events:none}
+@media(max-width:640px){main{padding:1vh 12px}section{margin:0 -12px}body.wide section{margin:0}nav{grid-template-columns:1fr 1fr}button,nav button{padding:5px 7px;font-size:12px}#play{min-width:46px}header span,time,output{font-size:11px}.controls{padding:4px 6px;gap:5px}.note{font-size:12px}#stats{white-space:nowrap;font-size:11px}}
+@media(orientation:landscape) and (max-height:540px){main{padding:0}header{display:none}section{margin:0}canvas{height:calc(100dvh - 56px)}.note,details,footer{padding:0 16px}}
+</style></head><body><main>
+<header><h1>江上花火</h1><span>实时绘制　17:12.6</span></header>
+<section id="stage"><canvas width="960" height="540" aria-label="江上花火实时烟花，点击播放或暂停"></canvas>
+<div class="controls"><button id="play" disabled>准备</button><output>00:00</output><input type="range" min="0" max="1032.6" step="0.02" value="0" aria-label="播放进度"><button id="mute">静音</button><button id="wide">全屏</button></div></section>
+<audio preload="auto" src="river.m4a"></audio>
+<div class="note"><span id="status" role="status">正在载入开场轨迹…</span><span id="stats">1× · Canvas</span></div>
+<div id="error" role="alert"></div>
+<details open><summary>按时间跳转</summary><nav></nav></details>
+<footer>实拍数据驱动 · 浏览器实时计算星迹、烟雾与波光 · 原片现场录音<br>含强光闪烁，请酌情观看。切到后台将暂停，返回后点继续。<p><button id="source">下载实时源码包 · 约 75 MB</button></p></footer>
+</main><script src="engine.js"></script><script src="player.js"></script><script src="download.js"></script></body></html>

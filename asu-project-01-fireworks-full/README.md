@@ -1,10 +1,22 @@
-# 江上花火 · 17分12.6秒完整原速版（离线重绘）
+# 江上花火 · 完整 17 分钟实时代码版
 
-- [在线观看](https://hzp15abc-collab.github.io/my-first-website/asu-project-01-fireworks-full/)
-- [下载完整离线 ZIP（约 311 MB）](https://github.com/hzp15abc-collab/my-first-website/releases/download/asu-project-01-fireworks-full-v1/asu-fireworks-17min-offline.zip)
+[打开实时页面](https://hzp15abc-collab.github.io/my-first-website/asu-project-01-fireworks-full/) · [获取实时源码及离线资源](https://hzp15abc-collab.github.io/my-first-website/asu-project-01-fireworks-full/#source)
 
-下载后全部解压，打开 `index.html`，或直接打开其中的 MP4。无需联网，含强光闪烁，请酌情观看。
+全长 17 分 12.6 秒，含强光闪烁，请酌情观看。点播放开启现场原声。下方 18 个时间按钮可跳转，进度条支持拖动，切到后台时暂停。手机横屏后向下滑动可找到章节按钮。
 
-**实现方式：** 根据实拍视觉测量数据用代码离线逐帧重绘，再编码为视频；不是原始实拍视频，也不是浏览器实时粒子渲染版。
+## 下载与运行
 
-文件 SHA-256：`d3ec61bfc231d7af7844a2f1264b8522a157a164cbcbde14084ff7df4f920719`
+使用现代浏览器打开上面的实时页面，点击底部“下载实时源码包”。浏览器将本站运行所需文件组合成 ZIP，需联网取齐全部资源。建议先暂停播放，并在网络和内存充足时下载。完整解压后保留原目录，打开 index.html。若手机文件管理器不支持本地脚本，请使用在线入口。若在电脑上使用本地服务器，请启用音频范围请求。工程无需编译，无外部字体或第三方脚本。
+
+- index.html 提供画布、声音控件和章节导航。
+- player.js 使用独立音频时钟控制时间、暂停、重播、拖动和后台切换，按分钟预取数据。
+- engine.js 使用 Canvas 2D 和像素缓冲区实时计算星点、方向笔触、余烬、烟团、江岸与水面。
+- score/ 中的 18 个脚本提供经压缩的发光簇路径、局部光源和光照测量参数。需要支持浏览器 DecompressionStream。每条路径描述发光簇的一小段运动，不能把路径条数理解为发射数量。
+- river.m4a 是独立的 HE-AAC 立体声原声，仅供本作品同步播放。页面无视频轨、整帧图片或预渲染影片。声音和视觉参数来自同一素材。
+- download.js 在浏览器内组装可离线运行的源码包。不包含实拍文件、内部测量脚本或验收资料。
+
+浏览器根据实拍测量参数实时生成画面，保留原始时间线。它不等同于实拍本身。极细星点、强光大小、建筑遮挡及水纹会有差异。输出刷新率随设备性能而变，声音不会为追赶帧率而加速。
+
+## 历史版本
+
+[旧版 Release，供回退](https://github.com/hzp15abc-collab/my-first-website/releases/tag/asu-project-01-fireworks-full-v1) 是约 311 MB 的离线重绘视频包，内含预编码影片。它不属于本次实时交付。实时版请从当前页面底部下载。
