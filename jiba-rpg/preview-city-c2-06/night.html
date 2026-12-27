@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#091416">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' data: blob:; img-src 'self' data: blob:; media-src 'self' data: blob:; base-uri 'none'; worker-src blob:; form-action 'none'">
+<title>应声 · 六区夜行</title><link rel="icon" href="data:,"><style>/* 票据墨色、黄铜、路灯与青灰色。优先触屏，手指热区与字图分开。 */
+:root{color-scheme:dark;--ink:#0b181c;--sky:#92c9c8;--gold:#ffd092;--ivory:#f7f0dc;--pale:#b4c1be;--red:#b05237;--border:#d5ebdf28;--paper:#122329f5;--top:max(14px,env(safe-area-inset-top));--left:max(17px,env(safe-area-inset-left));--right:max(17px,env(safe-area-inset-right));--base:max(16px,env(safe-area-inset-bottom));--gap:clamp(12px,2.45vw,32px);--shadow:0 4px 24px #03070866;--font:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif;--serif:"Songti SC","Noto Serif CJK SC",STSong,serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;background:var(--ink);color:var(--ivory);font:15px/1.45 var(--font)}
+body{position:fixed;inset:0}
+body[data-page="failed"] #frame,body[data-page="failed"] #edge{visibility:hidden!important}
+body[data-page="failed"] #field{background:radial-gradient(ellipse at 17% 8%,#72412580,transparent 55%),linear-gradient(150deg,#10292e,#040e12)}
+#field,#frame,#edge,#ui,#flash,#trip,#duel{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+#field,#frame,#stick,#trip,#duel{touch-action:none}
+#ui{z-index:12;pointer-events:none}#trip,#duel{z-index:9}#duel>*,#trip>*{pointer-events:auto}
+#edge,#flash{pointer-events:none;z-index:1}#edge{background:linear-gradient(180deg,#08141886,transparent 19%,transparent 65%,#03080d73)}body[data-page=trip] #edge,body[data-page=duel] #edge{display:none}
+[hidden]{display:none!important}
+#ui button{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;background:none;color:inherit;font:600 15px/1.35 var(--font);padding:0;cursor:pointer;touch-action:manipulation;pointer-events:auto;transition:background .12s,border-color .12s,filter .12s;-webkit-user-select:none}
+#ui button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#ui button:active{filter:brightness(1.38)}#ui button:disabled{opacity:.41;pointer-events:none}
+@media(hover:hover){#ui button:hover{border-color:#ffe6ac9c;filter:brightness(1.2)}}
+#ui h1,#ui h2,#ui p,#ui h3,#ui small,#ui strong{margin:0}
+#ui small{display:block;font-size:12px;letter-spacing:.09em;font-weight:500;color:var(--gold)}
+#ui .symbol{width:21px;height:21px;flex:none;vertical-align:middle}
+#ui .chip,#ui .main{border-radius:7px;min-height:46px;padding:9px 17px;letter-spacing:.025em}
+#ui .main{color:#211c16;background:linear-gradient(110deg,#ffdb9f,#e7a660);border-color:#ffefbb5c;box-shadow:0 4px 15px #14070031}
+#ui .main .symbol{order:1;width:18px}
+#ui .chip{color:var(--ivory);background:#ffffff0c;border:1px solid #ffffff31}
+#ui .circle{width:46px;height:46px;border-radius:50%;border-color:#fff2d748;color:#fff8e7;background:#0b1a20df;box-shadow:var(--shadow);flex:none}
+#ui .group{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#ui .railbar{display:flex;gap:9px}
+#ui .hudtop{position:absolute;top:var(--top);left:var(--left);right:var(--right);display:flex;align-items:flex-start;gap:8px;justify-content:space-between}
+#ui .goal{display:flex;justify-content:space-between;text-align:left;background:linear-gradient(105deg,#0b1b20f5,#102632cb);border-left:3px solid var(--gold);border-radius:3px 10px 10px 3px;box-shadow:var(--shadow);padding:10px 13px 10px 17px;max-width:min(356px,57vw);min-width:min(255px,50vw);overflow:hidden}
+#ui .goal span{min-width:0}#ui .goal strong{margin-top:3px;display:block;font-size:clamp(14px,1.8vw,17px);letter-spacing:.04em}
+#ui .goal small{font-size:11px;letter-spacing:.1em}
+#ui .goal .symbol{width:17px;color:var(--gold)}
+#pins{position:absolute;inset:0;pointer-events:none}#ui .pin{position:absolute;left:0;top:0;flex-direction:column;gap:4px;padding:3px;white-space:nowrap;min-width:65px;min-height:54px;will-change:transform;transition:none}
+#ui .pin i{display:grid;place-items:center;width:31px;height:31px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:#10232bca;color:#fff6e3;border:1px solid #fff7cd77;box-shadow:0 2px 8px #0006}
+#ui .pin .symbol{transform:rotate(45deg);width:17px;height:17px}
+#ui .pin span{padding:3px 8px;background:#091619bd;font-size:12px;line-height:1.4;border-radius:4px;box-shadow:0 2px 4px #0002}
+#ui .pin small{display:inline;letter-spacing:0;font-size:10px;color:#f5eacc}
+#ui .pin.current i{background:#ffcb80;border-color:#fff6d4;color:#2b2018;width:35px;height:35px;box-shadow:0 0 0 5px #ffc58727,0 2px 10px #0009}
+#ui .pin.current span{background:#221910e5;color:var(--gold);font-size:13px}
+#ui .pin.current small{color:#ffdaa0}
+#ui .pin:active i{background:#c37632}
+#ui .side{position:absolute;bottom:calc(var(--base) + 94px);right:var(--right);display:grid;gap:10px}
+#ui .summon{background:#132a2de5;display:flex;flex-direction:column;gap:1px;color:var(--gold)}
+#ui .summon .symbol{width:18px;height:18px}#ui .summon small{font-size:10px}
+#ui .act{position:absolute;bottom:calc(var(--base) + 9px);right:var(--right);border-radius:37px;padding:8px 17px 8px 9px;max-width:51vw;min-height:62px;justify-content:flex-start;box-shadow:var(--shadow);background:linear-gradient(137deg,#e9bb77f5,#efcc92 49%,#ffd991);color:#282019;font-weight:800;text-align:left;border:1px solid #ffe9bb}
+#ui .act .symbol{width:40px;height:40px;padding:8px;border-radius:50%;color:#f6d29b;background:#291c15}
+#ui .act small{color:#795231;font-size:11px;margin-bottom:1px;letter-spacing:.07em}
+#direction{position:absolute;bottom:calc(var(--base) + 8px);left:50%;transform:translateX(-50%);padding:4px 10px;color:#ffeba9;font-size:12px;text-shadow:0 1px 5px #000;text-align:center}
+#direction:empty{display:none}
+.place{position:absolute;bottom:var(--base);left:var(--left);font-size:12px;letter-spacing:.02em;color:#f6f1de;text-shadow:0 1px 3px #000}
+.place i{display:inline-block;width:3px;height:3px;border-radius:100%;background:var(--gold);vertical-align:middle}
+#stick{position:absolute;pointer-events:none;z-index:2;left:calc(var(--left) + clamp(49px,10.2vw,96px));top:calc(100% - var(--base) - clamp(95px,19vh,133px));width:clamp(94px,24vmin,146px);aspect-ratio:1;border-radius:50%;border:1px solid #fffbde64;background:radial-gradient(circle,#07181911 50%,#07181959);transform:translate(-50%,-50%)}
+#stick i,#stick b{position:absolute;display:block;left:50%;top:50%;border-radius:50%;width:44%;height:44%;transform:translate(-50%,-50%)}
+#stick i{border:1px dashed #fff6da70;width:81%;height:81%}
+#stick b{transform:translate(calc(-50% + var(--x,0px)),calc(-50% + var(--y,0px)));border:1px solid #f7eaca95;background:#eeeade3d;box-shadow:0 2px 15px #0003}
+#stick.held b{background:#ffe2a284}
+@media(hover:hover) and (pointer:fine){#stick:not(.held){opacity:0}}
+#toast{position:absolute;z-index:33;top:calc(var(--top) + 84px);left:50%;transform:translate(-50%,5px);max-width:min(490px,80vw);width:max-content;border-radius:7px;border:1px solid #f6d0a544;background:#102125ed;color:#ffdfb0;box-shadow:var(--shadow);font-size:14px;text-align:center;pointer-events:none;padding:10px 16px;opacity:0;transition:opacity .15s,transform .15s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.loading,.scrim,.talk,.viewtop,.bookend{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;pointer-events:auto}
+.loading{z-index:21;background:radial-gradient(ellipse at 51% 13%,#213d43,#0d1b21 48%,#071114);gap:10px;flex-direction:column;letter-spacing:.1em;color:var(--gold)}
+.loading strong{font:700 25px var(--serif)}
+.loading p{color:var(--pale);font-size:14px}
+.rainmark{width:50px;height:50px;background:radial-gradient(ellipse,#ffdfab 0 6%,transparent 8% 33%,#ffdb9855 34% 36%,transparent 39%);border:1px solid #e8c08832;border-top:2px solid var(--gold);border-radius:50%;animation:turn 1.9s linear infinite}
+@keyframes turn{to{transform:rotate(1turn)}}
+.scrim,.bookend{background:radial-gradient(ellipse at 50% 38%,#00070b34,#061015c6);padding:var(--top) var(--right) var(--base) var(--left);touch-action:pan-y}
+.panel{position:relative;display:flex;flex-direction:column;gap:0;width:100%;max-width:590px;max-height:100%;border-radius:17px;overflow:hidden;background:linear-gradient(126deg,#192e32fa 0%,#102126fb 55%,#101e21fc);border:1px solid #ffdfb038;box-shadow:0 16px 96px #0008;animation:rise .18s ease-out}
+@keyframes rise{from{opacity:.5;transform:translateY(9px)}}
+.panel:before{content:"";position:absolute;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,#ffe2a7 3%,#d9a25b 21%,transparent 78%)}
+.panel header,.panel footer{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 22px}
+.panel header{padding-bottom:14px}
+#ui .panel h2{font:700 clamp(20px,3.2vh,28px)/1.3 var(--serif);letter-spacing:.055em;color:#ffefd6;margin-top:4px}
+#ui .panel h3{font-size:16px;color:#ffdfb7;margin:14px 0 7px;letter-spacing:.04em}
+#ui .panel header .circle{width:42px;height:42px;background:#ffffff08;box-shadow:none}
+.panel .inside{display:block;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 22px 18px;scrollbar-width:thin;scrollbar-color:#fde5bb66 transparent;-webkit-overflow-scrolling:touch}
+#ui .panel p{font-size:15px;line-height:1.8;color:#d6dfdb;margin:7px 0;letter-spacing:.022em}
+#ui .panel .dim{font-size:13px;color:var(--pale)}
+.panel footer{border-top:1px solid var(--border);justify-content:flex-end;flex-wrap:wrap;padding:14px 22px;background:#09131554}
+.panel footer .group{flex:1;justify-content:flex-end}
+#ui .panel .tabs{display:flex;gap:5px;border-radius:9px;padding:4px;background:#0003;margin:4px 0 13px}
+#ui .tabs button{flex:1;min-height:38px;border-radius:6px;color:var(--pale);font-size:14px}
+#ui .tabs button.on{color:var(--gold);background:#f2ca8321}
+#ui .two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#ui .row{color:#f0efe0;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:#e8ffff08;border:1px solid var(--border);width:100%;border-radius:9px;min-height:62px;padding:11px 12px;line-height:1.4}
+#ui .row .symbol:first-child{color:#edc187}#ui .row .symbol:last-child{width:14px;color:#dfcea89a}
+#ui .row span{flex:1}
+#ui .row small{color:#a6bdbb;letter-spacing:0;margin-top:4px;font-size:12px;line-height:1.45}
+#ui .row.selected{color:#ffdd9f;border-color:#f1c17a9e;background:#c5894524}
+#ui .row.selected small{color:#ffdeabbf}
+#ui .row+.row{margin-top:8px}#ui .two .row+.row{margin:0}
+#ui .lead,#ui .record{position:relative;padding:13px 14px;border-radius:7px;background:linear-gradient(104deg,#b884472b,#9a825109);margin:0 0 14px;border-left:2px solid #ffce83ab}
+#ui .lead strong,#ui .record strong{display:block;font-size:17px;letter-spacing:.035em;margin-top:4px}
+#ui .lead p,#ui .record p{margin:4px 0 0;font-size:14px;line-height:1.7}
+#ui .record{background:#d2f5ff08;border-left-color:#60aca987;margin-bottom:8px}
+#ui .listen{float:right;box-shadow:none;margin-left:12px}
+#ui .talk{align-items:flex-end;background:linear-gradient(transparent 53%,#020a10b3 93%);padding:var(--top) var(--right) calc(var(--base) + 6px) var(--left)}
+#ui .talk .line{position:relative;display:block;width:min(660px,100%);background:linear-gradient(125deg,#102229f5,#102128ee);border:1px solid #ffdc983c;padding:19px 22px 16px;text-align:left;box-shadow:var(--shadow);border-radius:12px;min-height:129px}
+#ui .line b{letter-spacing:.08em;color:#ffcf89;font-size:15px}
+#ui .line small{display:inline-flex;align-items:center;color:#a9c7c8;margin-left:13px;font-size:11px;gap:3px}
+#ui .line small svg{width:15px;height:15px}
+#ui .line p{font-size:clamp(17px,2.35vw,21px);font-weight:500;line-height:1.7;margin:.48em 0 .26em;letter-spacing:.045em}
+#ui .line em{display:flex;align-items:center;gap:4px;font:12px var(--font);color:#c8cdbb;justify-content:flex-end}
+#ui .line em i{flex:1;height:2px;background:#ffd9938c;transform-origin:left;transform:scaleX(0);margin-right:20px}
+.talkbar{position:absolute;top:var(--top);right:var(--right);display:flex;gap:9px}
+#ui .viewtop{align-items:flex-end;justify-content:space-between;gap:12px;padding:var(--top) var(--right) var(--base) var(--left);pointer-events:none;background:linear-gradient(transparent 72%,#0a1418aa)}
+.viewtop>div{display:flex;gap:10px;align-items:center}
+.viewtop strong{letter-spacing:.05em}
+#ui .atlas{position:relative;isolation:isolate;background-color:#0c1a20;background-image:linear-gradient(20deg,#8aa9a50b 1px,transparent 1px),linear-gradient(100deg,#96bcba0d 1px,transparent 1px);background-size:24px 24px;border:1px solid var(--border);height:clamp(195px,35vh,279px);border-radius:12px;overflow:hidden}
+.atlas>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:#e0bc774d;stroke-width:.9;stroke-dasharray:2 1.5}
+.atlas .river{stroke:#1f4148;stroke-dasharray:none;stroke-width:7}
+.atlas em{position:absolute;top:58%;left:56%;font:12px var(--serif);color:#5aa7b8;transform:rotate(-7deg)}
+#ui .node{position:absolute;transform:translate(-50%,-50%);padding:7px 9px;background:#152a2f;border-radius:7px;border:1px solid #7ba6a850;flex-direction:column;gap:0;color:#e3e2cd;font-size:14px;white-space:nowrap;min-height:42px;box-shadow:0 5px 16px #0004}
+#ui .node.next{color:#f6d39b;border-color:#ffd2937c}
+#ui .node small{font-size:10px}
+#ui .node.on{background:#efc686;color:#172222;box-shadow:0 0 0 4px #ffdc8a2e}
+#ui .node.on small{color:#643e25}
+.destination{display:flex;gap:8px;justify-content:space-between;align-items:center;margin:15px 0 0}
+.destination strong{display:block;font-size:17px;margin-top:4px}
+#ui .destination small{letter-spacing:.02em}
+#ui .destination .chip{padding:5px 8px;font-size:13px}
+#ui .bookend{flex-direction:column;align-items:center;background:linear-gradient(0deg,#071417f5,#0b1a1cdb 53%,#0d1d233b)}
+#ui .bookend .final{max-width:486px;text-align:center;overflow:auto;overscroll-behavior:contain}
+#ui .final h1{font:600 clamp(34px,6vw,56px) var(--serif);letter-spacing:.18em;margin:14px 0 16px}
+#ui .final p{font-size:16px;line-height:2;margin-bottom:22px}
+#ui .final .group{justify-content:center}
+
+
+/* 证物台。每个字都对应具体线索，没开声音仍能推理。 */
+#ui .pips{display:flex;align-items:center;gap:7px;margin:12px 0}
+#ui .pips>span{flex:1;display:grid;place-items:center;border:1px solid #eecb833d;background:#07141a88;height:62px;letter-spacing:.05em;border-radius:7px;font:600 17px var(--serif);text-align:center}
+#ui .pips strong{display:block;font-size:16px;color:#ffdb98}
+#ui .pips small{color:#91bcbd;font-size:11px}
+#ui .pips.tape>span{height:43px;font:600 15px var(--font)}
+#ui .puzzle .group button{flex:1;min-width:52px}
+#ui .panel .wrong{padding:10px 12px;border-left:2px solid #e79668;background:#98352124;color:#ffccb2}
+#ui .waterway{display:grid;grid-template-columns:.75fr 1fr 1fr 1fr .75fr;align-items:center;margin:18px 0;gap:3px}
+#ui .waterway button{aspect-ratio:1;background:linear-gradient(130deg,#193b45,#0c1e2a);border-color:#93dde653;border-radius:7px}
+.waterway span{font:bold 19px var(--serif);color:#ffce98;text-align:center}
+.waterway svg{width:100%;height:100%;stroke:#a9ecf3;stroke-width:4;fill:none;filter:drop-shadow(0 0 4px #23c6ff83)}
+#ui .circle .symbol:empty{display:none}
+#ui .stave{display:flex;align-items:center;justify-content:space-around;gap:3px;height:66px;padding:8px 14px;border-radius:6px;background:#08181e}
+.stave i{display:block;flex:1;background:#76c9bd;border-radius:5px}
+.stave i.cut{background:#ec9c63}
+@media(max-width:540px){
+ :root{--left:max(13px,env(safe-area-inset-left));--right:max(13px,env(safe-area-inset-right))}
+ #ui .hudtop{gap:6px}#ui .railbar{gap:6px}#ui .circle{width:43px;height:43px}
+ #ui .goal{min-width:0;width:56%;padding:8px 8px 8px 11px;gap:2px}
+ #ui .goal small{letter-spacing:.03em;font-size:10px}#ui .goal strong{letter-spacing:0;font-size:14px}
+ #ui .goal .symbol{width:13px}#ui .goal strong,#ui .goal small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .place{font-size:11px}
+ #ui .panel header,#ui .panel footer{padding:14px 16px}#ui .panel .inside{padding:0 16px 15px}
+ #ui .panel .row{padding:11px 9px;gap:6px;font-size:14px}#ui .two .row .symbol:last-child{display:none}
+ #ui .kits .row{padding:10px 8px}#ui .two .row .symbol:first-child{width:17px}
+ #ui .two{gap:7px}#ui .row small{font-size:11px}
+ #ui .panel h2{font-size:23px}#ui .node{font-size:13px;padding:6px 7px}
+ #ui .talk .line{padding:16px 18px 12px}
+ #ui .panel .chip,#ui .panel .main{font-size:14px;min-height:45px;padding:9px 12px}
+ #ui .panel .group{gap:6px}
+ #direction{bottom:calc(var(--base) + 105px);font-size:11px}
+ #ui .panel .dim{font-size:12px}
+ #ui .destination strong{font-size:15px}#ui .destination small{letter-spacing:0;font-size:11px}
+ #ui .viewtop .chip{font-size:13px;min-height:41px;padding:8px}
+ #ui .viewtop>div{gap:7px}
+}
+@media(max-width:365px){
+ #ui .hudtop .circle{width:40px;height:40px}#ui .node{font-size:12px;padding:5px}
+ #ui .two .row .symbol{display:none}#ui .row small{font-size:10px}
+ #ui .panel header,#ui .panel footer{padding:11px 13px}
+ #ui .panel .inside{padding:0 12px 11px}
+ #ui .panel .chip,#ui .panel .main{gap:3px;min-height:42px;padding:7px 9px}
+ #ui .panel .main svg,#ui .panel .chip svg{width:15px}
+ #ui .act{padding:6px 12px 6px 7px;gap:7px}#ui .act span{font-size:13px}
+ #ui .panel p{font-size:14px}#ui .pips.tape>span{font-size:13px}
+}
+@media(max-height:520px){
+ :root{--top:max(9px,env(safe-area-inset-top));--base:max(10px,env(safe-area-inset-bottom))}
+ #ui .goal{padding:7px 10px 7px 13px}
+ #ui .goal strong{font-size:14px}#ui .goal small{font-size:10px}
+ #ui .circle{height:40px;width:40px}
+ #ui .side{bottom:calc(71px + var(--base));gap:6px}
+ #ui .act{min-height:50px;padding:6px 14px 6px 7px;bottom:calc(var(--base) + 6px);font-size:14px}
+ #ui .act .symbol{width:34px;height:34px}
+ #ui .panel{max-width:645px;border-radius:12px}
+ #ui .panel header,#ui .panel footer{padding:8px 14px}#ui .panel .inside{padding:0 15px 10px}
+ #ui .panel h2{font-size:19px;margin-top:1px}
+ #ui .panel h3{font-size:14px;margin-top:7px}
+ #ui .panel p{font-size:14px;line-height:1.57}
+ #ui .panel header small{font-size:10px}
+ #ui .panel .row{min-height:45px;padding:7px 11px;font-size:14px}
+ #ui .panel .row small{font-size:11px;margin-top:1px}#ui .panel .chip,#ui .panel .main{min-height:40px;font-size:14px;padding:6px 12px}
+ #ui .mapWindow .inside{display:grid;grid-template-columns:1.76fr 1fr;column-gap:15px;align-items:center}
+ #ui .mapWindow .destination{margin:0;align-items:flex-start;flex-direction:column;gap:7px}
+ #ui .destination strong{font-size:15px}
+ #ui .mapWindow .atlas{height:clamp(170px,calc(100vh - 175px),243px);grid-row:1/3}
+ #ui .mapWindow .node{font-size:12px;padding:4px 6px;min-height:37px}
+ #ui .talk .line{min-height:90px;width:min(72vw,725px);padding:10px 16px 7px}
+ #ui .line p{margin:3px 0;font-size:16px;line-height:1.4}#ui .line b{font-size:13px}
+ #ui .line em{font-size:10px}#ui .line em .symbol{height:14px}
+ #ui .pin span{font-size:11px}#ui .pin i{width:26px;height:26px}#ui .pin.current i{width:30px;height:30px}
+ #ui .pin.current span{font-size:12px}
+ #ui .lead{padding:8px 12px;margin-bottom:8px}
+ #stick{top:calc(100% - var(--base) - 76px)}
+ #toast{top:calc(var(--top) + 52px);padding:6px 13px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){#ui *{animation:none!important;transition:none!important}}
+
+
+#ui .bookend{align-items:center;justify-content:flex-end;padding-bottom:var(--base);background:linear-gradient(transparent 27%,#04101342 41%,#081419ef 62%,#050f12 100%)}
+#ui .bookend .final{width:100%;padding:10px 0 0;max-height:57vh}
+#ui .final h1{margin:8px 0 10px;font:600 clamp(26px,4.1vh,41px) var(--serif)}
+#ui .final p{font-size:clamp(14px,1.95vh,17px);margin:0 auto 12px;line-height:1.74;max-width:31em}
+#ui .final .sunvoice{background:#132b2fcf;display:flex;align-items:center;border-radius:6px;padding:6px 12px;gap:11px;margin:10px auto 12px;max-width:400px}
+#ui .sunvoice button{flex:none;min-height:36px;padding:2px 6px;font-size:12px;border:none;background:none;color:var(--gold)}
+#ui .final .sunvoice p{font-size:14px;text-align:left;letter-spacing:.035em;margin:0}
+#ui .final .group{gap:7px}#ui .final button{font-size:13px;min-height:41px;padding:6px 11px}
+@media(min-aspect-ratio:111/100){
+ #ui .bookend{justify-content:center;align-items:flex-end;background:linear-gradient(90deg,transparent 32%,#07161a44 46%,#08151bee 62%,#061114f5 100%)}
+ #ui .bookend .final{width:42%;max-width:525px;max-height:100%;padding-right:10px}
+ #ui .final p{font-size:clamp(13px,2.1vh,17px);line-height:1.7}
+}
+@media(max-height:470px) and (orientation:landscape){
+ #ui .bookend .final{width:45%;padding:0 2px}
+ #ui .final p,#ui .final .sunvoice p{font-size:12px;line-height:1.55;margin-bottom:6px}
+ #ui .final .sunvoice{gap:4px;margin:6px 0;padding:4px 6px}#ui .final h1{font-size:24px;margin:6px}
+ #ui .final button{font-size:12px;padding:6px 8px;min-height:38px;gap:0}
+ #ui .final .group .symbol{display:none}
+}
+@media(max-width:389px){#ui .final .group .symbol{display:none}#ui .final button{font-size:12px;gap:0;padding:6px 8px}}
+
+
+/* 相同街区的回看镜头 */
+.booth{position:absolute;inset:0;background:linear-gradient(#0617199e,transparent 24%,transparent 64%,#031119e6);color:var(--ivory)}
+.booth .lookpad{pointer-events:auto;position:absolute;inset:0;touch-action:none;cursor:grab}
+.booth .lookpad:active{cursor:grabbing}
+.booth header{position:absolute;left:var(--left);top:var(--top);right:var(--right);display:flex;justify-content:space-between;align-items:start}
+.booth header span{display:grid;text-shadow:0 1px 4px #051012}
+.booth header strong{font:700 28px/1.36 var(--serif);letter-spacing:.06em}
+.booth nav{z-index:1;position:absolute;bottom:calc(var(--base) + 98px);left:var(--left);right:var(--right);display:flex;gap:4px;justify-content:center;align-items:center}
+#ui .booth .pickFace{min-width:0;flex:1 1 auto;max-width:88px;min-height:44px;border:1px solid #f4dea334;background:#0b2023cf;border-radius:12px;font-size:14px;box-shadow:0 4px 22px #02141539}
+#ui .booth .pickFace.selected{background:#f7d39a;color:#1c2627}
+.booth footer{position:absolute;bottom:var(--base);left:var(--left);right:var(--right);display:flex;flex-flow:column;align-items:center;gap:10px}
+.booth .hear{padding-inline:4px;font-size:13px;text-shadow:0 2px 5px #000;text-align:center}
+.booth .looktools{display:flex;align-items:center;gap:7px;justify-content:center}
+#ui .booth .looktools button{flex:none;font-size:14px;min-width:0;min-height:46px;white-space:nowrap;padding:0 12px;border-radius:23px;gap:5px}
+#ui .booth .looktools .chip{background:#10252aea}
+@media(max-width:378px){#ui .booth .looktools button{padding:0 10px;font-size:13px}#ui .booth .looktools .symbol{display:none}.booth .hear{font-size:12px}}
+@media(orientation:landscape) and (max-height:690px){
+.booth{background:linear-gradient(90deg,#01181bd6,transparent 39%,transparent 63%,#031418b5)}
+.booth header strong{font-size:22px}
+.booth nav{inset:auto auto var(--base) var(--left);flex-direction:column;gap:3px}
+#ui .booth .pickFace{font-size:13px;width:69px;min-height:clamp(37px,11vh,46px);border-radius:8px}
+.booth footer{left:auto;align-items:end;bottom:var(--base);right:var(--right)}
+.booth .looktools{flex-direction:column;align-items:end;gap:4px}
+#ui .booth .looktools button{font-size:13px;min-height:40px;padding:0 10px}
+.booth .hear{font-size:12px;max-width:27vw;text-align:right;background:#06141766;border-radius:7px}
+}
+
+#ui .toWorld{position:absolute;left:var(--left);top:calc(var(--top) + 72px);background:#0c212bee;color:#f5d5a6;border:1px solid #d0a16080;border-radius:26px;padding:8px 13px;font-size:13px;gap:5px;z-index:3}
+#ui .toWorld .symbol{width:17px;height:17px}
+@media (max-height:460px){#ui .toWorld{top:calc(var(--top) + 52px);padding:6px 10px}}
+/* 主城 · 腕表与车票 */
+body[data-free] #stick{touch-action:none;z-index:3}
+body[data-free] #ui{--green:#86e0c9;--tin:#12272cef;--soft:#dae8e5}
+body[data-free] #ui .wbtn{pointer-events:auto;min-height:44px;border:1px solid #ecc68d42;background:var(--tin);color:#fcf3de;gap:6px;padding:9px 13px;border-radius:12px;font-size:14px;line-height:1.34;box-shadow:0 3px 12px #020d1045;letter-spacing:.02em}
+body[data-free] #ui .wbtn svg{width:19px;height:19px}
+body[data-free] #ui .wbtn:active{transform:scale(.96)}
+body[data-free] #ui .wprime{background:linear-gradient(116deg,#ffda94,#e9aa5f);border-color:#ffeaac;color:#241a0e;font-size:15px;font-weight:750}
+body[data-free] #ui .wround{border-radius:50%;padding:0;flex-shrink:0;min-width:43px;min-height:43px}
+body[data-free] #ui .wround svg{width:20px;height:20px}
+#wt{position:absolute;display:flex;justify-content:space-between;align-items:flex-start;left:var(--left);right:var(--right);top:var(--top);gap:4px}
+#wt nav,#wrail,#waction,#waux{display:flex;gap:7px;align-items:center}
+body[data-free] #ui .wmap{text-align:left;max-width:58vw;padding:0 13px 0 0;border-radius:12px;overflow:hidden;gap:10px}
+body[data-free] #wt .wmap .wink{display:block;width:66px;height:66px;max-width:18vw}
+#wn{overflow:hidden}#wn strong{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-size:16px;margin-top:3px}
+#ui #wn small{font-size:10.5px;color:#a0decb;white-space:nowrap}
+body[data-free] #ui .whour{padding:9px;font-size:14px;white-space:nowrap;min-width:69px;border-radius:24px;font-variant-numeric:tabular-nums}
+#wt em{font-style:normal;font-size:12px;color:#f7cb83}
+#waction,#wrail,#waux{position:absolute;right:var(--right)}
+#waction{bottom:calc(var(--base) + 22px);gap:9px}
+#ui #waction .wprime{border-radius:34px;min-height:60px;min-width:104px;max-width:43vw;font-size:16px;padding:12px 17px}
+#ui #waction .wgarage{min-height:54px;font-size:14px;border-radius:29px}
+#wrail{bottom:calc(var(--base) + 98px);flex-direction:column-reverse}
+#waux{bottom:calc(var(--base) + 100px);right:calc(var(--right) + 53px);flex-wrap:wrap-reverse;justify-content:flex-end;max-width:58vw}
+#ui #waux button{min-height:43px;border-radius:25px}
+#wstrip,#wmsg{position:absolute;left:50%;transform:translateX(-50%);color:#fff5dc;white-space:nowrap;text-shadow:0px 1px 4px #000,0px 1px 6px #012;font-size:11.5px;letter-spacing:.072em;max-width:96vw;overflow:hidden;text-overflow:ellipsis}
+#wstrip{bottom:max(5px,env(safe-area-inset-bottom));background:linear-gradient(90deg,transparent,#0a2027b5 19%,#0a2027b5 81%,transparent);padding:3px 28px}
+#wmsg{top:calc(var(--top) + 74px);font-size:13px}
+#wlabels{position:absolute;inset:0;pointer-events:none}
+body[data-free] #ui .wpin{position:absolute;display:flex;flex-direction:column;gap:2px;border:none;background:transparent;box-shadow:none;min-height:45px;padding:0;white-space:nowrap;text-shadow:0 1px 4px #091816;z-index:1;will-change:transform;font-size:12px}
+body[data-free] #ui .wpin i{display:grid;place-items:center;border:1px solid currentColor;width:28px;height:28px;border-radius:50%;background:#0f2025ed;box-shadow:0 1px 5px #04121370}
+body[data-free] #ui .wpin i svg{width:17px;height:17px}
+#ui .wpin span{padding:3px 7px;border-radius:6px;background:#092028e3;box-shadow:0 3px 8px #0002}
+#ui .wpin em{font-size:10px;font-weight:500;color:#fff;margin-left:5px;font-style:normal}
+.wshade{pointer-events:auto;position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background:linear-gradient(#09272d4a,#091619d9);padding:var(--top) var(--right) var(--base) var(--left)}
+.wcard{display:flex;flex-direction:column;position:relative;max-height:100%;width:min(100%,505px);overflow:hidden;background:linear-gradient(158deg,#19393afc,#0a1c24fc 79%);border:1px solid #e6ca9754;border-radius:19px;box-shadow:0 15px 65px #00141fd4;pointer-events:auto;min-height:0}
+.wcard header,.wfoot{display:flex;gap:9px;align-items:center;flex-shrink:0;padding:14px 18px;justify-content:space-between}
+.wcard header{border-bottom:1px solid #fff2d427}
+#ui .wcard h2{font-size:clamp(21px,3.15vh,29px);letter-spacing:.07em;margin-top:3px;font-weight:660}
+#ui .wcard h3{font-size:15px;letter-spacing:.1em;color:#e4c896;margin:15px 0 10px}
+.wscroll{overscroll-behavior:contain;overflow-y:auto;touch-action:pan-y;padding:14px 17px;scrollbar-color:#eac4906b transparent;scrollbar-width:thin}
+#ui .wscroll small{font-size:12px;letter-spacing:.02em;line-height:1.6;color:#b5c8c7}
+.wfoot{justify-content:flex-end;border-top:1px solid #f9d49933;padding:11px 16px;background:#07171a40;flex-wrap:wrap}
+#ui .wcard .wex,.wdesc{font-size:14.5px;color:#dce6e3;line-height:1.76;margin:5px 0 12px}
+.wgrid,.wtrip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:9px}
+.wtrip{grid-template-columns:repeat(3,minmax(0,1fr))}
+body[data-free] #ui .wcell{border-radius:11px;text-align:left;justify-content:flex-start;width:100%;padding:11px 10px;background:#ffffff08;border-color:#d8f4f62b;box-shadow:none}
+body[data-free] #ui .wcell strong{font-size:14px;font-weight:650;color:#ffefd8}
+#ui .wcell svg{color:var(--green)}
+#ui .wcell small{display:block;margin-top:3px;font-weight:400;line-height:1.4}
+body[data-free] #ui .marked,body[data-free] #ui .selected{color:#ffe7a8;background-color:#a771312a;border-color:#f8c479}
+.whero{font-size:24px;display:flex;flex-direction:column;border-radius:9px;border:1px solid #ffffff21;background:repeating-linear-gradient(122deg,transparent 0,transparent 14px,#ffffe510 14px,#ffffff12 15px),linear-gradient(115deg,#245c56,#455362);padding:17px;margin-bottom:14px;color:#fff1cd;letter-spacing:.15em}
+.whero span{font-size:13px;letter-spacing:.05em;margin-top:6px}
+.wbigmap{position:relative;overflow:hidden;border-radius:12px;border:1px solid #8fc6bc42}
+#ui .wbigmap svg.wink{width:100%;height:auto;display:block}
+body[data-free] #ui .wbigmap .wmhit{position:absolute;transform:translate(-50%,-50%);padding:0;min-height:1px;width:15%;height:18%;border:none;background:none;box-shadow:none}
+.w-tabs,.wseals{display:flex;flex-wrap:wrap;gap:6px;margin:11px 0 13px}
+body[data-free] #ui .w-tabs .wbtn{border-radius:23px;min-height:44px;padding:8px 11px;font-size:13px}
+body[data-free] #ui .wsky{min-height:98px;text-shadow:1px 1px 3px #172125;background:linear-gradient(#4999d6,#ffe2ae);font-size:16px}
+body[data-free] #ui .wsky.sunset{background:linear-gradient(#524e86,#ec9865)}
+body[data-free] #ui .wsky.dark{background:linear-gradient(#101737,#344260)}
+body[data-free] #ui .wsky.selected{outline:2px solid #f8ce86;outline-offset:-4px}
+.wseals span{font-family:serif;font-weight:700;font-size:15px;color:#98b2b5;padding:7px;border:2px solid currentColor;border-radius:6px}
+.wseals .got{color:#ffa589;transform:rotate(-4deg);background:#db523912}
+#wframe{position:absolute;bottom:calc(var(--base) + 17px);left:50%;transform:translateX(-50%);display:flex;gap:7px;white-space:nowrap}
+@media(max-height:500px){
+ .wcard{width:min(90vw,650px)}.wcard header,.wscroll,.wfoot{padding:8px 13px}
+ #ui .wcard h2{font-size:19px}.wgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #ui .wcard header small{font-size:10.5px}body[data-free] #wt .wmap .wink{width:48px;height:48px}
+ #wt #wn strong{font-size:14px}
+ #wrail{bottom:calc(var(--base) + 86px)}
+ #wstrip{bottom:0px}
+ .wbigmap{max-width:245px;float:left;margin-right:14px;width:44%}
+ .wscroll:has(.wbigmap) .wgrid{display:flex;flex-wrap:wrap}.wscroll:has(.wbigmap) .wcell{flex:1 0 45%}
+ #wmsg{top:calc(var(--top) + 53px)}
+}
+@media(max-width:389px){
+ body[data-free] #ui .wmap{gap:5px;padding-right:9px;max-width:55vw}
+ body[data-free] #wt .wmap .wink{width:50px;height:55px}#wn strong{font-size:14px}
+ body[data-free] #ui .wcell{padding:9px 7px}#ui .wcell svg{display:none}
+ #ui #waction .wprime{min-width:96px;min-height:53px;font-size:14px;padding:8px 10px}
+ #ui #waction .wgarage{min-height:48px;min-width:54px;padding:6px 9px}
+ .wcard header{padding:10px 13px}
+}
+
+/* 主城单手可点的短标签。避免将需要滑动的取景区变成透明热区。 */
+body[data-free] #ui #wrail .wbtn{justify-content:flex-start;gap:5px;min-height:45px;padding:7px 11px;font-size:13px;border-radius:24px}
+body[data-free] #ui #wrail [data-w=spar]{background:linear-gradient(143deg,#7e3627ef,#2a1e22ed);color:#ffe2c4}
+body[data-free] #ui #wrail .wbtn svg{width:17px;height:17px}
+body[data-free] #waux{right:calc(var(--right) + 81px);gap:5px}
+body[data-free] #ui #waux button{min-height:45px;font-size:13px;padding:8px 11px}
+#wchat{position:absolute;z-index:2;left:50%;transform:translateX(-50%);width:max-content;max-width:min(86vw,490px);box-sizing:border-box;bottom:calc(var(--base) + 273px);background:linear-gradient(120deg,#0c232de6,#172b31de);border:1px solid #ffdf9a66;border-radius:12px;padding:10px 14px;font-size:15.5px;color:#fff9e9;line-height:1.45;box-shadow:0 5px 20px #01091444;pointer-events:none}
+#wchat b{color:#ffc37e;font-size:12px;display:block;margin-bottom:1px}
+#wchat[hidden]{display:none}
+@media(max-height:520px){
+ #wchat{bottom:calc(var(--base) + 33px);max-width:calc(100vw - 448px);left:44%;font-size:14px;padding:7px 11px}
+ body[data-free] #wrail{gap:4px}
+ body[data-free] #ui #wrail .wbtn{min-height:44px}
+ body[data-free] #waux{bottom:calc(var(--base) + 86px)}
+}
+@media(max-width:700px) and (max-height:520px){
+ #wchat{top:calc(var(--top) + 60px);bottom:auto;width:max-content;max-width:58vw}
+}
+@media(max-width:380px){
+ body[data-free] #ui #waux button{padding:7px 9px}
+}
+
+@media (any-pointer:coarse){
+ #ui .toWorld,body[data-free] #ui .wround,#ui .circle{min-width:44px;min-height:44px}
+ #ui .toWorld{z-index:3}
+ #ui .hudtop .railbar{gap:5px}
+ #ui .hudtop .goal{min-width:0}
+ #ui .goal strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media (max-height:460px){#ui .toWorld{top:calc(var(--top) + 58px)}}
+
+@media (max-width:499px){
+ body[data-page=walk] #toast{top:calc(var(--top) + 124px)}
+}
+@media (max-height:520px) and (orientation:landscape){
+ body[data-page=walk] #toast{top:calc(var(--top) + 56px);max-width:calc(100vw - 252px)}
+}
+
+#wframe{left:var(--left);right:var(--right);justify-content:space-between;transform:none;bottom:calc(var(--base) + 2px);pointer-events:none}
+#wframe button:only-child{margin-left:auto}
+@media(any-pointer:coarse){#ui .panel .tabs button,#ui .panel footer button{min-height:44px}}
+
+/* 横屏优先。标签的点击由共享手势识别器在抬手时命中，贴边滑动给到取景器。 */
+body[data-free] #ui #wlabels .wpin,body[data-free] #ui #wlabels .wpin *{pointer-events:none;touch-action:none}
+@media (orientation:landscape) and (max-height:540px){
+ #ui .panel footer .chip,#ui .panel footer .main,#ui .panel .row,#ui .booth .looktools button,
+ #ui .panel .chip,#ui .panel .main,#ui .panel .tabs button{min-height:44px}
+ #ui .inside,.wscroll{scroll-padding-block:12px 18px}
+ #ui .inside button,.wscroll button{scroll-margin-block:6px}
+ #ui .inside{padding-bottom:22px}
+}
+
+
+#ui #pins button.pin,#ui #pins button.pin *{pointer-events:none;touch-action:none}
+body[data-free] #stick{
+ background:radial-gradient(circle,#071e243b 28%,#08212db0 65%,#ffe4ac40 66%,#0e233259 70%);
+ border-color:#fff2d0af;box-shadow:0 3px 14px #0004;
+}
+body[data-free] #stick i{border:0;background:repeating-conic-gradient(from -4deg,#fff1c9da 0 8deg,transparent 9deg 90deg);mask:radial-gradient(closest-side,transparent 76%,black 77%);-webkit-mask:radial-gradient(closest-side,transparent 76%,black 77%)}
+body[data-free] #stick b{width:40%;height:40%;box-shadow:inset 0 1px 5px #fff4,0 3px 9px #03090dab}
+body[data-free] #stick.held b{background:#ffdb97cb}
+
+
+/* 车内仅使用独立方向和三颗踏板，场景中部留给转镜和看路。 */
+body[data-driving]{--wheelSize:clamp(49px,14.4vmin,82px);--pedalSize:clamp(46px,13.8vmin,76px);--carGap:clamp(5px,1.65vmin,13px)}
+body[data-driving] #ui .wheel,body[data-driving] #ui .pedals{
+ position:absolute;z-index:6;display:flex;gap:var(--carGap);align-items:flex-end;bottom:calc(var(--base) + 19px);
+ pointer-events:none;touch-action:none
+}
+body[data-driving] #ui .wheel{left:var(--left)}
+body[data-driving] #ui .pedals{right:var(--right)}
+body[data-driving] #ui button[data-motor]{
+ --fill:#10242cdd;flex-direction:column;gap:0;padding:0;min-height:var(--pedalSize);width:var(--pedalSize);
+ background:linear-gradient(145deg,#ffffff20,transparent),var(--fill);border:1px solid #fff7d47d;border-radius:36% 36% 43% 43%;
+ font-size:clamp(12px,3.6vmin,16px);font-weight:680;color:#fff3db;letter-spacing:.02em;
+ box-shadow:inset 0 -3px 0 #02091362,0 4px 16px #04070964;pointer-events:auto;touch-action:none;user-select:none;transition:none
+}
+body[data-driving] #ui .wheel button[data-motor]{height:var(--wheelSize);width:calc(var(--wheelSize)*1.12);border-radius:50%;color:#ffe2a6}
+body[data-driving] #ui button[data-motor] svg{width:46%;height:clamp(21px,6vmin,34px);fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+body[data-driving] #ui button[data-motor=gas]{width:calc(var(--pedalSize)*1.18);height:calc(var(--pedalSize)*1.34);--fill:#15635ff0;border-color:#b4fff6;font-size:clamp(13px,4vmin,17px)}
+body[data-driving] #ui button[data-motor=brake]{height:calc(var(--pedalSize)*1.11);--fill:#843e35ed;border-color:#ffb89a}
+body[data-driving] #ui button[data-motor].held{--fill:#f6c87b;color:#192229;box-shadow:inset 0 3px 6px #62240682,0 0 17px #f8be7170;transform:scale(.96);border-color:#fceace}
+body[data-driving] #ui #waction{bottom:calc(var(--base) + var(--pedalSize)*1.34 + 31px);gap:6px}
+body[data-driving] #ui #waction button{font-size:14px;padding:6px 12px;min-height:45px;min-width:66px;border-radius:22px}
+body[data-driving] #wrail{left:var(--left);right:auto;bottom:calc(var(--base) + var(--wheelSize) + 31px);align-items:flex-start}
+body[data-driving] #waux{left:calc(var(--left) + 83px);right:auto;bottom:calc(var(--base) + var(--wheelSize) + 31px)}
+body[data-driving] #wstrip{font-size:13px;letter-spacing:.1em;bottom:max(4px,env(safe-area-inset-bottom));font-variant-numeric:tabular-nums}
+body[data-driving] #wchat{bottom:calc(var(--base) + 24px);top:auto;left:48%;max-width:min(410px,calc(100vw - 423px));font-size:14px;padding:6px 10px}
+@media (max-width:700px) and (orientation:landscape){
+ body[data-driving] #ui #waction button{font-size:13px;gap:3px;padding-inline:8px}
+ body[data-driving] #ui #wrail .wbtn,body[data-driving] #ui #waux button{font-size:13px;gap:3px;padding-inline:9px}
+ body[data-driving] #waux{left:calc(var(--left) + 71px)}
+ body[data-driving] #wchat{width:max-content;max-width:calc(100vw - 371px);font-size:13px;left:46%}
+}
+@media (orientation:portrait){
+ body[data-driving] #wchat{top:calc(var(--top) + 135px);bottom:auto;left:50%;max-width:88vw}
+ body[data-driving] #ui #waction{flex-direction:column-reverse;align-items:flex-end}
+ body[data-driving] #waux{left:var(--left);bottom:calc(var(--base) + var(--wheelSize) + 136px)}
+}
+@media(max-width:352px){body[data-driving] #ui .wheel button[data-motor]{width:var(--wheelSize)}}
+
+
+/* 街面三段步速提示只在手指操作时出现，不产生点击区域。 */
+body[data-free][data-page=urban] #stick.held[data-pace]::after{content:attr(data-pace);position:absolute;top:-17px;left:50%;transform:translateX(-50%);font:650 11px/17px -apple-system,sans-serif;letter-spacing:.06em;white-space:nowrap;color:var(--pace);background:rgba(5,22,28,.8);padding:1px 7px;border-radius:10px;pointer-events:none}
+body[data-free] #stick.held[data-pace] i{border-color:var(--pace);border-style:solid;opacity:.8}
+body[data-free] #stick.held[data-pace] b{border:1px solid var(--pace);box-shadow:0 1px 6px #061b2e40,inset 0 2px 8px #fff4}
+body[data-free][data-page=urban] #wchat{pointer-events:none}
+@media(orientation:landscape) and (min-width:745px){
+ body[data-free][data-page=urban]:not([data-driving]) #wchat{left:39%;bottom:calc(var(--base) + 23px);max-width:min(40vw,365px);line-height:1.4;font-size:14px}
+ body[data-free][data-page=urban]:not([data-driving]) #wchat b{display:inline-block;padding-right:.55em}
+}
+/* 广州天气 · 横屏靠右留出实时街景；竖屏靠下；天气与时间独立开关。 */
+body[data-free] #ui #wt nav .wxOpen{padding:4px 10px;min-height:44px;min-width:84px;border-radius:15px;border-color:#e7cd956e}
+#wtime{display:grid;line-height:1.25;row-gap:2px}
+#wtime b{font-size:12px;color:#ffda9b}
+#wtime span{font-size:11px;font-weight:570;color:#e6f1ec;letter-spacing:.045em}
+.wxSheet{grid-template-rows:minmax(0,1fr);place-items:center end;background:linear-gradient(90deg,#08171d14,#08171d82);cursor:default}
+.wxCard{max-height:100%;width:min(100%,364px);border-radius:20px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:linear-gradient(145deg,#1c3b3cee,#081c22fb 74%);border:1px solid #d2b37e73;box-shadow:0 12px 56px #00111891;padding:16px;display:grid;gap:9px;color:#fff4dc;grid-auto-rows:max-content}
+.wxHead,.wxActions,.wxRow{display:grid;align-items:center;gap:6px}
+.wxHead{grid-template-columns:1fr auto;line-height:1.2}
+.wxHead strong{font-size:21px;letter-spacing:.09em}
+.wxHead span{font-size:14px;color:#ffda95;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.wxHint{color:#a5decf;font-size:13px;line-height:1.4;margin:-4px 0 2px}
+.wxTip{color:#c7d8d8;line-height:1.5;font-size:12px}
+.wxRow{grid-template-columns:repeat(4,minmax(0,1fr))}
+.wxActions{grid-template-columns:1.16fr 1.16fr 1fr;border-top:1px solid #a4d7cd30;padding-top:10px}
+body[data-free] #ui .wxCard .wbtn{min-height:46px;padding:4px 1px;gap:4px;background:#0c252aa6;border-color:#d7e6e532;font-weight:560;box-shadow:none;white-space:nowrap}
+body[data-free] #ui .wxCard .wxType{flex-direction:column;min-height:54px;gap:2px}
+body[data-free] #ui .wxCard .wxType svg{width:20px;height:20px;color:#a9e1e5}
+body[data-free] #ui .wxCard .clear svg{color:#ffd68d}
+body[data-free] #ui .wxCard .wxTime{background:linear-gradient(155deg,var(--glow),#091724);text-shadow:0 1px 3px #0a1925}
+.wxTime.dawn{--glow:#a97567}.wxTime.day{--glow:#397fac}.wxTime.sunset{--glow:#ac554c}.wxTime.dark{--glow:#384775}
+body[data-free] #ui .wxCard .wxRow .wxOn{border-color:#ffda92;box-shadow:inset 0 0 0 1px #ffd48c;background:#4a402ca8;color:#ffe3af;font-weight:720}
+body[data-free] #ui .wxCard .wxRow .wxTime.wxOn{background:linear-gradient(165deg,var(--glow),#17232d)}
+body[data-free] #ui .wxCard .wxRow .wxOn svg{color:#ffda92}
+body[data-free] #ui .wxCard .wxToggle{font-size:13px;gap:5px;letter-spacing:0}
+.wxSwitch{height:14px;width:24px;border-radius:10px;background:#65787b;display:flex;align-items:center;padding:2px}
+.wxSwitch:before{content:"";width:10px;height:10px;border-radius:50%;background:#fff}
+.wxOn .wxSwitch{background:#68d4b9;justify-content:flex-end}
+.wxOn .wxSwitch:before{background:#123133}
+body[data-free] #ui .wxCard .wprime{background:linear-gradient(115deg,#ffdb9b,#eba957);font-weight:720}
+@media (orientation:portrait){
+ .wxSheet{place-items:end center;background:linear-gradient(#08171d0d,#08171d80 80%)}
+}
+@media (max-height:425px),(max-width:365px){
+ .wxCard{gap:6px;padding:12px}
+ .wxActions{padding-top:6px}
+ .wxTip{font-size:11.5px}
+ .wxRow,.wxActions{gap:4px}
+ body[data-free] #ui .wxCard .wbtn{min-height:44px}
+ body[data-free] #ui .wxCard .wxType{min-height:50px}
+}
+@media (max-height:364px){
+ .wxCard{width:min(100%,336px);padding:10px;gap:5px}
+ .wxHead strong{font-size:18px}
+ .wxHint{display:none}
+ .wxActions{padding-top:5px}
+ body[data-free] #ui .wxCard .wxType{min-height:44px;flex-direction:row}
+ body[data-free] #ui .wxCard .wxType svg{width:17px;height:17px}
+}
+@media (max-width:365px){
+ .wxCard{padding:9px}
+ body[data-free] #ui .wxCard .wxToggle{font-size:12px;gap:3px}
+ body[data-free] #ui #wt nav .wxOpen{padding:3px;min-width:70px}
+ #wtime span{font-size:10px}
+ #wt nav{gap:4px}
+}
+/* 舞台双指各自操作。阅读页面仍允许 pinch-zoom 和原生竖滚。 */
+html,body{touch-action:auto}
+body{transform-origin:0 0}
+body:is([data-page=title],[data-page=begin]) :is(#field,#frame){touch-action:manipulation}
+body :is(.veil,.scroll,.scrim,.bookend,.panel .inside,.wscroll){touch-action:pan-y pinch-zoom}
+body:is([data-page=walk],[data-page=urban],[data-page=duel],[data-page=trip],[data-page=sight],[data-page=beat],[data-page=seat],[data-page=shell],[data-page=friends]) :is(#field,#frame,#ui,#trip,#duel,#stick,#ui button,#ui button *){
+ touch-action:none;-webkit-touch-callout:none
+}
+#ui button.viewCentre,#viewRecovery{
+ appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;justify-content:center;
+ width:44px;height:44px;min-width:44px;min-height:44px;padding:0;flex:none;border:1px solid #ffe8b94d;
+ border-radius:50%;color:#ffedca;background:#0b1a20e0;box-shadow:0 3px 16px #04070942;
+ cursor:pointer;pointer-events:auto;touch-action:manipulation
+}
+#ui .viewCentre svg{width:23px;height:23px}
+#ui button.viewCentre:active,#viewRecovery:active{background:#243d44}
+#viewRecovery,#viewStatus{
+ position:fixed;z-index:1001;line-height:1.35;border-radius:12px;
+ color:#ffe5b2;background:#0a191ef2;border:1px solid #ffdc995e;font:600 14px/1.3 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif
+}
+#viewRecovery{left:0;top:0;transform-origin:0 0;width:auto;height:44px;padding:0 14px;white-space:nowrap;
+ margin:0;translate:0 0}
+#viewStatus{pointer-events:none;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+ padding:8px 13px;max-width:70%;text-align:center;white-space:nowrap}
+#viewRecovery[hidden],#viewStatus[hidden]{display:none}
+@media (max-width:494px){
+ #ui .railbar,#ui .walktop .tools{gap:4px}
+ #ui .hudtop .railbar .circle,#ui button.viewCentre{min-width:40px;min-height:43px;width:40px;height:43px}
+ #ui .walktop .objective{min-width:0;gap:5px;padding-inline:8px}
+ #ui .walktop .objective>div{min-width:0}
+ #ui .walktop .objective strong,#ui .hudtop .goal strong{white-space:normal}
+ #ui .hudtop .goal{min-width:0;padding:7px 8px}
+ #ui .hudtop .goal .symbol{display:none}
+}
+@media (max-width:373px){
+ #ui .hudtop .railbar .viewCentre{position:absolute;right:0;top:49px}
+ #ui .walktop .objective .chapter{display:none}
+}
+body:is([data-page=walk],[data-page=urban]) #viewStatus{
+ width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;border:0
+}
+#ui button[data-view-reset].reframed{background:#205244ed;border-color:#9ee4cb;color:#bcf6d5}
+#ui #speakers{display:block;position:relative;pointer-events:auto;line-height:1.45;color:#f8eedf;margin:3px 0 9px;font-size:14px;font-weight:520}
+#ui #speakers .smbtns{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#ui #speakers .smbtns button{display:flex;justify-content:center;align-items:center;flex:1 0 auto;min-height:44px;margin:0;padding:7px 8px;color:#faefe2;background:linear-gradient(155deg,#23434b,#1b323b);border-radius:12px;font:600 14px/1.2 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;touch-action:manipulation;border:1px solid #ffffff29;cursor:pointer;white-space:nowrap}
+#ui #speakers .smbtns button[aria-pressed=true],#ui #speakers .smbtns button:active{background:#f5be77;color:#1a2831}
+#ui #speakers [data-message]{font-size:13px;color:#c2f7e6}
+#ui #speakers .smstat,#ui #speakers label{display:flex;flex-wrap:nowrap;gap:10px;align-items:center;justify-content:flex-start}
+#ui #speakers .smstat{min-height:32px;padding:4px 2px 9px}
+#ui #speakers [data-level]{width:61px;height:13px;background:linear-gradient(to right,#79dfc1 var(--meter,0%),#94ccbb30 0);mask:repeating-linear-gradient(to right,#000 0px 4px,transparent 4px 6px);-webkit-mask:repeating-linear-gradient(to right,#000 0px 4px,transparent 4px 6px)}
+#ui #speakers label{margin:0;min-height:42px;white-space:nowrap;letter-spacing:0;font-size:14px}
+#ui #speakers label span{min-width:26px;text-align:right;color:#ffda93;font-variant-numeric:tabular-nums}
+#ui #speakers input{min-width:68px;flex:1;height:38px;width:45%;pointer-events:auto;margin:0;touch-action:pan-y;accent-color:#f2bd7b;cursor:pointer}
+#ui #speakers .smtip,#ui #speakers [data-phrase]{margin:7px 0;color:#b5c9ce;font-size:12.5px;letter-spacing:0;line-height:1.42}
+#ui #speakers [data-phrase]{min-height:17px;color:#e2eae3}
+#ui #speakers [data-now]{margin:0 0 7px;letter-spacing:.5px;color:#f9d79b;font-weight:650}
+#ui #speakers .smbody{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+#ui .wbtn[data-w=dial] small{font-weight:650;color:#ffce87}
+#ui button[data-view-reset]{touch-action:manipulation;pointer-events:auto}
+@media(min-width:610px){#ui .wcard #speakers .smbody{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:18px}}
+
+/* 地图默认只指路，驾驶与步行保持手动，带路是独立的辅助操作。 */
+body[data-free] #ui #wt .wmap.wrouting{border-color:#f3c677ac;background:#081e24f2;padding-right:7px;gap:7px}
+#wt #wdir:not([hidden]){display:grid;place-content:center;border-radius:50%;flex:0 0 auto;width:31px;height:31px;background:#ffd36c;color:#112728;box-shadow:inset 0 0 0 2px #ffebb044}
+body[data-free] #ui #wt #wdir svg{width:23px;height:23px;color:inherit;display:block}
+#ui #wt .wrouting #wn small{color:#ffdd88;font-size:11px;overflow:hidden;display:block;text-overflow:ellipsis}
+#wt .wrouting #wn strong{font-size:14px}
+#wt .wrouting #wn{font-variant-numeric:tabular-nums}
+#ui #wstrip.wrouteTip{color:#ffdf97;background:#0d2127d9;border:1px solid #ecce8744;letter-spacing:.01em;border-radius:12px;padding:3px 11px;max-width:min(60vw,340px);font-size:12px}
+.wplaces{display:grid;gap:6px;min-width:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,236px),1fr))}
+.wplace{display:flex;gap:6px;min-width:0;align-items:stretch}
+body[data-free] #ui .wscroll .wplaces .wplace .wcell{flex:1 1 0;min-width:0}
+body[data-free] #ui .wplace .wcell span{white-space:normal}
+body[data-free] #ui .wplace .wdriver{padding:8px;color:#bfe8dc;min-width:55px;box-shadow:none;background:#37726a2b;border:1px solid #82bda651;border-radius:11px;font-size:13px}
+@media (max-height:440px),(max-width:440px){
+ #wt #wdir:not([hidden]){width:26px;height:26px}
+ body[data-free] #ui #wt .wmap.wrouting{gap:5px;padding-right:5px}
+ #ui #wt .wrouting #wn small{font-size:10.5px}
+ #ui #wt .wrouting #wn strong{font-size:13px}
+ #ui #wstrip.wrouteTip{font-size:11px;padding:2px 8px;max-width:42vw}
+ body[data-free] #ui .wcard:has(.wplaces) .wfoot .wbtn{padding:5px 10px;font-size:13px}
+ body[data-free] #ui .wcard:has(.wplaces) header h2{font-size:17px}
+}
+@media (orientation:portrait) and (max-width:420px){
+ #ui #wstrip.wrouteTip{max-width:80vw}
+ body[data-free] #ui #wt .wmap.wrouting{max-width:calc(100vw - 179px)}
+ body[data-free] #wt .wmap.wrouting .wink{width:42px;height:48px}
+}
+@media (orientation:portrait) and (max-width:390px){
+ body[data-free] #ui #wt .wmap.wrouting{max-width:calc(100vw - 167px);gap:3px;padding-right:4px}
+ body[data-free] #ui #wt .wrouting+nav{gap:4px}
+ body[data-free] #ui #wt .wrouting+nav .whour{font-size:12px;min-width:44px;padding:3px}
+ body[data-free] #ui #wt .wrouting+nav #wtime em{display:none}
+ #ui #wt .wrouting #wn strong{font-size:12px}
+}
+@media (orientation:portrait) and (max-width:358px){
+ body[data-free] #wt .wmap.wrouting .wink{width:34px;height:46px}
+ #wt #wdir:not([hidden]){width:19px;height:19px}
+ body[data-free] #ui #wt #wdir svg{width:16px;height:16px}
+}
+</style></head>
+<body data-page="load">
+<main id="field" aria-label="可行走的三维广州街景"><canvas id="frame" aria-label="三维游戏画面"></canvas></main>
+<div id="edge"></div><div id="flash"></div>
+<div id="stick" aria-hidden="true" hidden><i></i><b></b></div>
+<div id="ui"><section class="loading"><div class="rainmark"></div><strong>雨落广州</strong><p>沿着灯光，去找那张桌子……</p></section></div>
+<div id="duel" hidden></div><div id="trip" hidden></div>
+<output id="toast" role="status" aria-live="polite"></output>
+<noscript>《应声》需要开启 JavaScript 与 WebGL 2。</noscript>
+
+<!-- Three.js 0.180.0 with GLTFLoader / RectAreaLightUniformsLib / Reflector
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+Meshoptimizer 0.22 Decoder
+The MIT License
+
+Copyright (C) 2016-2024, by Arseny Kapoulkine (arseny.kapoulkine@gmail.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+--><!-- Base mesh: MakeHuman MPFB CC0 core. Original game art and story. -->
+<script>const ROOM={"build":"一蚊饭钱 C2-06","revision":"79c254c8d7fc8f951273bb0334d4c83b183fdc84dd97315b8031747c7d51c312","tiers":{"near":{"tri":19104,"tex":[2048,1536],"bytes":3950000,"mem":48},"mid":{"tri":5768,"tex":[1024,768],"bytes":1229632,"mem":12},"far":{"tri":1296,"tex":[512,384],"bytes":336796,"mem":3}},"rig":{"cameras":{"全貌":{"position":[0.648030519,0.816131234,1.122421861],"quaternion":[-0.217285901,0.252185553,0.058221601,0.941169262],"forward":[-0.449397117,-0.438370913,-0.778378665],"up":[-0.219185501,0.898794234,-0.379640311],"matrixWorldColumnMajor":[0.866025388,1.4e-8,-0.50000006,0,-0.219185516,0.898794174,-0.379640341,0,0.449397117,0.438370943,0.778378546,0,0.648030519,0.816131234,1.122421861,1],"aspect":0.884955752,"verticalFov":28.451927981,"horizontalFov":25.290405433,"near":0.005,"far":50,"lens":71,"focusPoint":[-1.19e-7,0.184000373,-2.38e-7],"focusDistance":1.442000031,"depthOfField":false,"fStop":2.799999952,"activeLights":["01","02","03","04","05","06","09"],"floor":true,"grey":false},"斜侧":{"position":[-0.797639668,0.472720325,1.058503509],"quaternion":[-0.099126793,-0.315566421,-0.033167362,0.943128645],"forward":[0.588663936,-0.207911655,-0.781183422],"up":[0.12512435,0.978147566,-0.166045621],"matrixWorldColumnMajor":[0.798635542,-6e-9,0.601814985,0,0.125124365,0.978147626,-0.166045636,0,-0.588663936,0.207911655,0.781183422,0,-0.797639668,0.472720325,1.058503509,1],"aspect":0.884955752,"verticalFov":30.957275898,"horizontalFov":27.539592209,"near":0.005,"far":50,"lens":65,"focusPoint":[0,0.191000015,0],"focusDistance":1.355000019,"depthOfField":false,"fStop":2.799999952,"activeLights":["01","02","03","04","05","06","09"],"floor":true,"grey":false},"细节":{"position":[0.176216155,0.574073911,0.452592432],"quaternion":[-0.19425799,0.220435113,0.044847995,0.954809368],"forward":[-0.403522849,-0.390730858,-0.827344477],"up":[-0.171285123,0.920504987,-0.351186544],"matrixWorldColumnMajor":[0.898793995,7e-9,-0.438371181,0,-0.171285152,0.920504987,-0.351186574,0,0.403522849,0.390730858,0.827344358,0,0.176216155,0.574073911,0.452592432,1],"aspect":0.884955752,"verticalFov":25.989232663,"horizontalFov":23.084523524,"near":0.005,"far":50,"lens":78,"focusPoint":[0.013999969,0.417000115,0.119999945],"focusDistance":0.40200001,"depthOfField":true,"fStop":24,"activeLights":["01","02","03","04","05","06","09"],"floor":true,"grey":false},"雨珠":{"position":[0.201705843,0.564155519,0.381637871],"quaternion":[-0.217285901,0.252185553,0.058221601,0.941169262],"forward":[-0.449397117,-0.438370913,-0.778378665],"up":[-0.219185501,0.898794234,-0.379640311],"matrixWorldColumnMajor":[0.866025388,1.4e-8,-0.50000006,0,-0.219185516,0.898794174,-0.379640341,0,0.449397117,0.438370943,0.778378546,0,0.201705843,0.564155519,0.381637871,1],"aspect":0.884955752,"verticalFov":21.457719017,"horizontalFov":19.037142377,"near":0.005,"far":50,"lens":95,"focusPoint":[0.056999967,0.423000097,0.130999953],"focusDistance":0.321999997,"depthOfField":true,"fStop":27,"activeLights":["01","02","03","04","05","06","09"],"floor":true,"grey":false},"底面":{"position":[0.225983813,-1.030903101,0.507567942],"quaternion":[0.532737315,0.174369454,-0.113236867,0.820343614],"forward":[-0.165434718,0.91354543,-0.371572465],"up":[0.371572495,0.406736672,0.834565222],"matrixWorldColumnMajor":[0.91354543,-7e-8,-0.406736732,0,0.371572495,0.406736791,0.834565222,0,0.165434733,-0.91354537,0.371572554,0,0.225983813,-1.030903101,0.507567942,1],"aspect":0.884955752,"verticalFov":29.652960736,"horizontalFov":26.367969173,"near":0.005,"far":50,"lens":68,"focusPoint":[-1.5e-8,0.217000008,-6e-8],"focusDistance":1.366000056,"depthOfField":false,"fStop":2.799999952,"activeLights":["01","02","03","04","05","06","07","08","09"],"floor":false,"grey":false},"筋格":{"position":[0.013373557,-0.462802202,0.043742932],"quaternion":[0.680793405,0.107217155,-0.101745345,0.717406988],"forward":[-0.015301555,0.99862957,-0.050049752],"up":[0.291971117,0.052336562,0.954994202],"matrixWorldColumnMajor":[0.956304729,-1.68e-7,-0.29237178,0,0.291971087,0.052336525,0.954994142,0,0.015301562,-0.99862951,0.050049715,0,0.013373557,-0.462802202,0.043742932,1],"aspect":0.884955752,"verticalFov":31.417275436,"horizontalFov":27.953152001,"near":0.005,"far":50,"lens":64,"focusPoint":[-2e-9,0.410000056,-5.51e-7],"focusDistance":0.874000013,"depthOfField":false,"fStop":2.799999952,"activeLights":["01","02","03","04","05","06","07","08","09"],"floor":false,"grey":false},"脚缘":{"position":[0.309002936,0.077879176,0.54456079],"quaternion":[-0.034315001,0.18212451,0.006359926,0.982655942],"forward":[-0.35749498,-0.069756277,-0.931306362],"up":[-0.024998445,0.997564077,-0.065123089],"matrixWorldColumnMajor":[0.933580399,3.3e-8,-0.35836798,0,-0.024998445,0.997564077,-0.065123081,0,0.35749501,0.069756277,0.931306243,0,0.309002936,0.077879176,0.54456079,1],"aspect":0.884955752,"verticalFov":25.671219272,"horizontalFov":22.800013605,"near":0.005,"far":50,"lens":79,"focusPoint":[0.161000013,0.049000077,0.15899995],"focusDistance":0.414000005,"depthOfField":true,"fStop":22,"activeLights":["01","02","03","04","05","06","09"],"floor":true,"grey":false},"足底":{"position":[-0.057550237,-0.194115132,-0.08183974],"quaternion":[0.113711841,-0.885336399,0.296229452,0.339848816],"forward":[0.534391463,0.601815104,0.593501806],"up":[-0.402692914,0.798635483,-0.447235703],"matrixWorldColumnMajor":[-0.74314481,-2e-9,0.669130623,0,-0.402692914,0.798635483,-0.447235733,0,-0.534391463,-0.601815104,-0.593501806,0,-0.057550237,-0.194115132,-0.08183974,1],"aspect":0.884955752,"verticalFov":27.70283942,"horizontalFov":24.618926343,"near":0.005,"far":50,"lens":73,"focusPoint":[0.152999997,0.043000013,0.151999965],"focusDistance":0.393999994,"depthOfField":true,"fStop":24,"activeLights":["01","02","03","04","05","06","07","08","09"],"floor":false,"grey":false},"灰模":{"position":[0.648030519,0.816131234,1.122421861],"quaternion":[-0.217285901,0.252185553,0.058221601,0.941169262],"forward":[-0.449397117,-0.438370913,-0.778378665],"up":[-0.219185501,0.898794234,-0.379640311],"matrixWorldColumnMajor":[0.866025388,1.4e-8,-0.50000006,0,-0.219185516,0.898794174,-0.379640341,0,0.449397117,0.438370943,0.778378546,0,0.648030519,0.816131234,1.122421861,1],"aspect":0.884955752,"verticalFov":28.451927981,"horizontalFov":25.290405433,"near":0.005,"far":50,"lens":71,"focusPoint":[-1.19e-7,0.184000373,-2.38e-7],"focusDistance":1.442000031,"depthOfField":false,"fStop":2.799999952,"activeLights":["01","02","03","04","05","06","09"],"floor":true,"grey":true}},"aspect":0.884955752,"film":{"transform":"AgX","look":"AgX - Medium High Contrast","exposureEV":-0.49000001,"gamma":1,"linearExposure":0.712025093},"world":{"colorLinear":[0.42,0.49,0.63],"strength":0.245},"lights":{"01":{"position":[-0.560000002,0.910000026,0.50999999],"quaternion":[-0.336340874,-0.375833333,-0.148608521,0.850611329],"forward":[0.539409935,-0.683894753,-0.49124828],"up":[0.505632401,0.729580641,-0.460486621],"matrixWorldColumnMajor":[0.673329651,2.7e-8,0.739342391,0,0.505632341,0.7295807,-0.460486621,0,-0.539409935,0.683894694,0.49124831,0,-0.560000002,0.910000026,0.50999999,1],"name":"01 · 左前柔箱","shape":"RECTANGLE","width":0.50999999,"height":0.720000029,"colorLinear":[1,0.824000001,0.689999998],"watts":23,"area":0.367200008,"radiance":19.937710316,"normalized":true},"02":{"position":[0.479999989,0.670000017,-0.50999999],"quaternion":[-0.107366405,0.889271557,0.270732522,0.352664798],"forward":[-0.569094419,-0.557238162,0.604662895],"up":[-0.381911457,0.830352783,0.405780762],"matrixWorldColumnMajor":[-0.728199959,-1.24e-7,-0.685364723,0,-0.381911457,0.830352724,0.405780733,0,0.569094419,0.557238162,-0.604662895,0,0.479999989,0.670000017,-0.50999999,1],"name":"02 · 右后冷缘","shape":"RECTANGLE","width":0.230000004,"height":0.850000024,"colorLinear":[0.550000012,0.790000021,1],"watts":14,"area":0.195500009,"radiance":22.794568802,"normalized":true},"03":{"position":[0.889999986,0.550000012,0.180000007],"quaternion":[-0.141582102,0.622471094,0.115814202,0.760967314],"forward":[-0.914565921,-0.359660685,-0.184968412],"up":[-0.352523178,0.933083057,-0.071296722],"matrixWorldColumnMajor":[0.19823353,1.04e-7,-0.980154812,0,-0.352523208,0.933083177,-0.071296722,0,0.914565921,0.359660715,0.184968397,0,0.889999986,0.550000012,0.180000007,1],"name":"03 · 白条","shape":"RECTANGLE","width":0.097000003,"height":0.720000029,"colorLinear":[1,0.980000019,0.899999976],"watts":4.300000191,"area":0.069840005,"radiance":19.598116789,"normalized":true},"04":{"position":[-0.74000001,0.430000007,-0.469999999],"quaternion":[-0.061614722,-0.869192958,-0.112125538,0.477634907],"forward":[0.816496611,-0.253776133,0.518585503],"up":[0.214220315,0.967262983,0.136058778],"matrixWorldColumnMajor":[-0.536137104,3.1e-8,0.844130933,0,0.2142203,0.967262983,0.136058778,0,-0.816496611,0.253776133,-0.518585563,0,-0.74000001,0.430000007,-0.469999999,1],"name":"04 · 钠光","shape":"RECTANGLE","width":0.189999998,"height":0.519999981,"colorLinear":[1,0.379999995,0.135000005],"watts":6.099999905,"area":0.098799995,"radiance":19.652736548,"normalized":true},"05":{"position":[-0.170000002,1.299999952,-0.150000006],"quaternion":[-0.259842455,-0.70658344,-0.575804412,0.318858951],"forward":[0.151364058,-0.979413867,0.1335565],"up":[0.734401524,0.201862335,0.648001552],"matrixWorldColumnMajor":[-0.661621749,-4.6e-8,0.749837756,0,0.734401524,0.20186232,0.648001552,0,-0.151364028,0.979413927,-0.13355647,0,-0.170000002,1.299999952,-0.150000006,1],"name":"05 · 天光","shape":"RECTANGLE","width":0.920000017,"height":0.469999999,"colorLinear":[0.730000019,0.850000024,1],"watts":6.5,"area":0.432400007,"radiance":4.784954274,"normalized":true},"06":{"position":[-0.310000002,0.699999988,-0.150000006],"quaternion":[-0.414282978,-0.238433346,-0.113407277,0.871009707],"forward":[0.321390092,-0.775769114,-0.543038309],"up":[0.395115435,0.631016791,-0.667608857],"matrixWorldColumnMajor":[0.860576689,5.3e-8,0.509320915,0,0.395115405,0.63101685,-0.667608798,0,-0.321390122,0.775769114,0.543038368,0,-0.310000002,0.699999988,-0.150000006,1],"name":"06 · 背景","shape":"DISK","width":0.289999992,"height":0.289999992,"colorLinear":[0.319999993,0.620000005,1],"watts":8.100000381,"area":0.066051982,"radiance":39.034562349,"normalized":true},"07":{"position":[-0.310000002,-0.340000004,-0.219999999],"quaternion":[0.224202305,-0.775233448,0.434035301,0.400449485],"forward":[0.426260233,0.852520704,0.302507162],"up":[-0.695236683,0.522693396,-0.493393958],"matrixWorldColumnMajor":[-0.578747094,1.51e-7,0.815507054,0,-0.695236683,0.522693396,-0.493393987,0,-0.426260233,-0.852520764,-0.302507192,0,-0.310000002,-0.340000004,-0.219999999,1],"name":"07 · 黑旗反面","shape":"RECTANGLE","width":0.310000002,"height":0.519999981,"colorLinear":[0.860000014,0.910000026,1],"watts":6,"area":0.161199995,"radiance":11.847762856,"normalized":true},"08":{"position":[0.419999987,-0.449999988,0.610000014],"quaternion":[0.352956086,0.275914937,-0.10975913,0.887268782],"forward":[-0.412141114,0.686902165,-0.598585844],"up":[0.389543414,0.726749897,0.56576544],"matrixWorldColumnMajor":[0.823647797,3.9e-8,-0.567101657,0,0.389543355,0.726749897,0.56576544,0,0.412141114,-0.686902165,0.598585963,0,0.419999987,-0.449999988,0.610000014,1],"name":"08 · 柔亮下光","shape":"RECTANGLE","width":0.449999988,"height":0.649999976,"colorLinear":[1,0.810000002,0.670000017],"watts":7,"area":0.292499982,"radiance":7.617672971,"normalized":true},"09":{"position":[0.135000005,0.173999995,0.569999993],"quaternion":[-0.013561172,0.11600583,0.001584017,0.993154705],"forward":[-0.230380505,-0.027304195,-0.972717524],"up":[-0.006292698,0.999627233,-0.026569173],"matrixWorldColumnMajor":[0.973080277,-3e-9,-0.230466425,0,-0.006292697,0.999627173,-0.026569171,0,0.230380505,0.027304193,0.972717464,0,0.135000005,0.173999995,0.569999993,1],"name":"09 · 地面返光","shape":"RECTANGLE","width":0.610000014,"height":0.264999986,"colorLinear":[0.720000029,0.860000014,1],"watts":1.350000024,"area":0.161649995,"radiance":2.658325809,"normalized":true}},"floor":{"y":-0.00006,"linearDark":[0.011,0.018,0.021],"linearPale":[0.022,0.031,0.034],"roughness":[0.31,0.52]}},"tiersReady":[0,1,2],"media":{"stool/far.glb":{"id":"9404e89c615ccbd553442fa6.glb","bytes":336796,"mime":"model/gltf-binary"},"stool/mid.glb":{"id":"2c4d49ec34e821127dcea6af.glb","bytes":1229632,"mime":"model/gltf-binary"},"stool/near.glb":{"id":"db8e395765f6877d76ebdb7a.glb","bytes":3950000,"mime":"model/gltf-binary"},"front/front0.glb":{"id":"b3a819f265482c5a019ce209.glb","bytes":1965068,"mime":"model/gltf-binary"},"front/boards-s.webp":{"id":"a89347b7566b690ff6275a51.webp","bytes":177610,"mime":"image/webp"},"front/grain.webp":{"id":"404e78f0dd0996d926ae54ae.webp","bytes":597324,"mime":"image/webp"},"front/paint-s.webp":{"id":"8ede72b3a425524fdd35c7c6.webp","bytes":58944,"mime":"image/webp"},"front/spill.webp":{"id":"81524e09f20d8cb345971971.webp","bytes":14392,"mime":"image/webp"},"front/illum-1024.webp":{"id":"86e693144f49189c659a015e.webp","bytes":312504,"mime":"image/webp"},"front/front1.glb":{"id":"670513c98e54318aeb5dbae5.glb","bytes":3505844,"mime":"model/gltf-binary"},"front/boards-l.webp":{"id":"efaa989e6b51addea187ff18.webp","bytes":726490,"mime":"image/webp"},"front/paint-l.webp":{"id":"45d20423dedfcc0a4990125e.webp","bytes":220874,"mime":"image/webp"},"front/illum-2048.webp":{"id":"b39f9541b82556104979aa84.webp","bytes":1071962,"mime":"image/webp"},"front/front2.glb":{"id":"7f51289d8550f5ee79dd8ad6.glb","bytes":5533700,"mime":"model/gltf-binary"},"ji/ji0.glb":{"id":"cfe25733d47258c6595bb7a0.glb","bytes":894228,"mime":"model/gltf-binary"},"ji/ji-body-0.glb":{"id":"392c8645b0367f1419e577f5.glb","bytes":268208,"mime":"model/gltf-binary"},"ji/ji1.glb":{"id":"cb130b82706e29f7ff141524.glb","bytes":1779896,"mime":"model/gltf-binary"},"ji/ji-body-1.glb":{"id":"b259b2b6827f6edcee388b2c.glb","bytes":569104,"mime":"model/gltf-binary"},"ji/ji2.glb":{"id":"70be8ebff9159367270d8b52.glb","bytes":3441156,"mime":"model/gltf-binary"},"ji/ji-body-2.glb":{"id":"d66644c5013e4e31c9de861f.glb","bytes":1068120,"mime":"model/gltf-binary"},"nan/nan0.glb":{"id":"b8383d73bfa76e3ae8dc2f6d.glb","bytes":1057020,"mime":"model/gltf-binary"},"nan/nan-body-0.glb":{"id":"5cb356330d126f7637340ceb.glb","bytes":269376,"mime":"model/gltf-binary"},"nan/nan1.glb":{"id":"b2281639004ac9d912bad9a0.glb","bytes":2368396,"mime":"model/gltf-binary"},"nan/nan-body-1.glb":{"id":"2e31857a1fda66bf5caa0e47.glb","bytes":578356,"mime":"model/gltf-binary"},"nan/nan2.glb":{"id":"dfaf511c6f0f91bd571aefaf.glb","bytes":5313512,"mime":"model/gltf-binary"},"nan/nan-body-2.glb":{"id":"937003a80bcfcd89bec9f3f1.glb","bytes":1091792,"mime":"model/gltf-binary"},"cast/ling-body.glb":{"id":"e631a902f8215f7bef6fcf4e.glb","mime":"model/gltf-binary","bytes":561296},"cast/ling-head.glb":{"id":"7d1e82cd878a0eb29b0a955f.glb","mime":"model/gltf-binary","bytes":779176},"cast/liang-body.glb":{"id":"1700dea336f157ccd05c7670.glb","mime":"model/gltf-binary","bytes":656712},"cast/liang-head.glb":{"id":"fe6d724a524a341be8136b27.glb","mime":"model/gltf-binary","bytes":679176},"cast/ming-body.glb":{"id":"2333616e3a4684738cfa9166.glb","mime":"model/gltf-binary","bytes":583204},"cast/ming-head.glb":{"id":"24a8b5c07152293ab03a0bd7.glb","mime":"model/gltf-binary","bytes":761004}},"mode":"合体","cast":{"ji":true,"nan":true},"dialogue":[{"id":"A01-1","actor":"nan","text":"阿霸，今晚唔该你帮我挡酒。我个胃仲顶紧。"},{"id":"A01-2","actor":"ji","text":"上次相亲，你差啲连张枱都敲穿。"},{"id":"A01-3","actor":"nan","text":"我妈想听明哥唱歌。试下部手机先。阿霸？"},{"id":"A01-4","actor":"ji","text":"哎！"},{"id":"A01-5","actor":"nan","text":"得喇，录到。今晚我敲三下，记得帮我呀。"},{"id":"A01-5c1","actor":"ji","text":"「照旧。」守诺 · 信任加一，反弹更稳"},{"id":"A01-5c2","actor":"ji","text":"「有我喺度。」迎击 · 每击多 3 点伤害"},{"id":"A02-1","actor":"nan","text":"两下轻，尾嗰下重。你试下，我睇你仲记唔记得。"},{"id":"A03-1","actor":"nan","text":"啱喇！等阵见我敲枱，就帮手。你听，明哥嚟咗。"},{"id":"A04-3","actor":"ji","text":"「南沙……」"},{"id":"A04-4","actor":"nan","text":"哎？我……"},{"id":"A05-1","actor":"ji","text":"原来壳会喊人。南沙张住嘴，点解把声喺碟入面？"},{"id":"T03-1v6","actor":"nan","text":"头两下要轻，尾嗰下要重。敲张铁枱试试。"},{"id":"T03-1v7","actor":"nan","text":"等明哥过嚟，帮我录低首歌。"}],"audio":{"music":{"id":"005e0709b2bd3e7086331ff0.mp3","kind":"music","duration":44.9,"bytes":719306},"battle":{"id":"380ca9ba6b72f5fc2c703b60.mp3","kind":"music","duration":30.34,"bytes":486503},"rain":{"id":"9869b8cd3912ef431106a5ac.mp3","kind":"bed","duration":31.22,"bytes":500714},"step":{"id":"7dd8d851d68da03b6166b2f6.mp3","kind":"fx","duration":0.44,"bytes":5040},"step2":{"id":"91d896ae4ec1bbd86ae0b399.mp3","kind":"fx","duration":0.53,"bytes":5760},"knock":{"id":"0f0ba3d8c41af68c054900af.mp3","kind":"fx","duration":0.575,"bytes":6120},"reply":{"id":"f2775ee54e28b99da7bc44a0.mp3","kind":"fx","duration":0.67,"bytes":7200},"tea":{"id":"d2e93da6638a82d858220841.mp3","kind":"fx","duration":0.86,"bytes":9000},"rub":{"id":"8f6506df8addf4babe38793b.mp3","kind":"fx","duration":0.81,"bytes":8640},"page":{"id":"ee9d1f3e9c89438c8be962ad.mp3","kind":"fx","duration":1.18,"bytes":12240},"bell":{"id":"462a0eeba1d829818c79accb.mp3","kind":"fx","duration":1.42,"bytes":14760},"swipe":{"id":"b48e880c5f6bbba482ee0dad.mp3","kind":"fx","duration":0.58,"bytes":6480},"hit":{"id":"a9d9d6203d47c5221d72a0dd.mp3","kind":"fx","duration":0.78,"bytes":8280},"hard":{"id":"cf784b13d7c00b8e26e5ee23.mp3","kind":"fx","duration":0.68,"bytes":7200},"ring":{"id":"67c2c8b5e1ce1d56faa93538.mp3","kind":"fx","duration":1.144,"bytes":11880},"dust":{"id":"f5c9ccef7f4ece948ac9dd95.mp3","kind":"fx","duration":1.85,"bytes":19080},"breath":{"id":"f404a0749d1fa0a884a820e4.mp3","kind":"fx","duration":1.33,"bytes":13680},"motor":{"id":"118a7b4ef1e4201bd15ddb00.mp3","kind":"fx","duration":6.18,"bytes":62280},"train":{"id":"18803d53ac9de054623aa62a.mp3","kind":"fx","duration":10.8,"bytes":108360},"door":{"id":"6e2d8f5c17f2cffc9730e7b2.mp3","kind":"fx","duration":3.17,"bytes":32400},"latch":{"id":"0a8e5ddbabb678dfb84aa4dd.mp3","kind":"fx","duration":1.03,"bytes":10800},"traffic":{"id":"e0f3c1d1c4a754d082f4067a.mp3","kind":"bed","duration":5.05,"bytes":81919},"engine":{"id":"44e6acaa589fa3feb94fb9d1.mp3","kind":"bed","duration":2.95,"bytes":48064},"rail":{"id":"8ac35c7006c40a83d5a5c3e9.mp3","kind":"bed","duration":4.13,"bytes":67290},"A01-5c2":{"id":"78adc8c00e2e0f991f30e749.mp3","kind":"voice","duration":1.5,"bytes":15480,"speaker":"ji","subtitle":"有我喺度。","curve":"1111100002258abddec87888abbbbbcdecfbabddcaa5311befffffffffeca85311101011111"},"A01-5c1":{"id":"dc53177c4e464d09fe475bb7.mp3","kind":"voice","duration":1.077,"bytes":11160,"speaker":"ji","subtitle":"照旧。","curve":"01010110123478bdaa9655434affffffffeeeda87531001000101"},"J1":{"id":"5d3363055785d1ffb9f97363.mp3","kind":"voice","duration":4.01,"bytes":40680,"speaker":"ji","subtitle":"喂，南沙！你听唔听到我讲嘢呀？","curve":"11011149dffffefffffb7411011101111111100001114599a99666645556ffffffff953111010100011010000000001001001358b41224469ccbba98876666522368cb999964cddc9999adfffd73110588cb678899aaefdddeffffffe952111001111110"},"J2":{"id":"baa24097e81eb51f82874d34.mp3","kind":"voice","duration":3.11,"bytes":31680,"speaker":"ji","subtitle":"屌，差啲畀只螺吓死。","curve":"121116ceddcdefffffea642122111111111221111111111211111111111101124664567aeff62114dffd942dfffd528bfec423568cefffff75668afc85777786897adffecba9732111111111111"},"J3":{"id":"8fd5b935b561338f222db9a9.mp3","kind":"voice","duration":3.85,"bytes":38880,"speaker":"ji","subtitle":"两下轻，尾嗰下重。仲记唔记得呀？","curve":"01001116bdeecba9acffffda9adeffffffffedb97321112111100001010111111004888abdcdf95249ffffca99cec8211366cffba99986311122111011101111111011111111011101111134dedc97dffffeeeedef97efffffff963221111111"},"J4":{"id":"dbe3e43d5cf3c2ee048590e8.mp3","kind":"voice","duration":3.41,"bytes":34560,"speaker":"ji","subtitle":"南沙，唔使惊，有我喺度。","curve":"11111215bfffffddb9a8fffffffffd97422111011110110111121112145666556549bec7424bfffffedca8642211110112111111111111121111011128bbcffeecbcefffb99abbba5314ba98754322101111111111"},"J5":{"id":"9edddb2544795b1d09baf594.mp3","kind":"voice","duration":1.91,"bytes":19800,"speaker":"ji","subtitle":"一个都唔准走。","curve":"112279bffffd3322332238da7abdfffe832322affffffca966556443749ababcb96859bb9989aaa6521111111000000"},"M2":{"id":"9cd8339c1f2787e1109bedf2.mp3","kind":"voice","duration":3.858,"bytes":39240,"speaker":"ming","subtitle":"听清楚，架车过咗桥，先至斟茶。","curve":"1112337effdd9865ddfeec66558bbacdcded811111121111111221111121211117ffe9417a8434fffffff6318efffd844deefd62163537bacdddccba75111121111235778889aafffffffffe94795bcc8338dfd8addcc9663566433222222112"},"M3":{"id":"adce3ea5fa3ba643fa6639de.mp3","kind":"voice","duration":4.63,"bytes":46800,"speaker":"ming","subtitle":"跟住先敲锣，最后嗰下系水声。","curve":"1212110136fcd89aa9aaaaa523657abbba9569777877defffffeedb664445aedeeffedccbbabb9775543222211101221211222221111111111111156ffffffc679ffffffb5217afffffffb77aeddcddcb84211111111111136bddda6566655687689abcdb8797fffffbccba8651111211111212"},"L1":{"id":"a28a04dd5ef8931d2a71182b.mp3","kind":"voice","duration":3.892,"bytes":39600,"speaker":"ling","subtitle":"我饮茶，梗系坐茶盅嗰位啦。","curve":"121222468aacddedcdbbca99568acd967744a88877777777988aaa9bccdddddbba4210111111122225778bcddeeddbaa7334346877bcc734547976644698423bfffcbdedcccb8afeeb9fffcbbccedfffffffffffffffffffeddda7411111100111"},"L2":{"id":"1baf3fd544cf6bfe574bdcac.mp3","kind":"voice","duration":5.11,"bytes":51480,"speaker":"ling","subtitle":"两罐条友用汤碟装豉油，我都服咗佢。","curve":"11011589abbbbcdebabaa9a9525bcdcaa9a985acfeffffffffffffffffffdddeefefffec976555566666663356affffffedbbdddcc9312a987655555321111101114beceffeddded96666545566678befdaa8899999999abbb86677798aaababccbb32112fffffa8423dd831127bceeefebbbca888999bdc964211110121111"},"L3":{"id":"08ad7a0a865dd3dcbf62e6eb.mp3","kind":"voice","duration":5.13,"bytes":51840,"speaker":"ling","subtitle":"算啦，阿霸，嗰餐饭我请。五个人一齐返去啦。","curve":"00000113358bbb978efffffffffffffffffeecbaaff9436eeedddcccca82110000000000000000125ada458afffc7765efefeb878ceffea55566cccdeffffffe953111000000000000000000000000223457899aaaa9658affeb98a987533358cb4335698654214b89fd8897bca89a97abbbccbbbbbbaab95211000000000000"},"J6":{"id":"f2d71ca58cee1f9b4535eaf6.mp3","kind":"voice","duration":4.8,"bytes":48600,"speaker":"ji","subtitle":"南沙，你估我哋真系会留低你一个咩？","curve":"1111117abcba8988889aaa867748effffffecb96321111111111111111111111111111121111111211116efff9311168efffffffffffff74cbbaaaba9999996311112111111112111147cffefffedccb9669bbbdc9cbaa6644444216effffecbcba857bca52101148eca9987689aba997421111111110000"},"J7":{"id":"f83ebbc9ac41439d7ff44d47.mp3","kind":"voice","duration":3.622,"bytes":36720,"speaker":"ji","subtitle":"你饮咗半晚茶，碟牛河又系我找数。","curve":"111006acdb7affd9cb75ffff863139cfffffcdcccbffedeffbaab854334556a976678ac42111111111110111117cd87899aceefefeb85569efffffda9effffb99a9986779ceeec621345bd879beedca84336bcdcc985210000000"},"J9":{"id":"9ba52b06a99f5ecd7f84ffe7.mp3","kind":"voice","duration":4.236,"bytes":42840,"speaker":"ji","subtitle":"五个人食宵夜，点解张单写住六位嘅？","curve":"1111111358abcccdddb79ffffffffda66566642235a941333344acbbbbbbbabffedddcba86311111101118baba9effdb6335dffebba6411fffffffba9a74457bdff5224befff99aaaceff94110111233589765568ab877dfc8532111101111111111110111111111111"},"J10":{"id":"a2f2d4b04cb8806f3f1a3fd0.mp3","kind":"voice","duration":5.631,"bytes":56880,"speaker":"ji","subtitle":"天光喇。阿明，收档啦，饮埋呢杯茶先走。","curve":"0000117abbbbabaaaa859cefffffd999aceefeeeeefeeededeeb74211001000000000000000000149eabbfecaa999961111000000000000000000000011122bfffdba65fffffffc8889abffffffffffffe852111000000000000000000000000000000239ffbaaaaaafc6678888abb766acdd62232344244443234442222aedeeb54dffffffda851000000000"},"FM1":{"kind":"radio","title":"回南风","bytes":895680,"duration":55.88,"id":"295234f14b88b775372cbeeb.mp3"},"FM2":{"kind":"radio","title":"骑楼落拍","bytes":933120,"duration":58.22,"id":"1b77c6dc81913a5c31f2fc6c.mp3"},"DJ1":{"kind":"host","title":"明哥 · 江边慢线","bytes":158640,"duration":15.79,"id":"6753aa241a6f89fcf586a75a.mp3","cues":[[0,4.9,"喂，夜麻麻仲未瞓？呢度係江邊慢線，我係明哥。"],[5.25,9.9,"頭先有個聽眾話，想點首歌，送畀佢煲仔飯。"],[10.15,12.6,"我話，個飯聽唔聽到呀？"],[12.65,15.77,"佢話，等咗成粒鐘，仲未嚟呀！"]]},"DJ2":{"kind":"host","title":"灵魂 · 巷口开波","bytes":84480,"duration":8.37,"id":"673677b635b0992cd5198648.mp3","cues":[[0,4.15,"收音機扭大少少！呢度係巷口開波，我係靈魂。"],[4.27,8.28,"好喇，坐穩，跟住個拍子，一齊搖。"]]},"walkScore":{"kind":"radio","title":"檐下七点","bytes":672840,"duration":47.98,"id":"692cac2c9a6195b90cecd13e.mp3"},"YJ1":{"id":"f64327cd2560d8847b4406cf.mp3","bytes":31347,"kind":"voice","duration":3.1,"curve":"00000028bbcdddc85259cccdc963159bbcddb41100aeeddffdcb98768acdddddca87664311000000000003589bab64326cffedb899635aab9a9a997875555568cfffffffffffffffc6322111100","speaker":"ji","subtitle":"兜咗个大圈，又返到嚟喇。"},"YJ2":{"id":"fe24aa6d7c81502ebd8c5347.mp3","bytes":21421,"kind":"voice","duration":2.09,"curve":"0000012349aba97555679ffffdffffffff94321100000000112589888aa423657a9876555557999aaa85444444acb975100012000","speaker":"ji","subtitle":"行啦，呢头我熟。"},"YJ3":{"id":"dcef96b312db673134002dfc.mp3","bytes":33698,"kind":"voice","duration":3.34,"curve":"0000003579cdefdb99abdfffc999544369a7520243dfffffeeb84100100000000000000000000000122268bdca421689996310afeda53138bba8311112dfeedc99842337ab9999a9768766aa975332221100000","speaker":"ji","subtitle":"啱啱出闸，差啲搭咗返转头。"},"YJ4":{"id":"ce0705465ed6f739d0da6ba6.mp3","bytes":38400,"kind":"voice","duration":3.79,"curve":"00000012be9421000000013bfffffffffc74211000000000000159dc62114bc89997522cecefedbaa764458abbbbba75210000000000002458ce96415effffb5112448cddcb95336ac778abcba99ba852000142679a888899a985321010000","speaker":"ji","subtitle":"仆街，落咁大雨，我把遮仲喺屋企。"},"YJ5":{"id":"e8b4d983af0bae124235e509.mp3","bytes":29519,"kind":"voice","duration":2.91,"curve":"00000167899bedddd9779abba6666658effdbaa8743211000000000246dfeefdb52355aeffffffffb632111000000000000000003699aa9736afffffdb74438effffffe85311100000","speaker":"ji","subtitle":"唔好意思，借借，唔该晒。"},"YJ6":{"id":"ef2906c690989c989f5310a8.mp3","bytes":31870,"kind":"voice","duration":3.15,"curve":"000000257affefeccb7532110000000000000000000015bdd9412443adfff73116dfff85446becbbbcbeffffe86311000000000000000000001125abcbbaadffdbbbaabcddda54448efb6211000000","speaker":"ji","subtitle":"嗱，架车泊好喇。去揾嘢食！"},"YL5":{"id":"aa9e608ea1d2a1a071ab3807.mp3","bytes":37094,"kind":"voice","duration":3.68,"curve":"0100000044acb6531cfffffffffb6100000001010000000000000169bceeffededeeedeba8abdccbac998bded577658dfeffffc831100000000000000014899acb66aa8863134439dca8999668dfffeffffc989acdcc752111110000","speaker":"ling","subtitle":"阿霸！你又话去攞车，攞到天光呀？"},"YM3":{"id":"448d1ff4d3cb5ba802bb3ba6.mp3","bytes":36310,"kind":"voice","duration":3.59,"curve":"0000000589aaa9bbbfffeddeddedb8778acdcdfda9789879dddbbbceedcb976421111000000000156adffb6318fffffefdaaa9cefffffdd9456bdca99deb765778abcb8978fffcffbcffffc963358cda7ccceeffc63111100000","speaker":"ming","subtitle":"啲螺未上，你班友就饮晒啲酒。"},"YM4":{"id":"7fb72bd718b583c3b5c46f8b.mp3","bytes":45453,"kind":"voice","duration":4.5,"curve":"0000012348ffffaaaaaaaa9754dffffffff9536555658999adeea8764211111111111111111000005bccccccbab955dfffffcadfecdfffe868effa8888deec549cbb85223bffffffeb64225445678889bda99accba84216fe65669ceffd841112789899befeffffffffffec7311000000","speaker":"ming","subtitle":"冚家铲，边个攞咗我对筷子去打鼓呀？"},"YP2":{"id":"10fe720cb1e26d44e7c1120c.mp3","bytes":33698,"kind":"voice","duration":3.32,"curve":"000011236aefffec9777526cfffffa42578ddba78cfffdbabbeeffffffeb7310000000000013356667779bcca961479a9aaaba5666bca558bdb84667ccdb9411688899779dfffffffffffffffeec7310000000","speaker":"neighbor","subtitle":"行街睇路呀，唔好净系睇部手机啦。"},"YP3":{"id":"325d75927b1e11a452c04504.mp3","bytes":22204,"kind":"voice","duration":2.19,"curve":"000000037adffcabffd965546777769abcbbbbffffffffda621000000000011458bffa318ffb7abb69eec98abcccbda533443210000000","speaker":"neighbor","subtitle":"你行先啦，我等紧人。"},"YP6":{"id":"8dedf69f1e35a09d3154655a.mp3","bytes":27690,"kind":"voice","duration":2.73,"curve":"00000113cdcaabbcbcddeffffee6359db9bcdde84bffe5219fffffffb85135339bbbbcccaa8411100000269ba9bbbb97429dbcca9acfeccccbbcdffefffecca5210000000","speaker":"neighbor","subtitle":"咁夜仲喺度兜圈，揾唔到路呀？"},"YP7":{"id":"2c7736e3c39bdf1b085019ca.mp3","bytes":32653,"kind":"voice","duration":3.23,"curve":"00000000358beff6154469abeffb41cffefa524665aa8976138aa7876319ffffbcda56bdeeeda6210000000000006dcdb99aaaba99acc989bb631059b99bb53118aaaa9999aceedccccba8641100000000","speaker":"neighbor","subtitle":"我企喺度排紧队㗎，队尾喺嗰边呀！"},"YD1":{"id":"128e61fdab84c89e1c8c2ecb.mp3","bytes":26123,"kind":"voice","duration":2.58,"curve":"00001112459ffedcb7355aceffddddb76655545369dfffffffdb85211100000001103eecaaceeb645eeabbb96efffa6665555659a8745539bcbb9a97311100000","speaker":"diner","subtitle":"借借，唔该，畀我斟啖茶先。"},"YD5":{"id":"dc21ea1d2dc68b2f585cec83.mp3","bytes":27690,"kind":"voice","duration":2.74,"curve":"00000004aceffc88ffffdeeb8ffddeeeeeffeffffdca77764449bdedc9546cddca752111111011111100001117aefffffcababa888854564544446abbcba9874221111000","speaker":"diner","subtitle":"呢张凳冇人坐㗎，拉埋嚟啦。"},"YD6":{"id":"8a53b4127cf5e9f3f3734866.mp3","bytes":30302,"kind":"voice","duration":2.99,"curve":"00000023466bdfdd9bfffec82269eedbcb95648cdccdeec9beefedba73221112210000056656554456786542135579ba8788ba347532277666557999877666667777765554443211100000","speaker":"diner","subtitle":"我话走葱啫，唔系走埋啲肉呀！"},"YC1":{"id":"7855c33f0a1be892bf14efe0.mp3","bytes":26384,"kind":"voice","duration":2.6,"curve":"00000029effffeddcca962144addca75654cfffb6675afffffffffffdccddccedb85211100000000157889999836afffffffed955554bfdddccbbaa86421110000","speaker":"driver","subtitle":"喂，借少少位，唔该晒！"},"YC2":{"id":"3bd178ce81eea492d4f921e1.mp3","bytes":25861,"kind":"voice","duration":2.54,"curve":"0000025799abbb8666aeffffc62116dffffc7221110000000000000010119ecccdefffffffeedc9778bddba9888898777775555666dddeffffedca411111000","speaker":"driver","subtitle":"唔使急，等你行埋先。"},"YC4":{"id":"0833c2ab4fc31eaf92f1bc8f.mp3","bytes":26906,"kind":"voice","duration":2.66,"curve":"0000017bceffff9421147889aabccdefbdefffffecbbbeffffc5238cdeffffeeec975311100000000000123448ccb8999abbabbbb9a8413bddcdddeeddb7211100000","speaker":"driver","subtitle":"落雨路滑呀，行慢啲。"},"YC6":{"id":"7c10a6d8306381fb54b91423.mp3","bytes":41274,"kind":"voice","duration":4.08,"curve":"1111128dfffa42bfffffbddeefffffffffffeb6311156ffffeccee94efedc9631117bdcbabbbbba544447bedbbbcdccdefffffffe96221110000000000010000000001125bffffddcbcba8afffffc6675cd9324666668deefeeddddfefedddcb963110001010","speaker":"driver","subtitle":"你班友讲到咁肚饿，仲唔去食宵夜？"},"YN3":{"id":"c1d649cbc8c6a6e33c7a7c5c.mp3","bytes":35788,"kind":"voice","duration":3.53,"curve":"00000003bddeffffffffffff9410000000001000028cccdfd688888dfffcc951000ddfbadfeaccafffb877765579bc8765655676367accb96544445789aa88aaaa887867bca67887776dfffffffffeb952100000000000000","speaker":"neighbor","subtitle":"屌，啲水弹到成条裤都湿晒！"},"YN5":{"id":"6836d3da1e333fa669db97ea.mp3","bytes":38139,"kind":"voice","duration":3.78,"curve":"000000000136acffffffefdca99774100000000000000012333bffebdfb9bccbbbbbba8cdde86428beffffffffc731100000000000001577766558baab97634acee95348ddb99aaba766789a889acdeeeeebacfffffffff83211000000000","speaker":"neighbor","subtitle":"喂，后面嗰个，唔好再跟住我喇。"},"YN6":{"id":"5002bceb713691b7fdc4924d.mp3","bytes":36310,"kind":"voice","duration":3.59,"curve":"00000004cfffec516bfffffb7788999cddefda9ba779efffffa676766ceedb9667658ba9caaa996311000000000000000027eefffbcbbbbcfffeeedccabdffff921000267539bcdeffffeffffc95433221000000000000000000","speaker":"neighbor","subtitle":"唔该行开少少，我要落车呀。"},"YF6":{"id":"c3a9d15487759e329567e6bc.mp3","bytes":36049,"kind":"voice","duration":3.56,"curve":"0010000015aec78876efedba9889bbccdb6554337acbca8666431110000000002459ba7677aa546676427efffec976543111000000000000000000000000000024add967875467677543446788799a88532111000000000000","speaker":"diner","subtitle":"今晚我请，你埋单，公平吖嘛。"},"YV3":{"id":"407f5ee5a8f15a76dadc00a5.mp3","bytes":42580,"kind":"voice","duration":4.23,"curve":"00000002aabdccbbcce824efffffd78875cefeeeddd6333efcabcdcc52139ddeeeeddca52111111211111000167665dffeeeeeeeeeeeeb5438dedffeedbcbedcaaabb9444befeefffeeeddccb87effeeeefdffffffeccddccdeeeeeeecbbddffeedc7633211110000000","speaker":"driver","subtitle":"我都想快啲，前面条龙见唔到尾呀。"},"YV4":{"id":"0f7838ef3f316679dbb24b35.mp3","bytes":33176,"kind":"voice","duration":3.29,"curve":"00000001235effffd852cffeeefeeeeefffffffffffc95211110000000000000000000001014cffffedcdfffd53bccddec5338effffffedccbacb85234559bdddcccca658abbbbaaa96421110000000000000","speaker":"driver","subtitle":"去边呀？讲个地方嚟听下。"},"YV6":{"id":"7f84ec0be538b79c9a23d92e.mp3","bytes":36310,"kind":"voice","duration":3.58,"curve":"00000000019ffe421116ffffefffb8674effffffb5216fffffffffa25bfffffedddffffe88667679aabcccc94111111111000000010154dfffffffc6679baa8511476448ceeeddc9521369ddddcbbbb97888631100000000000","speaker":"driver","subtitle":"一讲收工就落雨，真系吹胀。"},"SHOW2":{"title":"熄灯前的留位","kind":"host","bytes":800287,"duration":66.65,"id":"a674cccb09bfb89de023af42.mp3","cues":[[0.045,4.207,"今晚開細聲啲。我係靈魂，想讀一封冇寫名嘅信。","灵魂"],[4.301,10.693,"你終於識得開細聲喇。我閂咗部收音機，隔兩條街都聽到你講嘢。","明哥"],[10.787,15.229,"佢話，細個同老豆去食宵夜，最憎老豆叫白粥。","灵魂"],[15.323,21.095,"全條街又炒蜆又煎魚，咁鬼香，佢偏偏叫一碗白粥，兩隻匙羹。","灵魂"],[21.189,26.231,"佢有一晚發脾氣，話下次我有錢，我要叫晒成張餐牌。","灵魂"],[26.325,31.567,"後尾佢真係搵到錢喇。買咗部車，塞足成晚，帶老豆返去。","灵魂"],[31.661,36.883,"間舖頭搬咗。兩個人企喺街邊，個個都話自己記得個位。","灵魂"],[36.977,39.649,"喂，咁究竟邊個記得呀？","明哥"],[39.743,45.485,"個老豆指住個渠蓋，話，以前張凳有隻腳短咗，我次次都坐嗰張。","灵魂"],[45.579,46.761,"個仔踎低一睇，","灵魂"],[46.855,48.977,"真係攝住一塊紅色嘅膠。","灵魂"],[49.071,53.613,"有啲嘢，你食咗幾多年，都未必記得係乜味。","明哥"],[53.707,57.899,"但係對面張凳，坐住邊個，你一世都記得。","明哥"],[57.993,62.335,"封信最尾得一句。今晚，記得打個電話返屋企。","灵魂"],[62.429,66.601,"好喇，唔阻你打電話。我哋都休息一陣。","明哥"]]},"SHOW1":{"title":"停低一阵","kind":"host","bytes":731011,"duration":60.886,"id":"8e91ee0a13788779f0e7dc46.mp3","cues":[[0.045,3.387,"今次坐我隔籬呢位，廣州夜更司機，阿超。","鸡霸"],[3.481,9.273,"喂，今晚講明先啊。你支咪唔好再插喺我個杯架度，嗰個位放茶嘅。","司机阿超"],[9.367,12.689,"超哥，我聽聞你尋晚兜咗半個鐘，仲喺同一條街？","鸡霸"],[12.783,17.555,"你講少咗喇，四十五分鐘呀。我女朋友打嚟，問我去到邊。","司机阿超"],[17.649,18.711,"咁你點答呀？","鸡霸"],[18.805,20.217,"我話喺花店門口。","司机阿超"],[20.311,25.203,"仆街，我架車個頭對住間花店，個尾仲喺上個路口，行得到至得㗎。","司机阿超"],[25.297,27.829,"你可以同個老闆打個招呼先吖嘛。","鸡霸"],[27.923,30.575,"打咗喇。頭一次佢話歡迎光臨，","司机阿超"],[30.669,31.781,"第三次就話。","司机阿超"],[31.875,32.557,"話乜呀？","鸡霸"],[32.651,36.603,"大佬，成晚喺我門口行嚟行去，你係咪想頂咗我間舖啊？","司机阿超"],[36.697,39.129,"搞咗咁耐，最後有冇買到花先？","鸡霸"],[39.223,40.815,"有啊，佢整咗個花球。","司机阿超"],[40.909,42.381,"嘩，求婚啊？","鸡霸"],[42.475,44.107,"求其買個西蘭花球囉！","司机阿超"],[44.201,47.003,"咁你返到屋企，會唔會連門都入唔到啊？","鸡霸"],[47.097,52.839,"點會呀？佢開門見到我，拎起個花球，話，靚仔，今晚又要我炒啊？","司机阿超"],[52.933,54.445,"我聽到都替你驚啊。","鸡霸"],[54.539,58.671,"驚乜鬼啊，我圍裙都着好咗，今晚我炒，佢坐低食。","司机阿超"],[58.765,60.837,"嗱，聽眾朋友，學嘢喇。","鸡霸"]]},"boxTap":{"title":"轻击","kind":"fx","bytes":8777,"duration":0.59,"id":"9d0b04002ed481438daf16df.mp3"},"boxHeavy":{"title":"重击","kind":"fx","bytes":11337,"duration":0.77,"id":"ae222bc15c2f4f483f454b50.mp3"},"boxFall":{"title":"倒地","kind":"fx","bytes":19383,"duration":1.34,"id":"bcb085d31ad73db34c10bee0.mp3"},"carClunk":{"title":"车体轻碰","kind":"fx","bytes":14263,"duration":0.99,"id":"227adc7562b78a445da8bc1b.mp3"},"carCrush":{"title":"车体重碰","kind":"fx","bytes":18285,"duration":1.26,"id":"8f33c07f6c27e0a302d6b4e7.mp3"},"carSpark":{"title":"火花","kind":"fx","bytes":19748,"duration":1.36,"id":"31984f0cc9a43d5656d52da2.mp3"},"carBoom":{"title":"光爆","kind":"fx","bytes":24868,"duration":1.749,"id":"790da9a465559af2b3f6fafb.mp3"},"NITE1":{"title":"落雨收衫","kind":"host","bytes":805303,"duration":67.082,"id":"8c2e960ad812de72d79360ec.mp3","cues":[[0.045,3.887,"隔籬話我只識鬧人，我今日講單好事畀你聽吖","街坊阿珍"],[3.981,11.473,"我哋棟樓有個群，四十幾戶人，平時靜過圖書館。一落雨，成班人即刻醒晒。","街坊阿珍"],[11.567,15.909,"住三樓嘅阿叔第一個出聲，落雨喇，收衫啊！","街坊阿珍"],[16.003,19.895,"四樓就話，冚家鏟，我先至啱啱晾完！","街坊阿珍"],[19.989,25.961,"七樓嗰個仲絕，佢話，邊位得閒，上嚟幫我收埋條底褲先。","街坊阿珍"],[26.055,31.017,"我話，你大佬啊，我又冇你屋企鎖匙，點入去幫你收啫？","街坊阿珍"],[31.111,35.043,"佢話唔使入，條底褲已經落到你屋企個窗台喇。","街坊阿珍"],[35.137,39.449,"我擰轉頭一睇，真係有條紅色嘅嘢喺度飄吓飄吓。","街坊阿珍"],[39.543,41.255,"樓下突然有人大嗌。","街坊阿珍"],[41.349,46.161,"阿姐，唔該你停手啦，嗰個係我攤檔支旗嚟㗎！","街坊阿珍"],[46.255,47.977,"我即刻縮返入屋，","街坊阿珍"],[48.071,49.883,"點知又有人拍門。","街坊阿珍"],[49.977,51.449,"開門一睇，","街坊阿珍"],[51.543,52.965,"原來係七樓嗰個。","街坊阿珍"],[53.059,58.731,"佢話，條底褲搵返喇。頭先掛住同你講嘢，唔記得自己着緊。","街坊阿珍"],[58.825,62.177,"嗱，你話呢棟樓嘅人係咪有啲問題？","街坊阿珍"],[62.271,67.033,"大家識咗十幾年，第一次坐埋一齊，食碗綠豆沙。","街坊阿珍"]]},"NITE2":{"title":"留一盏灯","kind":"host","bytes":921287,"duration":76.73,"id":"efada2627c607894392fb599.mp3","cues":[[0.045,5.887,"我係靈魂。頭先有個朋友問，廣州有咁多盞燈，邊一盞最靚？","灵魂"],[5.981,13.423,"我諗咗好耐。嗰盞燈唔喺江邊，亦都唔喺商場。喺我以前租嗰間屋，樓梯口度。","灵魂"],[13.517,19.749,"我第一份工，成日做到夜晚十二點。落車之後，要行一條好長嘅巷仔。","灵魂"],[19.843,24.355,"成條巷靜到連自己對鞋，行得快咗少少，我都聽得出。","灵魂"],[24.449,31.191,"上到二樓，轉個彎，就有盞細細嘅黃燈。唔係幾光，但係啱啱好照到個匙窿。","灵魂"],[31.285,36.657,"我一直以為，嗰盞燈係長開嘅。直至有一晚，我早咗兩個鐘收工。","灵魂"],[36.751,40.583,"行到樓下，黑麻麻。我仲以為停電添。","灵魂"],[40.677,46.269,"啱啱摸到條樓梯扶手，就聽到樓上有個阿婆講，咦，今日咁早嘅？","灵魂"],[46.363,49.255,"跟住，啪一聲，盞燈着咗。","灵魂"],[49.349,54.151,"我先至知道，原來每晚有人聽到我返嚟，先行去門口，撳嗰個掣。","灵魂"],[54.245,59.147,"後尾我搬走嗰日，買咗盒餅畀佢。佢話，做乜咁客氣啫？","灵魂"],[59.241,61.523,"佢仲講咗一句，我到而家都記得。","灵魂"],[61.617,66.019,"你條巷咁長，行到尾，總要有少少光㗎嘛。","灵魂"],[66.113,74.015,"如果你啱啱收工，仲喺返屋企條路上面，唔使急，慢慢行。","灵魂"],[74.109,76.681,"呢一段時間，我陪你。","灵魂"]]},"QJ1":{"id":"e8358805faa4d4c1d310d9d0.mp3","bytes":53029,"kind":"voice","duration":5.27,"curve":"00000000004effffffffe9411000011100000000000000000000000149ff921105dffffd9419cb9bdc77df8221222bffffe953100001100000000000000100000006cffffffeb515dffbbb9885bccccbadfda989deff989bfdcc53101cffffb8631001000000000000000036abeb7aee878adba9999999bcddcccb844211000000000000","speaker":"ji","subtitle":"屌，話九點食飯，九點先問我喺邊，搞乜撚嘢呀？"},"QJ4":{"id":"59187f6bdae5157d99c54c19.mp3","bytes":45976,"kind":"voice","duration":4.57,"curve":"0000000000000000010000000000013dfff52100006deffeeeeefffdb9631100000000000000005bca932468deeb789ffc876658bfef976328feccdc87777fc533499acfedcdfffffdccdeff943211000000000000000000001258cfffc789aa98534cedddcccd94246dffffffffcb6110000","speaker":"ji","subtitle":"仆街，我啱啱想講乜嘢話？又唔記得咗。"},"QJ5":{"id":"3cfb76387d6323f0f46b7dab.mp3","bytes":35004,"kind":"voice","duration":3.47,"curve":"0000008bbdefec866bdeeeec8667ffdacfcba731100000000000000003b9979bbaaffed9abcc96337fffffffffc9841100000000000000000049dea414cfeb74557d942132222225fffffcdddddca88eefb96322111000","speaker":"ji","subtitle":"呢件衫咁撚貴，著咗識飛㗎？"},"QJ12":{"id":"2fab77d27d4171e7ddabe995.mp3","bytes":48066,"kind":"voice","duration":4.77,"curve":"0000000134557affffeb98899a9beeedccdc5211effeffdba8566cffedcba7cdd95227cbb731004affffffff95210000000000000000000003679bbeeeb6427aded94217fffee93149eefffeefffffc8ab953affdca53117cccdcb7410189bfffffffeeda9a9a8742334677777776421110000000000000","speaker":"ji","subtitle":"行雷大聲到仆街，我嗰句高音都畀佢蓋撚住。"},"QJ15":{"id":"2658a3776e32bc41512bd39e.mp3","bytes":43102,"kind":"voice","duration":4.27,"curve":"0000000169bba658acffc9997659fffffd62238bbb6530028fffd9abbbbbaaffebba97bffea31024556effffffc99986420037ffffffffffdc753111100000000000000000059aa66545587bfffea532111111343346655556677899995322389887765311000000000000","speaker":"ji","subtitle":"熱撚到條金鏈都燙頸，屌，除咗先。"},"QP4":{"id":"733281b7784cccc7a8407a09.mp3","bytes":39968,"kind":"voice","duration":3.97,"curve":"0000000003458a63110006dfffffffffffffcba73110027beffe6214cfffb8447887525546abada9aadfffffebb9abaa8ccbbdeff73110000000000001234358ffd5cffa326dfffeda668abffa999bdeffc98a942bcbabbbaaa9aa98873000000000000","speaker":"neighbor","subtitle":"仆街，我掛住睇靚嘢，差啲撞親你添！"},"QL7":{"id":"baaeae8059905d21ebd76a6d.mp3","bytes":41013,"kind":"voice","duration":4.07,"curve":"0000000022bda631100045cffffffffb9622110000111000000004adffd6379ddedbbfffffb310139bcdb9999745afffffffa54211000000000000000000000026787777764148efffea53132affffdc84224bdddcbcffc41100018ccdcbccb9521100000000","speaker":"ling","subtitle":"仆街，話就話半價，原價貴咗一倍。"},"QM11":{"id":"9031f5b6a9709b262db565c9.mp3","bytes":45192,"kind":"voice","duration":4.47,"curve":"00000000000000000002456666678acdeeeda621100000000000000000000369bddffdc7557dedffebcfffedcda633c98ca9979abbbbbb721100000013455554addefeffffdffffbaa9645efefffeeefdaacfeeb8788abbbcccccbabdffec84168fffffffffba9763111000000000000","speaker":"ming","subtitle":"屌，嗌個例牌，細撚過我個煙灰缸。"},"QM13":{"id":"08f2fb94ca792144dcc8bf69.mp3","bytes":45192,"kind":"voice","duration":4.47,"curve":"10000000000000159998abfffffb521111100000000000000000000000000000133aedfc7667afffffffe8324bd99aacffeebaa855547fffffffca999999efeccb953111111013454acdba9649cefffdcfeffa4257bccdc9766899889a96228fd9876554328b99a98762111100000000","speaker":"ming","subtitle":"屌，隻蝦咁撚生猛，跳咗落我碗飯度！"},"QM14":{"id":"7c309f348be77e0b5203eb8b.mp3","bytes":41013,"kind":"voice","duration":4.07,"curve":"000000000011222ba677789725bffffffffe4256446afdcdefffffe9a975311100000000015ade94125ffdfffffc9999876556544445cfffecb941100001234554affeeeda9abb8434569aa976afffcbaabdcbaabccddaaaba545deb97555532100000000000","speaker":"ming","subtitle":"冚家剷，我找完數，散紙都冇撚剩。"},"QM15":{"id":"1131e447d25c49ca7550a02a.mp3","bytes":45976,"kind":"voice","duration":4.57,"curve":"37eeedb987898dfff76416cfff6311100039ffffffffffa74211100000000000000000003569ddaaaa765799976766659bfffddffffc52134dffffdba98321110000000000000100037889aa643469aaacfffffec988644898888adeeddcba87888749bbaaaabbbbbcccddddba62210000000","speaker":"ming","subtitle":"行到仆街，諗住消吓滯，點知又餓撚咗。"},"QM17":{"id":"9a54eb03b0c21b328338cd56.mp3","bytes":39968,"kind":"voice","duration":3.97,"curve":"00000000000019bb778889addba7899967cffffff75312367abdedbbbdfffff532114cfffca99875321111000000000000000000346788897788abcca7778bbabbb7acffffc62111dffffffd7776544433100001000000378799abffffffa7221100000","speaker":"ming","subtitle":"等撚咗半粒鐘，原來未落單，屌！"},"QM18":{"id":"a0f9dc4393eda343ba8584ee.mp3","bytes":47021,"kind":"voice","duration":4.67,"curve":"000000000000002577788babdeeb7321000000000000000000000003efffffedfffffeaa7416edb5466668acaaaa9ffffffdcaeddcabc99aa5676589999997542110000000000015789aba66dffdcbbb94667cea9bbbbdfffecb93216efffb766777778634547beeffffffe9532111000000000000","speaker":"ming","subtitle":"屌，啱啱撳撚咗兩次，唔通請埋隔籬枱？"},"QD1":{"id":"db9db388fc9fc73ef91db68b.mp3","bytes":39968,"kind":"voice","duration":3.97,"curve":"00000000129db43100003efffffffffffffffa862100000000000000000017bb877799635bfffdb9998413789bcddccba522cf977899cefcbabccccdeb78768b843100039bbccdb654576afffc98876867cdcba99a8bffffffffffeb753100000000000","speaker":"diner","subtitle":"仆街，等張枱等到我都識背餐牌喇！"},"QD3":{"id":"16126e5bd39060cdd02ea6fa.mp3","bytes":41013,"kind":"voice","duration":4.07,"curve":"0000000278889abdeffffeba742000000000000000001439da744459b98aaa5332100000001014653aba6310028ba62100016abba877666665356448ac7420000000000000137cefb63017fffffffd66dfff94137bfffeeddffffffffffffffb632100000000","speaker":"diner","subtitle":"屌，隻螺啜極都唔出，佢交咗租呀？"},"QD12":{"id":"73b64ed9cb64ab9f41f776ed.mp3","bytes":50155,"kind":"voice","duration":4.97,"curve":"000000003affeabccdffbccca63fffeffc537efff621102efffe82110000000000003e822699888effffdbba548ccba6649ffffe979fffe987431000000000010023bfd3211114bfffffffd841100000000000000000000000111148b999aa988cdeda68a68ccb9766524addca9767769ccbbcda73100000000000000","speaker":"diner","subtitle":"咁撚大隻碟，得三條菜心，仆街，仲要成嚿水！"},"QD13":{"id":"cc54f934c1834a075ba53abe.mp3","bytes":51200,"kind":"voice","duration":5.07,"curve":"0000000016acdd9a9a8443211000000000000000000000001689a99848ffffca9515dfffffffdcfffd622105bfb79abbbbbbaaaeffbaaba8dffddc9885dffddbaaabffeddea74311000000000000000000102368bdffffffcbbba876557bec623447deaaab9454fffc999dfe531118b76555568acdfffc8521100000000000","speaker":"diner","subtitle":"嘩，呢啖芥辣攻撚到上腦，屌，我通返個鼻喇！"},"QD15":{"id":"89a63beed0eb146bc5f425a1.mp3","bytes":50155,"kind":"voice","duration":4.97,"curve":"00000000001389aefffffffec851100001000000000000256786fe85217effb889dd84135dffa211cffff96776dfe9221021010000000110025fff9334857fffffb32111ffff721110169a99aaba742111000000000000000002449988888aaa998525eecb7335aba96845bfcccc98543dfc978766553200000000000","speaker":"diner","subtitle":"屌，食就食咗八十，泊車百幾，仲撚貴過餐飯！"},"QC9":{"id":"cc0b6380c1ef6d8547ae908d.mp3","bytes":45976,"kind":"voice","duration":4.57,"curve":"00000002799aaccccca963111110000000000000002379cdbcbcfffc768dffedc94216dfffffffecaa84211110000000000000018dffffffffc627afffffe647cedc99999853111101100000000000000000001479dddceedacdc7afffe9985748a9a998755558abbbbaabbba831111100000","speaker":"driver","subtitle":"屌，講到口乾，畀你揸陣，我飲啖水先。"},"QC12":{"id":"fb8404b9e5690e1bf7fcbaee.mp3","bytes":44147,"kind":"voice","duration":4.37,"curve":"000000014aababcefffffffca63111111123dfff72dffff624efffb52111bfffccdcbeffdacdedb89a8cdcedccdcda7311110000000000000069dffff725a8df83356aab6a9accedcb973110000000000001bfffffffaadcbcbfffdeedcba9bdcc968a88adcccb9631101000000","speaker":"driver","subtitle":"屌，我對腳痺撚晒，你接手，等我伸吓先。"},"QC15":{"id":"37e5cf6be329de56539be847.mp3","bytes":45192,"kind":"voice","duration":4.47,"curve":"0000012466785abffffe88964bfffffa5bfed74efedb78a86ddddddecadea4378dffffb99bfffffffe9776bddccbdbcb7311111111111111000001454458dfffefffedddffebceeedb939ffffc613457df94111047effffffec79a8769dcbacbbaabcbacddccedccb974211100000000","speaker":"driver","subtitle":"洗車嗰度送咗支香水，臭撚到仆街，想嘔！"},"QC16":{"id":"968d66acd6fd1a23ffc7fc20.mp3","bytes":45192,"kind":"voice","duration":4.47,"curve":"00000000000000037999999bfffffffeb8521011110000000003325ffffffff8978ffffffffdaadfffffffa69fee733337aa866666789cbccca986411222221110118ffd5378effffffebbffedeef7422dedcccbacccbdeb7ceec78787bddbcccca785789aaa99876343321100121000","speaker":"driver","subtitle":"屌，天窗開咗條罅，個座位變撚咗水床。"},"QC17":{"id":"8bc127fe71ab7334e26cfeb0.mp3","bytes":45976,"kind":"voice","duration":4.57,"curve":"00000001345653339ddeeeecbcefffffdc743bffffe528fffffdccabba86677664477665566555542111000000000134cffffffeeffffdfffebffffc6123766dd51110014dffedeeeca7311111110010017deed86cfe9abcdcccddeea387dcbcbbb9aaacdddddcbba98776421111000000000","speaker":"driver","subtitle":"車尾嗰袋榴槤貴撚到仆街，記得拎走呀。"},"QC18":{"id":"692a56b93676234baa804715.mp3","bytes":45192,"kind":"voice","duration":4.47,"curve":"00000000000027efffffefffffffffdfffffdab9aefffda4149effffd9efffa5112effffffec9988876566789887752100101100000003245fffd4211100005effffffffffeda6211000000000000000000002cfeca99887768bcdba76999889aaa8aa457689789aa987553211100000","speaker":"driver","subtitle":"揀撚到首歌都播完喇，仆街，不如去飲茶？"},"QL11":{"id":"35405735e22a615c0d9339c6.mp3","bytes":44147,"kind":"voice","duration":4.37,"curve":"0000000000014aceefffffffffcb95311000000000000000000000000027bccb8778bffffe4327efffbaa9acfffc93116fffffed8799988877742368abbb879ffffffefffc999aa962247aa987543212356afff8421137b5210017fffeffefffffffc8531000000000000000000","speaker":"ling","subtitle":"屌，啲雨點喺塊面黐撚住，抹極都有。"},"QL12":{"id":"aef413a8cab9917ee7941e97.mp3","bytes":44147,"kind":"voice","duration":4.37,"curve":"0000000016dfe8bbccfffecccccaeffdce6224678befffca7655687443210000000000000000000000011455789befffffffffffffcb9743110000000000000000000000035aff324b56aefdd969ded756765cffffe8998678655433117efd4555444335ba93332000000000000","speaker":"ling","subtitle":"咁撚好太陽，屌，屋企啲衫仲浸緊。"},"QL13":{"id":"e739efd5f79020f4d12f140c.mp3","bytes":48066,"kind":"voice","duration":4.77,"curve":"00000000014ce6311007bfffffffd9754311000000000000000000027cd5212345cfffcddefffffec9abffc89ab949fffffffffc74310000000000000000000000000002368987677522cffffffdbbbbddccba949fb99999aafffbb855216efdffc34779ffacda986433221111488642111100000000000","speaker":"ling","subtitle":"仆街，個天漏撚咗，連對面棟樓都睇唔見。"},"QL14":{"id":"3f98281274999fe4e0277151.mp3","bytes":49110,"kind":"voice","duration":4.87,"curve":"0000000000000026effffffffec974321000000000000000000000125bffffa5557bddedb414ff989aabfffffecffffffdaadda8acb855cfffffcdceffedcdf84439efffefdca64211000000000000000001177fbff93337adfcbbdffffd8622211013789843438fffe789999effffefd9521110000000000000","speaker":"ling","subtitle":"屌，頭先瞓到流撚晒口水，好彩有人叫醒我。"},"QL15":{"id":"3d5f8a38ff0476ce5aeba912.mp3","bytes":53029,"kind":"voice","duration":5.27,"curve":"0000000000001346afbabaaa97346effffeb3123356468adfc78765321000000000000000000000001afefea68999abdeda64679bbb86affe635b9876666532efffffffb5421100000000000000013afb310137679afffff733333afedcaa6567acfffefefccfff89ba79efffffb533543258bffffe5219a765321100000000000000000","speaker":"ling","subtitle":"冚家剷，袋嘢輕咗咁多，盒叉燒漏撚咗喺車度。"},"QL18":{"id":"d1e4cf50442445312b18bb22.mp3","bytes":44147,"kind":"voice","duration":4.37,"curve":"00000000012dfffecb854665fffffefc52146fffffdb631149ffffcbbccefed6777649fffeeb522479ec62110014affffffffffb96321100000000000000001136aefeda767bddfffccdfffffca88ab98752115bcdcbd9cb79cfffefeb65667bedddaa987642111000000000000","speaker":"ling","subtitle":"張收據皺撚到仆街，話要留嚟保養喎！"},"QJ21":{"id":"d97e68225629bf50dc40438c.mp3","bytes":45192,"kind":"voice","duration":4.47,"curve":"00000000003343adddcbbbbdfffc7415ffffffffdabfffebccbaafffffeeca8644431111111000001046899658ffededcfffffffd7424bedbbcccba644449baaabbba9adfffffd8531000000100000000000000000000148999aa778bb52355444489511145985421110000000000000","speaker":"ji","subtitle":"天都光撚埋，我個鬧鐘先響，搞乜柒呀？"},"QJ22":{"id":"027f8f824a7eaf8a575681ac.mp3","bytes":45976,"kind":"voice","duration":4.57,"curve":"00000000000003cfffeffb64100000010120034447abcfeefedffffffefcbaacddfff85868a9dfd42103cdddbba863121100021110000000004adffa448758befdbaaffd510019eefdecccccccfffedb9764110000000000000000001efffdba7318ffff8523dfffffd951111100000000000","speaker":"ji","subtitle":"屌，支咪冇插電，我唱咗半晚，戇鳩鳩。"},"QJ23":{"id":"7758b5c8f9fd829a213d9189.mp3","bytes":45192,"kind":"voice","duration":4.47,"curve":"000000000000000476cff6105fffb51affcfffb38a777efa1101210025affeeeddbcfffffffffffffec9878dfffcbefffaeefffb997fffffdc95110000000000000000000100039bccdcdd96210000012455787ffc988dfcbbbbdefffb559bdedbbbbbceec9641100000000000000000","speaker":"ji","subtitle":"泊到咁柒，仲好意思影相，屌，刪咗佢啦。"},"QJ25":{"id":"5f07d30005f9fd3a2af9cb3d.mp3","bytes":47021,"kind":"voice","duration":4.67,"curve":"0000000000005ccbbbceeec75110000000000000000000000057dbbdcdcefffffeaaacfffdcccfffeefa8788878adceba6243221000011111100000119b9776bfc7888888affeeffea521059ffffffffffb411104544336dffedda659bdfeddedddfeca9abb521139a988776553211000000000000","speaker":"ji","subtitle":"屌，咁靚嘅晚霞，我部閪機偏偏冇電。"},"QJ26":{"id":"73569e7fcdaf7160dba19d60.mp3","bytes":45192,"kind":"voice","duration":4.47,"curve":"000000000000159ffdbaabbbbbcefff511203cffffff96316ffeffffdbcb636bdeca98743122100000000000000000000003effffffc864421000000233359999ba9753368abccbaabdfeb7555565fc411126fffffe757655becbabdfd9642348fefffffffec97421111000000000000","speaker":"ji","subtitle":"講乜鳩減肥，屌，條褲係縮咗水啫。"},"QJ28":{"id":"79fea7a78efb7ec6ad47b96c.mp3","bytes":47021,"kind":"voice","duration":4.67,"curve":"0000000000029aabcdeffdcb8522110000000000000247bb7889affffbba4654acfdcbaabced511004afffffd86318a9fffffffffa6321100000000000001112223abdffffffffeca645deeefeee847cffb3478cfdefed636eff9213ec77aeb51004897899ababbbcdeedca8421100000000000000","speaker":"ji","subtitle":"屌，今晚唱乜鳩歌呀？開口個肚就打鼓。"},"BOWL1":{"title":"一蚊饭钱","kind":"host","duration":63.91,"bytes":895268,"id":"000fae023aa21a0015e893ff.mp3","cues":[[0.172,4.752,"屌，阿明，咁撚夜打嚟，話要我即刻食碗飯？","鸡霸"],[4.827,9.702,"仆街，話明等你收工，啲飯翻熱撚咗三次喇。","炒螺明"],[9.847,14.152,"一碗白飯啫，搞乜撚嘢要留到十二點呀？","鸡霸"],[14.297,18.672,"十年前你唱完頭一場，餓到仆街，記唔記得？","炒螺明"],[18.957,23.062,"我嗰陣窮到仆街，個袋得返兩個銀仔。","鸡霸"],[23.127,27.562,"咪就係囉，張飛尾換飯，係我作撚出嚟㗎。","炒螺明"],[27.622,32.087,"屌，原來係你！我仲以為自己咁撚好彩。","鸡霸"],[32.182,36.277,"好彩條命！邊撚個會收張飛尾做飯錢呀？","炒螺明"],[36.452,40.727,"咁大個秘密，收撚埋成十年先講，仆街。","鸡霸"],[40.862,45.127,"屌，嗰時提兩句，你塊面紅撚過啲叉燒。","炒螺明"],[45.452,47.547,"我仲欠你幾撚多錢呀？","鸡霸"],[47.742,51.717,"計埋利息，啱啱一蚊，抵到仆街啦！","炒螺明"],[51.772,55.387,"冚家剷，一蚊？一蚊都好意思追？","鸡霸"],[55.592,59.377,"戇鳩，係想你過嚟陪我食餐飯啫。","炒螺明"],[59.812,63.627,"屌，你早撚啲講吖，我而家就落嚟。","鸡霸"]]}},"cityVersion":"C2-06"}</script><script type="module" src="night.js"></script>
+</body></html>
